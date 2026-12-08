@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { LandingNav, NewsletterForm } from '@/components/landing/LandingNav';
+import { FORMS } from '@/lib/links';
 import { naira } from '@/lib/money';
 import { BANK_FACTS, examPassPrice, FREE_LIMITS, PRICING } from '@/lib/pricing';
 
@@ -31,7 +32,6 @@ export const metadata: Metadata = {
 };
 
 const whatsapp = `https://wa.me/${(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '2349057638887').replace(/\D/g, '')}?text=${encodeURIComponent('Hi DoLearnn! I would like to know more about learning and tutor support.')}`;
-const schoolsForm = process.env.NEXT_PUBLIC_TRIAL_FORM_URL ?? 'https://forms.gle/SYjkRgS1Y5JoD43v7';
 
 const exams = ['JAMB UTME', 'WAEC', 'NECO', 'Post-UTME', 'IGCSE / GCSE', 'SAT'];
 const subjects = [
@@ -255,14 +255,14 @@ export default function Home() {
                 name="One-to-one tutoring"
                 price={`${naira(PRICING.tutoringSession)} per session`}
                 text="A tutor matched to your weak topics, who sees your results before lesson one."
-                cta={{ label: 'Request a tutor', href: '/register' }}
+                cta={{ label: 'Request a tutor', href: FORMS.tutorRequest, external: true }}
               />
               <ExtraOffer
                 icon={School}
                 name="Schools"
                 price={`${naira(PRICING.schoolYear)} per year`}
                 text="Class-wide diagnostics, dashboards and reports. Ask us about a one-class pilot first."
-                cta={{ label: 'Ask about a pilot', href: schoolsForm, external: true }}
+                cta={{ label: 'Ask about a pilot', href: FORMS.schoolPilot, external: true }}
               />
             </div>
           </div>
@@ -329,8 +329,9 @@ export default function Home() {
             <ul className="mt-4 space-y-1 text-white/70">
               <li><Link href="/register" className="inline-flex min-h-10 items-center hover:text-white">Create account</Link></li>
               <li><Link href="/login" className="inline-flex min-h-10 items-center hover:text-white">Log in</Link></li>
-              <li><a href={schoolsForm} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white">For schools</a></li>
+              <li><a href={FORMS.schoolPilot} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white">For schools</a></li>
               <li><a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white">WhatsApp</a></li>
+              <li><a href={FORMS.suggestion} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white">Send a suggestion</a></li>
             </ul>
           </nav>
         </div>

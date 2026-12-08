@@ -18,6 +18,7 @@ import {
   Inbox,
   GraduationCap,
   Home,
+  Lightbulb,
   ListChecks,
   LogOut,
   Moon,
@@ -32,6 +33,7 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { FORMS } from '@/lib/links';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { FullScreenLoader } from '@/components/ui/loader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -504,6 +506,12 @@ function UserMenu({
             {isDark ? 'Light mode' : 'Dark mode'}
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem asChild className="cursor-pointer">
+          <a href={FORMS.suggestion} target="_blank" rel="noreferrer">
+            <Lightbulb className="mr-2 h-4 w-4" />
+            Send a suggestion
+          </a>
+        </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={(e) => {
             e.preventDefault();
