@@ -237,7 +237,6 @@ export default function Home() {
                 price={naira(pass.price)}
                 was={pass.was ? naira(pass.was) : undefined}
                 unit={`for ${PRICING.examPassMonths} months of Pro`}
-                note={pass.was ? 'Founding price until 31 December 2026' : undefined}
                 points={['Unlimited topic quizzes', 'Unlimited full UTME papers in the CBT layout', 'Weekly progress report for a parent', 'One payment: card, bank transfer or USSD']}
                 cta={{ label: 'Get the pass', href: '/register' }}
               />

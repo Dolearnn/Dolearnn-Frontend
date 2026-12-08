@@ -333,11 +333,6 @@ function OfferCard({
         {offer.months === 1 ? '1 month of Pro' : `${offer.months} months of Pro, one payment`}
         {perDay && ` · about ${naira(offer.price / days)} a day`}
       </p>
-      {discounted && offer.foundingEndsAt && (
-        <p className="mt-2 text-sm font-medium text-accent2-700 dark:text-accent2-300">
-          Founding price until {longDate(new Date(new Date(offer.foundingEndsAt).getTime() - 1).toISOString())}
-        </p>
-      )}
       <Button
         type="button"
         onClick={onBuy}
