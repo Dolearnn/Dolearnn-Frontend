@@ -49,7 +49,8 @@ export default function LoginForm({ nextPath }: { nextPath?: string }) {
         router.refresh();
         return;
       }
-      router.push(nextPath && user.role === 'PARENT' ? nextPath : dashboardPathForRole(user.role));
+      // Admissions pages send people back where they were, whatever their role.
+      router.push(nextPath && (user.role === 'PARENT' || nextPath.startsWith('/admissions')) ? nextPath : dashboardPathForRole(user.role));
       router.refresh();
     },
     onError: (error) => {

@@ -75,7 +75,7 @@ export default function GoogleAuthButton({ mode, nextPath, accountType }: Google
         const baseline = readGuestBaseline();
         if (baseline) await saveGuestBaseline(baseline).catch(() => null);
       }
-      router.push(nextPath && user.role === 'PARENT' ? nextPath : dashboardPathForRole(user.role));
+      router.push(nextPath && (user.role === 'PARENT' || nextPath.startsWith('/admissions')) ? nextPath : dashboardPathForRole(user.role));
       router.refresh();
     },
     onError: (error) => {

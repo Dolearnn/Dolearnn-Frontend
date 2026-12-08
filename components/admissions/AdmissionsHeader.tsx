@@ -1,0 +1,183 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { LayoutDashboard, Menu, Settings2, X } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
+import { useAdmissionsUser, useCapabilities } from '@/components/admissions/auth';
+import { registerHref, signInHref } from '@/lib/admissions';
+import { cn } from '@/lib/utils';
+
+const links = [
+  { href: '/admissions/universities', label: 'Universities' },
+  { href: '/admissions/courses', label: 'Courses' },
+  { href: '/admissions/requirements', label: 'Requirements' },
+  { href: '/admissions/cut-off-marks', label: 'Cut-off marks' },
+  { href: '/admissions/consult', label: 'Consult an adviser' },
+  { href: '/admissions/how-it-works', label: 'How it works' },
+];
+
+function normalise(pathname: string) {
+  return pathname.startsWith('/admissions') ? pathname : `/admissions${pathname === '/' ? '' : pathname}`;
+}
+
+export function AdmissionsHeader() {
+  const pathname = normalise(usePathname() || '/admissions');
+  const { ready, user } = useAdmissionsUser();
+  const { data: caps } = useCapabilities();
+  const [open, setOpen] = useState(false);
+  const isStaff = Boolean(caps?.staffRole);
+  const isConsultant = caps?.consultant?.status === 'APPROVED' || caps?.consultant?.status === 'PENDING';
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <header className="sticky top-0 z-40 border-b print:hidden border-gray-200/80 bg-white/90 backdrop-blur-md dark:border-border dark:bg-background/90">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/admissions" aria-label="DoLearnn Admissions home" className="flex min-h-[44px] items-center gap-2">
+          <Logo size="sm" />
+          <span className="rounded-full bg-accent2-100 px-2 py-0.5 text-xs font-semibold text-brand dark:bg-accent2-500/20 dark:text-accent2-300">Admissions</span>
+        </Link>
+
+        <nav aria-label="Admissions" className="hidden items-center gap-1 lg:flex">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={cn(
+                'rounded-full px-3 py-2 text-sm font-medium transition-colors',
+                active(link.href) ? 'bg-gray-100 text-brand dark:bg-muted dark:text-accent2-300' : 'text-gray-600 hover:text-brand dark:text-muted-foreground dark:hover:text-foreground',
+              )}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-2 lg:flex">
+          {ready && user ? (
+            <>
+              {isStaff && (
+                <Link href="/admissions/manage" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-gray-700 hover:text-brand dark:text-foreground">
+                  <Settings2 className="h-4 w-4" aria-hidden /> Console
+                </Link>
+              )}
+              <Link href="/admissions/dashboard" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-600 dark:bg-accent2-500 dark:text-brand">
+                <LayoutDashboard className="h-4 w-4" aria-hidden /> My admissions
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href={signInHref(pathname)} className="inline-flex min-h-[44px] items-center px-3 text-sm font-semibold text-gray-700 hover:text-brand dark:text-foreground">
+                Sign in
+              </Link>
+              <Link href={registerHref('/admissions/dashboard/profile')} className="inline-flex min-h-[44px] items-center rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-600">
+                Get started
+              </Link>
+            </>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="flex h-11 w-11 items-center justify-center rounded-xl text-gray-700 dark:text-foreground lg:hidden"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+      </div>
+
+      {open && (
+        <nav aria-label="Admissions menu" className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-gray-200 bg-white px-4 pb-6 pt-2 dark:border-border dark:bg-background lg:hidden">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={cn('flex min-h-[48px] items-center border-b border-gray-100 text-base font-medium dark:border-border', active(link.href) ? 'text-brand dark:text-accent2-300' : 'text-gray-700 dark:text-foreground')}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <div className="mt-5 grid gap-3">
+            {ready && user ? (
+              <>
+                <Link href="/admissions/dashboard" className="flex h-12 items-center justify-center rounded-2xl bg-brand text-sm font-semibold text-white">
+                  My admissions
+                </Link>
+                {isConsultant && (
+                  <Link href="/admissions/consultant" className="flex h-12 items-center justify-center rounded-2xl border border-gray-300 text-sm font-semibold text-gray-800 dark:border-border dark:text-foreground">
+                    Consultant workspace
+                  </Link>
+                )}
+                {isStaff && (
+                  <Link href="/admissions/manage" className="flex h-12 items-center justify-center rounded-2xl border border-gray-300 text-sm font-semibold text-gray-800 dark:border-border dark:text-foreground">
+                    Admissions console
+                  </Link>
+                )}
+              </>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <Link href={signInHref(pathname)} className="flex h-12 items-center justify-center rounded-2xl border border-gray-300 text-sm font-semibold text-gray-800 dark:border-border dark:text-foreground">
+                  Sign in
+                </Link>
+                <Link href={registerHref('/admissions/dashboard/profile')} className="flex h-12 items-center justify-center rounded-2xl bg-brand text-sm font-semibold text-white">
+                  Get started
+                </Link>
+              </div>
+            )}
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+export function AdmissionsFooter() {
+  return (
+    <footer className="mt-16 border-t print:hidden border-gray-200/80 bg-white dark:border-border dark:bg-background">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <div className="flex items-center gap-2">
+            <Logo size="sm" />
+            <span className="rounded-full bg-accent2-100 px-2 py-0.5 text-xs font-semibold text-brand">Admissions</span>
+          </div>
+          <p className="mt-3 max-w-sm text-sm text-gray-600 dark:text-muted-foreground">
+            Admission requirements, past cut-off marks and honest guidance for Nigerian students. Every record shows where it came from and whether it has been checked.
+          </p>
+          <p className="mt-3 max-w-sm text-xs text-gray-500 dark:text-muted-foreground">
+            DoLearnn is independent and is not part of JAMB or any institution. Always confirm details on the official portal before you apply or pay.
+          </p>
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-gray-900 dark:text-foreground">Explore</p>
+          <ul className="mt-3 space-y-2 text-sm text-gray-600 dark:text-muted-foreground">
+            <li><Link className="hover:text-brand" href="/admissions/universities">Universities</Link></li>
+            <li><Link className="hover:text-brand" href="/admissions/courses">Courses</Link></li>
+            <li><Link className="hover:text-brand" href="/admissions/compare">Compare institutions</Link></li>
+            <li><Link className="hover:text-brand" href="/admissions/cut-off-marks">Cut-off marks</Link></li>
+          </ul>
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-gray-900 dark:text-foreground">DoLearnn</p>
+          <ul className="mt-3 space-y-2 text-sm text-gray-600 dark:text-muted-foreground">
+            <li><Link className="hover:text-brand" href="/admissions/how-it-works">How it works</Link></li>
+            <li><Link className="hover:text-brand" href="/admissions/consultant">Become a consultant</Link></li>
+            <li><Link className="hover:text-brand" href="/admissions/dashboard/support">Report wrong data</Link></li>
+            <li><Link className="hover:text-brand" href="/">JAMB practice on DoLearnn</Link></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  );
+}

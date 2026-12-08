@@ -20,6 +20,7 @@ import {
   Home,
   Lightbulb,
   ListChecks,
+  School,
   LogOut,
   Moon,
   Settings,
@@ -89,6 +90,8 @@ const studentNav: NavItem[] = [
   { label: 'Notifications', href: '/student/notifications', icon: Bell },
   // On phones the header's "Go Pro" button opens it.
   { label: 'Plan', href: '/student/plan', icon: Crown, noTab: true },
+  // DoLearnn Admissions has its own site and layout.
+  { label: 'Admissions', href: '/admissions/dashboard', icon: School, noTab: true },
 ];
 
 const teacherNav: NavItem[] = [
@@ -112,6 +115,7 @@ const adminNav: NavItem[] = [
   { label: 'Question bank', href: '/admin/questions', icon: BookOpen, section: 'Content and growth' },
   { label: 'Daily quiz', href: '/admin/daily', icon: Zap },
   { label: 'Leads', href: '/admin/leads', icon: Inbox },
+  { label: 'Admissions console', href: '/admissions/manage', icon: School, short: 'Admissions' },
   { label: 'Reports', href: '/admin/reports', icon: ChartNoAxesColumnIncreasing, section: 'Insights' },
   { label: 'Impact', href: '/admin/impact', icon: Target },
   { label: 'Activity log', href: '/admin/audit', icon: FileSearch },
