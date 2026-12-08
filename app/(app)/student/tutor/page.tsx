@@ -83,12 +83,12 @@ function IntakePageContent() {
         title="Get a tutor"
         description="Tell us what you need and we'll pair you with the right teacher."
       />
-      {/* What happens after the request, and what it costs. */}
+      {/* What happens after the request, and how the price is agreed. */}
       <ol className="mb-5 divide-y divide-gray-100 rounded-3xl border border-gray-200/80 bg-white text-sm dark:divide-border dark:border-border dark:bg-card sm:grid sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {[
           ['1', 'Tell us your gaps', 'Subjects, weak topics and when you are free.'],
           ['2', 'We match a tutor', 'A qualified tutor who sees your practice results.'],
-          ['3', 'Plan your lessons', '₦10,000 per 60-minute session.'],
+          ['3', 'Agree a price', 'Tell us your budget. You pay only once we agree a price.'],
         ].map(([step, title, text]) => (
           <li key={step} className="flex gap-3 p-4">
             <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-accent2-100 font-display text-xs font-bold text-brand dark:bg-accent2-500/20 dark:text-accent2-400">

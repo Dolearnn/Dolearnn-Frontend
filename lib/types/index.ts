@@ -12,7 +12,7 @@ export type CurrentLevel = 'Struggling' | 'Average' | 'Above average';
 export type GenderPreference = 'No preference' | 'Male' | 'Female';
 export type TimeBlock = 'Morning' | 'Afternoon' | 'Evening';
 export type DayOfWeek = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
-export type BudgetTier = 'Under ₦5,000' | '₦5,000–₦10,000' | '₦10,000–₦20,000' | '₦20,000+';
+export type BudgetTier = 'Under ₦5,000' | '₦5,000–₦10,000' | '₦10,000–₦20,000' | '₦20,000+' | 'Not sure yet';
 
 export interface Parent {
   id: string;

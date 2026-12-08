@@ -66,5 +66,7 @@ export const BUDGET_TIERS: BudgetTier[] = [
   '₦5,000–₦10,000',
   '₦10,000–₦20,000',
   '₦20,000+',
+  'Not sure yet',
 ];
-export const DEFAULT_BUDGET: BudgetTier = '₦5,000–₦10,000';
+// No amount is picked for the learner: the price is agreed with them later.
+export const DEFAULT_BUDGET: BudgetTier = 'Not sure yet';

@@ -70,7 +70,7 @@ export default function FamilyPaymentsPage() {
           <div>
             <p className="font-display text-base font-bold text-brand dark:text-accent2-400">No tutoring sessions paid for yet</p>
             <p className="mt-1 text-sm text-gray-600 dark:text-muted-foreground">
-              Tutoring is ₦10,000 per session. Request a tutor and we will confirm your lessons and how to pay.
+              Request a tutor. Tell us your budget, and we will agree a price with you before you pay anything.
             </p>
           </div>
           <Button asChild className="h-12 shrink-0 rounded-2xl px-5">

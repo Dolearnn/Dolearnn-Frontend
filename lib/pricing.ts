@@ -4,8 +4,6 @@
  * (Dolearnn-Backend/src/features/billing/plans.ts), which sets what Paystack charges.
  */
 export const PRICING = {
-  // One-to-one tutoring, 60 minutes, matched to the learner's weak topics.
-  tutoringSession: 10_000,
   // A school licence: class diagnostics, dashboards and reports for a year.
   schoolYear: 900_000,
   // Pro, one month.

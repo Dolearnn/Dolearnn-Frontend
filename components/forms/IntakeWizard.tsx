@@ -76,7 +76,7 @@ const schema = z
       }),
     timezone: z.enum(TIMEZONES),
     sessionsPerWeek: z.enum(['1', '2', '3', 'Flexible']),
-    budget: z.enum(['Under ₦5,000', '₦5,000–₦10,000', '₦10,000–₦20,000', '₦20,000+']),
+    budget: z.enum(['Under ₦5,000', '₦5,000–₦10,000', '₦10,000–₦20,000', '₦20,000+', 'Not sure yet']),
   })
   .refine(
     (v) =>
@@ -656,7 +656,7 @@ function StepAvailability({ form }: { form: FormApi }) {
           name="budget"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Budget per session</FormLabel>
+              <FormLabel>Your budget per session</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
                   <SelectTrigger>
@@ -671,6 +671,9 @@ function StepAvailability({ form }: { form: FormApi }) {
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-xs text-gray-500 dark:text-muted-foreground">
+                We agree a price with you before you pay anything.
+              </p>
               <FormMessage />
             </FormItem>
           )}
@@ -827,7 +830,7 @@ function StepC({ form }: { form: FormApi }) {
         name="budget"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Budget per session</FormLabel>
+            <FormLabel>Your budget per session</FormLabel>
             <Select onValueChange={field.onChange} value={field.value}>
               <FormControl>
                 <SelectTrigger>
@@ -842,6 +845,9 @@ function StepC({ form }: { form: FormApi }) {
                 ))}
               </SelectContent>
             </Select>
+            <p className="text-xs text-gray-500 dark:text-muted-foreground">
+              We agree a price with you before you pay anything.
+            </p>
             <FormMessage />
           </FormItem>
         )}

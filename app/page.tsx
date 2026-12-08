@@ -67,7 +67,7 @@ const faqs = [
   },
   {
     q: 'Is it free?',
-    a: `Yes. The free plan has ${FREE_LIMITS.quizzesPerDay} topic quizzes a day, one full UTME paper a month, the Daily quiz and Arena battles. Pro (${naira(PRICING.proMonth)} a month, or the Exam Season Pass at ${naira(PRICING.examPass)} for ${PRICING.examPassMonths} months) removes the limits and adds the weekly parent report. Tutoring is ${naira(PRICING.tutoringSession)} per session.`,
+    a: `Yes. The free plan has ${FREE_LIMITS.quizzesPerDay} topic quizzes a day, one full UTME paper a month, the Daily quiz and Arena battles. Pro (${naira(PRICING.proMonth)} a month, or the Exam Season Pass at ${naira(PRICING.examPass)} for ${PRICING.examPassMonths} months) removes the limits and adds the weekly parent report. For one-to-one tutoring, request a tutor and tell us your budget. We agree the price with you before you pay anything.`,
   },
   {
     q: 'How can a parent follow progress?',
@@ -182,7 +182,7 @@ export default function Home() {
               <Feature
                 reverse
                 title="Tutors who start from your results"
-                text={`Request a tutor in a few taps. Before the first lesson they see your weak topics and recent scores, so no time is wasted. ${naira(PRICING.tutoringSession)} per session.`}
+                text={`Request a tutor in a few taps. Before the first lesson they see your weak topics and recent scores, so no time is wasted. Tell us your budget and we agree the price before you pay.`}
                 points={['Matched to your weak topics', 'Notes after every lesson', 'Monthly lesson report']}
               >
                 <TutorDemo />
@@ -253,7 +253,7 @@ export default function Home() {
               <ExtraOffer
                 icon={MessageCircle}
                 name="One-to-one tutoring"
-                price={`${naira(PRICING.tutoringSession)} per session`}
+                price="Request a tutor. Tell us your budget."
                 text="A tutor matched to your weak topics, who sees your results before lesson one."
                 cta={{ label: 'Request a tutor', href: FORMS.tutorRequest, external: true }}
               />
@@ -673,7 +673,7 @@ function TutorDemo() {
       </div>
       <div className="mt-4 flex items-center justify-between rounded-2xl bg-gray-50 p-3">
         <p className="text-sm text-gray-700">One-to-one, 60 minutes</p>
-        <p className="font-display text-lg font-extrabold tabular-nums text-gray-950">{naira(PRICING.tutoringSession)}</p>
+        <p className="font-display text-sm font-bold text-gray-950">Priced to your budget</p>
       </div>
     </div>
   );
