@@ -7,17 +7,30 @@ import { useAdmissionsUser, useCapabilities } from '@/components/admissions/auth
 import { signInHref } from '@/lib/admissions';
 import { dashboardPathForRole } from '@/lib/api/auth';
 
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** True when the site is running on this computer, never on dolearnn.com. */
+function isLocalPreview() {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return LOCAL_HOSTS.has(host) || host.endsWith('.localhost');
+}
+
 /**
  * DoLearnn Admissions is not open to learners yet. Only DoLearnn admins and
  * admissions staff see it; everyone else gets a "coming soon" screen.
+ * On localhost it is always open so the whole site can be checked before launch.
  */
 export function AdmissionsGate({ children }: { children: React.ReactNode }) {
   const { ready, user } = useAdmissionsUser();
   const isAdmin = user?.role === 'ADMIN';
-  const { data, isLoading } = useCapabilities(Boolean(user) && !isAdmin);
+  const local = ready && isLocalPreview();
+  const { data, isLoading } = useCapabilities(Boolean(user) && !isAdmin && !local);
 
-  if (!ready || (user && !isAdmin && isLoading)) return <Splash />;
-  if (isAdmin || data?.staffRole) return <>{children}</>;
+  if (!ready) return <Splash />;
+  if (local || isAdmin) return <>{children}</>;
+  if (user && isLoading) return <Splash />;
+  if (data?.staffRole) return <>{children}</>;
   return <ComingSoon signedInHome={user ? dashboardPathForRole(user.role) : null} />;
 }
 
