@@ -90,8 +90,8 @@ const studentNav: NavItem[] = [
   { label: 'Notifications', href: '/student/notifications', icon: Bell },
   // On phones the header's "Go Pro" button opens it.
   { label: 'Plan', href: '/student/plan', icon: Crown, noTab: true },
-  // DoLearnn Admissions has its own site and layout.
-  { label: 'Admissions', href: '/admissions/dashboard', icon: School, noTab: true },
+  // DoLearnn Admissions is staff-only until it launches; add it back here then:
+  // { label: 'Admissions', href: '/admissions/dashboard', icon: School, noTab: true },
 ];
 
 const teacherNav: NavItem[] = [
