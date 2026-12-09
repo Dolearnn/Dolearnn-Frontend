@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { forwardRef, useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { AlertTriangle, BadgeCheck, ChevronRight, CircleHelp, Clock, ExternalLink, FlaskConical, Info, Loader2, ShieldCheck, X } from 'lucide-react';
 import type { SourceRef } from '@/lib/api/admissions';
 import { checkStatusLabel, formatDate, label, outcomeLabel, sourceTypeLabel, tierLabel, verificationHelp, verificationLabel } from '@/lib/admissions';
@@ -486,6 +486,29 @@ export function Detail({ term, children }: { term: string; children: ReactNode }
     <div className="flex items-start justify-between gap-4 border-b border-gray-100 py-2.5 text-[13px] last:border-0 dark:border-border sm:text-sm">
       <dt className="text-gray-500 dark:text-muted-foreground">{term}</dt>
       <dd className="text-right font-medium text-gray-900 dark:text-foreground">{children}</dd>
+    </div>
+  );
+}
+
+/**
+ * Measures its own width and hands it to a chart. Used instead of recharts'
+ * ResponsiveContainer, which never reports a size with React 19 here.
+ */
+export function ChartFrame({ height = 256, label: ariaLabel, children }: { height?: number; label: string; children: (width: number) => ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const measure = () => setWidth(Math.floor(node.getBoundingClientRect().width));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="w-full" style={{ height }} role="img" aria-label={ariaLabel}>
+      {width > 0 && children(width)}
     </div>
   );
 }

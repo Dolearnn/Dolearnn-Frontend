@@ -208,7 +208,7 @@ export function lagosDay(value: string | Date) {
 
 export function score(value: number | null | undefined, max?: number | null) {
   if (value === null || value === undefined) return '—';
-  const shown = Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.?0+$/, '');
+  const shown = Number.isInteger(value) ? String(value) : value.toFixed(3).replace(/\.?0+$/, '');
   return max ? `${shown}/${max}` : shown;
 }
 

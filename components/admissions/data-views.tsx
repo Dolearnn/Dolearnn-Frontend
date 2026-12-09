@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, BookmarkCheck, Building2, Calculator, ChevronRight, ClipboardCheck, Star } from 'lucide-react';
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
 import {
   calculateAggregate,
   checkEligibility,
@@ -19,7 +19,7 @@ import {
   type Loose,
 } from '@/lib/api/admissions';
 import { useAdmissionsUser } from '@/components/admissions/auth';
-import { Button, Card, DemoTag, Field, Input, Notice, Select, SourceLine, VerificationBadge } from '@/components/admissions/ui';
+import { Button, Card, ChartFrame, DemoTag, Field, Input, Notice, Select, SourceLine, VerificationBadge } from '@/components/admissions/ui';
 import {
   cutoffKindLabel,
   errorMessage,
@@ -259,7 +259,7 @@ export function toSeries(cutoffs: Loose[]) {
   return Array.from(map.values()).map((line) => ({ ...line, points: line.points.sort((a: Loose, b: Loose) => a.startYear - b.startYear) })) as Parameters<typeof CutoffChart>[0]['series'];
 }
 
-const seriesColors = ['#044272', '#2FB87F', '#D97706', '#7C3AED', '#DC2626'];
+const seriesColors = ['#044272', '#2FB87F', '#D97706', '#7C3AED', '#DC2626', '#0891B2', '#DB2777', '#65A30D', '#64748B'];
 
 export function CutoffChart({ series }: { series: Array<{ kind: string; scoreType: string; label: string | null; points: Array<{ session: string; startYear: number; value: number; verification: string }> }> }) {
   const { rows, keys } = useMemo(() => {
@@ -280,9 +280,9 @@ export function CutoffChart({ series }: { series: Array<{ kind: string; scoreTyp
 
   return (
     <div>
-      <div className="h-64 w-full" role="img" aria-label="Cut-off marks by session">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
+      <ChartFrame label="Cut-off marks by session">
+        {(width) => (
+          <LineChart width={width} height={256} data={rows} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
             <XAxis dataKey="session" tick={{ fontSize: 12 }} />
             <YAxis tick={{ fontSize: 12 }} domain={['auto', 'auto']} allowDecimals={false} />
@@ -291,8 +291,8 @@ export function CutoffChart({ series }: { series: Array<{ kind: string; scoreTyp
               <Line key={key.key} type="monotone" dataKey={key.key} name={key.name} stroke={seriesColors[index % seriesColors.length]} strokeWidth={2.5} dot={{ r: 4 }} connectNulls />
             ))}
           </LineChart>
-        </ResponsiveContainer>
-      </div>
+        )}
+      </ChartFrame>
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-muted-foreground">
         {keys.map((key, index) => (
           <li key={key.key} className="flex items-center gap-1.5">

@@ -2,10 +2,10 @@
 
 import { useMemo, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiFetch } from '@/lib/api/client';
 import type { Loose, Paged } from '@/lib/api/admissions';
-import { Button } from '@/components/admissions/ui';
+import { Button, ChartFrame } from '@/components/admissions/ui';
 import { errorMessage } from '@/lib/admissions';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -111,9 +111,9 @@ export function DailyChart({ rows }: { rows: Array<Record<string, string | numbe
 
   return (
     <div>
-      <div className="h-64 w-full" role="img" aria-label="Daily activity">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -16 }}>
+      <ChartFrame label="Daily activity">
+        {(width) => (
+          <LineChart width={width} height={256} data={data} margin={{ top: 8, right: 12, bottom: 0, left: -16 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
             <XAxis dataKey="label" tick={{ fontSize: 12 }} />
             <YAxis tick={{ fontSize: 12 }} allowDecimals={false} />
@@ -122,8 +122,8 @@ export function DailyChart({ rows }: { rows: Array<Record<string, string | numbe
               <Line key={key} type="monotone" dataKey={key} name={eventName(key)} stroke={colors[index % colors.length]} strokeWidth={2.5} dot={{ r: 3 }} />
             ))}
           </LineChart>
-        </ResponsiveContainer>
-      </div>
+        )}
+      </ChartFrame>
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-muted-foreground">
         {keys.map((key, index) => (
           <li key={key} className="flex items-center gap-1.5">
