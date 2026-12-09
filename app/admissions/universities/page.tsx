@@ -76,7 +76,7 @@ function Universities() {
           ))}
         </Select>
         <Select aria-label="Ownership" value={ownership} onChange={(event) => setOwnership(event.target.value)}>
-          <option value="">Federal, state and private</option>
+          <option value="">All owners</option>
           {Object.entries(ownershipLabel).map(([value, text]) => (
             <option key={value} value={value}>{text}</option>
           ))}
@@ -108,7 +108,7 @@ function Universities() {
           <p className="mb-2 px-1 text-xs text-gray-500 dark:text-muted-foreground">
             <span className="font-semibold tabular-nums text-gray-700 dark:text-foreground">{query.data.total}</span> {query.data.total === 1 ? 'institution' : 'institutions'}
           </p>
-          <ListGroup label="Institutions">
+          <ListGroup label="Institutions" columns={2}>
             {query.data.items.map((institution) => (
               <InstitutionCard key={institution.id} institution={institution} />
             ))}

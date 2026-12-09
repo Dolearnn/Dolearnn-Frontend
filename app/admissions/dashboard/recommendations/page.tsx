@@ -5,9 +5,8 @@ import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight, RefreshCw, Sparkles } from 'lucide-react';
 import { getSaved, latestRecommendations, runRecommendations, type Loose } from '@/lib/api/admissions';
-import { cn } from '@/lib/utils';
 import { CheckEligibilityButton, ShortlistButton } from '@/components/admissions/data-views';
-import { Stat, StatGrid, Button, ButtonLink, Card, DemoTag, EmptyState, ErrorState, LoadingCards, Notice, OutcomeBadge, PageTitle, SectionTitle, Tabs, TierBadge, VerificationBadge, cardClass } from '@/components/admissions/ui';
+import { Stat, StatGrid, Button, ButtonLink, Card, DemoTag, EmptyState, ErrorState, LoadingCards, Notice, OutcomeBadge, PageTitle, SectionTitle, Tabs, TierBadge, VerificationBadge, ListGroup } from '@/components/admissions/ui';
 import { cutoffKindLabel, errorMessage, formatDateTime, label, score, tierHelp } from '@/lib/admissions';
 
 type TierKey = 'COMPETITIVE' | 'REACH' | 'ALTERNATIVE' | 'OTHER';
@@ -118,11 +117,11 @@ export default function RecommendationsPage() {
           {(tiers[tab] ?? []).length === 0 ? (
             <EmptyState title={`No ${label({ COMPETITIVE: 'competitive', REACH: 'reach', ALTERNATIVE: 'alternative' }, tab)} options`}>Nothing in this group for your current results.</EmptyState>
           ) : (
-            <ul className={cn(cardClass, 'divide-y divide-gray-100 dark:divide-border')}>
+            <ListGroup columns={2}>
               {tiers[tab].map((item) => (
                 <RecommendationCard key={item.offeringId} item={item} shortlisted={shortlisted.has(item.offeringId)} />
               ))}
-            </ul>
+            </ListGroup>
           )}
         </section>
       ) : (

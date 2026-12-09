@@ -14,8 +14,8 @@ const links = [
   { href: '/admissions/courses', label: 'Courses' },
   { href: '/admissions/requirements', label: 'Requirements' },
   { href: '/admissions/cut-off-marks', label: 'Cut-off marks' },
-  { href: '/admissions/consult', label: 'Consult an adviser' },
-  { href: '/admissions/how-it-works', label: 'How it works' },
+  { href: '/admissions/consult', label: 'Advisers' },
+  { href: '/admissions/how-it-works', label: 'How it works', wide: true },
 ];
 
 function normalise(pathname: string) {
@@ -48,13 +48,14 @@ export function AdmissionsHeader() {
           <span className="rounded-md bg-accent2-100/80 px-1.5 py-0.5 text-[11px] font-semibold leading-4 text-brand dark:bg-accent2-500/20 dark:text-accent2-300">Admissions</span>
         </Link>
 
-        <nav aria-label="Admissions" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Admissions" className="hidden items-center gap-0.5 lg:flex">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className={cn(
-                'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                'whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13.5px] font-medium transition-colors',
+                'wide' in link && link.wide && 'hidden xl:block',
                 active(link.href) ? 'bg-gray-100 text-brand dark:bg-muted dark:text-accent2-300' : 'text-gray-600 hover:text-brand dark:text-muted-foreground dark:hover:text-foreground',
               )}
             >
@@ -63,24 +64,24 @@ export function AdmissionsHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-1.5 lg:flex">
           {ready && user ? (
             <>
               {isStaff && (
-                <Link href="/admissions/manage" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-gray-700 hover:text-brand dark:text-foreground">
+                <Link href="/admissions/manage" className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-gray-700 hover:bg-gray-100 hover:text-brand dark:text-foreground dark:hover:bg-muted">
                   <Settings2 className="h-4 w-4" aria-hidden /> Console
                 </Link>
               )}
-              <Link href="/admissions/dashboard" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-600 dark:bg-accent2-500 dark:text-brand">
+              <Link href="/admissions/dashboard" className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-brand px-3.5 text-[13.5px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-brand-600 active:scale-[0.97] dark:bg-accent2-500 dark:text-brand">
                 <LayoutDashboard className="h-4 w-4" aria-hidden /> My admissions
               </Link>
             </>
           ) : (
             <>
-              <Link href={signInHref(pathname)} className="inline-flex min-h-[44px] items-center px-3 text-sm font-semibold text-gray-700 hover:text-brand dark:text-foreground">
+              <Link href={signInHref(pathname)} className="inline-flex h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-gray-700 hover:bg-gray-100 hover:text-brand dark:text-foreground dark:hover:bg-muted">
                 Sign in
               </Link>
-              <Link href={registerHref('/admissions/dashboard/profile')} className="inline-flex min-h-[44px] items-center rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-600">
+              <Link href={registerHref('/admissions/dashboard/profile')} className="inline-flex h-9 items-center whitespace-nowrap rounded-[10px] bg-brand px-3.5 text-[13.5px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-brand-600 active:scale-[0.97]">
                 Get started
               </Link>
             </>

@@ -24,43 +24,47 @@ export default function AdmissionsHome() {
 
   return (
     <div className="space-y-8 sm:space-y-10">
-      <Hero>
-        <p className="text-[13px] font-medium text-accent2-300">DoLearnn Admissions</p>
-        <h1 className="mt-1.5 max-w-2xl font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] [text-wrap:balance] sm:text-[40px]">
-          Know where your results can take you
-        </h1>
-        <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-white/75 [text-wrap:pretty] sm:text-base">
-          Requirements, past cut-off marks and aggregate formulas for Nigerian institutions, with the source of every number. No guesses, no admission &ldquo;chances&rdquo;.
-        </p>
-        <HeroSearch />
-        <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-          <Link href={user ? '/admissions/dashboard' : registerHref('/admissions/dashboard/profile')} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-accent2-400 px-4 text-sm font-semibold text-brand transition-[background-color,transform] duration-150 hover:bg-accent2-300 active:scale-[0.97]">
-            {user ? 'Open my admissions' : 'Get started free'} <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-          <Link href="/admissions/how-it-works" className="inline-flex min-h-[44px] items-center justify-center text-sm font-medium text-white/80 underline-offset-4 hover:text-white hover:underline">
-            How it works
-          </Link>
+      <Hero className="lg:px-10 lg:py-10">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-end lg:gap-12">
+          <div className="min-w-0">
+            <p className="text-[13px] font-medium text-accent2-300">DoLearnn Admissions</p>
+            <h1 className="mt-1.5 max-w-xl font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] [text-wrap:balance] sm:text-[34px] lg:text-[38px]">
+              Know where your results can take you
+            </h1>
+            <p className="mt-2.5 max-w-lg text-[14px] leading-relaxed text-white/75 [text-wrap:pretty] sm:text-[15px]">
+              Requirements, past cut-off marks and aggregate formulas for Nigerian institutions, with the source of every number. No guesses, no admission &ldquo;chances&rdquo;.
+            </p>
+            <HeroSearch />
+            <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+              <Link href={user ? '/admissions/dashboard' : registerHref('/admissions/dashboard/profile')} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-accent2-400 px-4 text-sm font-semibold text-brand transition-[background-color,transform] duration-150 hover:bg-accent2-300 active:scale-[0.97]">
+                {user ? 'Open my admissions' : 'Get started free'} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link href="/admissions/how-it-works" className="inline-flex min-h-[44px] items-center justify-center text-sm font-medium text-white/80 underline-offset-4 hover:text-white hover:underline">
+                How it works
+              </Link>
+            </div>
+          </div>
+
+          {meta && (
+            <dl className="grid grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-2xl bg-white/[0.06] ring-1 ring-inset ring-white/10 lg:grid-cols-1 lg:divide-x-0 lg:divide-y">
+              {[
+                { label: 'Institutions', value: meta.counts.institutions, href: '/admissions/universities' },
+                { label: 'Courses', value: meta.counts.courses, href: '/admissions/courses' },
+                { label: 'Course listings', value: meta.counts.offerings, href: '/admissions/courses' },
+              ].map((stat) => (
+                <Link key={stat.label} href={stat.href} className="group flex flex-col-reverse px-3 py-3 transition-colors hover:bg-white/[0.06] sm:px-4 lg:flex-row-reverse lg:items-baseline lg:justify-between lg:py-3.5">
+                  <dt className="text-xs text-white/60 group-hover:text-white/80">{stat.label}</dt>
+                  <dd className="font-display text-xl font-semibold tabular-nums tracking-tight sm:text-2xl">{stat.value.toLocaleString('en-NG')}</dd>
+                </Link>
+              ))}
+            </dl>
+          )}
         </div>
       </Hero>
 
-      {meta && (
-        <div className={cn(cardClass, 'grid grid-cols-3 divide-x divide-gray-100 dark:divide-border')}>
-          {[
-            { label: 'Institutions', value: meta.counts.institutions, href: '/admissions/universities' },
-            { label: 'Courses', value: meta.counts.courses, href: '/admissions/courses' },
-            { label: 'Listings', value: meta.counts.offerings, href: '/admissions/courses' },
-          ].map((stat) => (
-            <Link key={stat.label} href={stat.href} className="px-3 py-3 text-center transition-colors first:rounded-l-[20px] last:rounded-r-[20px] hover:bg-gray-50 dark:hover:bg-muted/50 sm:px-4 sm:text-left">
-              <p className="font-display text-xl font-semibold tabular-nums tracking-tight text-gray-950 dark:text-foreground sm:text-2xl">{stat.value.toLocaleString('en-NG')}</p>
-              <p className="mt-0.5 text-xs text-gray-500 dark:text-muted-foreground">{stat.label}</p>
-            </Link>
-          ))}
-        </div>
-      )}
-
       <section>
         <SectionTitle title="What you can do" />
-        <ListGroup className="sm:grid sm:grid-cols-2 sm:divide-y-0 sm:[&>li:nth-child(-n+2)]:border-b sm:[&>li:nth-child(odd)]:border-r sm:[&>li]:border-gray-100 dark:sm:[&>li]:border-border">
+        <ListGroup columns={2}>
           {actions.map((action) => (
             <ListRow key={action.href} href={action.href} icon={action.icon} title={action.title} description={action.body} />
           ))}
@@ -69,7 +73,7 @@ export default function AdmissionsHome() {
 
       <section>
         <SectionTitle title="Explore" />
-        <ListGroup>
+        <ListGroup columns={3}>
           {[
             { href: '/admissions/universities', icon: Building2, title: 'Universities', body: 'Profiles, faculties, courses and fees.' },
             { href: '/admissions/courses', icon: BookOpen, title: 'Courses', body: 'Compare one course across institutions.' },
@@ -82,10 +86,10 @@ export default function AdmissionsHome() {
 
       <section>
         <SectionTitle title="How we label our data" description="Admissions rules change every year. Each record shows how far we have checked it." />
-        <dl className={cn(cardClass, 'divide-y divide-gray-100 dark:divide-border')}>
+        <dl className={cn(cardClass, 'grid grid-cols-1 gap-px overflow-hidden bg-gray-100 dark:bg-border sm:grid-cols-2 lg:grid-cols-4')}>
           {(['OFFICIAL', 'VERIFIED', 'UNVERIFIED', 'OUTDATED'] as const).map((status) => (
-            <div key={status} className="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-              <dt className="sm:w-40 sm:flex-none">
+            <div key={status} className="flex flex-col gap-1.5 bg-white px-4 py-3.5 dark:bg-card">
+              <dt>
                 <VerificationBadge status={status} />
               </dt>
               <dd className="text-[13px] leading-relaxed text-gray-600 dark:text-muted-foreground">{verificationHelp[status]}</dd>
@@ -97,7 +101,7 @@ export default function AdmissionsHome() {
       {announcements && announcements.items.length > 0 && (
         <section>
           <SectionTitle title="Latest announcements" />
-          <ul className={cn(cardClass, 'divide-y divide-gray-100 dark:divide-border')}>
+          <ListGroup columns={2}>
             {announcements.items.map((item) => (
               <li key={item.id} className="px-4 py-3">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -116,7 +120,7 @@ export default function AdmissionsHome() {
                 </p>
               </li>
             ))}
-          </ul>
+          </ListGroup>
         </section>
       )}
 

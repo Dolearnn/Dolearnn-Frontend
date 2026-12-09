@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ChevronRight, ExternalLink, Globe, Mail, MapPin, Phone, Search } from 'lucide-react';
+import { ArrowLeft, Building2, ChevronRight, ExternalLink, Globe, Mail, MapPin, Phone, Search } from 'lucide-react';
 import { getInstitution, type FormulaView, type Loose } from '@/lib/api/admissions';
 import { AggregateCalculator, CutoffTable, SaveInstitutionButton } from '@/components/admissions/data-views';
 import { cn } from '@/lib/utils';
@@ -29,22 +29,42 @@ export default function InstitutionPage() {
         <ArrowLeft className="h-4 w-4" aria-hidden /> All institutions
       </Link>
 
-      <header className="space-y-2.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-0.5 text-xs font-medium text-gray-500 dark:text-muted-foreground">
-            {label(ownershipLabel, institution.ownership)} {label(institutionTypeLabel, institution.type).toLowerCase()}
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+        <div className="flex min-w-0 gap-4">
+          <span className="hidden h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-2xl bg-white text-gray-400 shadow-[0_1px_2px_rgba(15,23,42,0.06)] outline outline-1 -outline-offset-1 outline-black/5 dark:bg-muted sm:flex">
+            {institution.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={institution.logoUrl} alt="" className="h-full w-full object-contain p-2" />
+            ) : (
+              <Building2 className="h-7 w-7" aria-hidden />
+            )}
           </span>
-          <VerificationBadge status={institution.verification} />
-          {institution.isDemo && <DemoTag />}
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-0.5 text-xs font-medium text-gray-500 dark:text-muted-foreground">
+                {label(ownershipLabel, institution.ownership)} {label(institutionTypeLabel, institution.type).toLowerCase()}
+              </span>
+              <VerificationBadge status={institution.verification} />
+              {institution.isDemo && <DemoTag />}
+            </div>
+            <h1 className="font-display text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-gray-950 [text-wrap:balance] dark:text-foreground sm:text-[26px] lg:text-[28px]">
+              {institution.name}
+              {institution.shortName && <span className="text-gray-400"> ({institution.shortName})</span>}
+            </h1>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-gray-500 dark:text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5" aria-hidden /> {[institution.city, institution.state].filter(Boolean).join(', ')}
+              </span>
+              {institution.yearFounded && <span>Founded <span className="tabular-nums">{institution.yearFounded}</span></span>}
+              {institution.coverage && (
+                <span>
+                  <span className="tabular-nums">{institution.coverage.verified}</span> of <span className="tabular-nums">{institution.coverage.records}</span> records checked against a source
+                </span>
+              )}
+            </p>
+          </div>
         </div>
-        <h1 className="font-display text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-gray-950 [text-wrap:balance] dark:text-foreground sm:text-[26px] lg:text-[28px]">
-          {institution.name}
-          {institution.shortName && <span className="text-gray-400"> ({institution.shortName})</span>}
-        </h1>
-        <p className="flex items-center gap-1 text-[13px] text-gray-500 dark:text-muted-foreground">
-          <MapPin className="h-3.5 w-3.5" aria-hidden /> {[institution.city, institution.state].filter(Boolean).join(', ')}
-        </p>
-        <div className="flex flex-wrap gap-2 pt-0.5">
+        <div className="flex flex-none flex-wrap gap-2">
           <SaveInstitutionButton compact institutionId={institution.id} saved={institution.saved} onChange={() => query.refetch()} />
           {institution.admissionPortal && (
             <a href={institution.admissionPortal} target="_blank" rel="noopener noreferrer" className={buttonStyles.smallPrimary}>
@@ -52,11 +72,6 @@ export default function InstitutionPage() {
             </a>
           )}
         </div>
-        {institution.coverage && (
-          <p className="text-xs leading-relaxed text-gray-500 dark:text-muted-foreground">
-            <span className="tabular-nums">{institution.coverage.verified}</span> of <span className="tabular-nums">{institution.coverage.records}</span> records on this page have been checked against a source.
-          </p>
-        )}
       </header>
 
       {institution.isDemo && <DemoBanner />}

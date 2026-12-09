@@ -59,12 +59,30 @@ export function Hero({ children, className }: { children: ReactNode; className?:
   );
 }
 
-/** A grouped list: one surface, rows split by hairlines. */
-export function ListGroup({ children, className, label: ariaLabel }: { children: ReactNode; className?: string; label?: string }) {
+/** Rows in one card, split by hairlines. On wide screens the rows can flow into two or three columns. */
+export function ListGroup({ children, className, label: ariaLabel, columns = 1 }: { children: ReactNode; className?: string; label?: string; columns?: 1 | 2 | 3 }) {
+  if (columns === 1)
+    return (
+      <ul aria-label={ariaLabel} className={cn(cardClass, 'divide-y divide-gray-100 overflow-hidden dark:divide-border', className)}>
+        {children}
+      </ul>
+    );
   return (
-    <ul aria-label={ariaLabel} className={cn(cardClass, 'divide-y divide-gray-100 overflow-hidden dark:divide-border', className)}>
-      {children}
-    </ul>
+    <div className={cn(cardClass, 'overflow-hidden', className)}>
+      <ul
+        aria-label={ariaLabel}
+        className={cn(
+          // -mb-px tucks the last row's hairline under the card edge.
+          '-mb-px grid grid-cols-1 [&>li]:border-b [&>li]:border-gray-100 dark:[&>li]:border-border',
+          columns === 2
+            ? 'lg:grid-cols-2 lg:[&>li:nth-child(odd)]:border-r'
+            : 'md:grid-cols-2 md:[&>li:nth-child(odd)]:border-r lg:grid-cols-3 lg:[&>li]:border-r lg:[&>li:nth-child(3n)]:border-r-0',
+          '[&>li:last-child]:border-r-0',
+        )}
+      >
+        {children}
+      </ul>
+    </div>
   );
 }
 
