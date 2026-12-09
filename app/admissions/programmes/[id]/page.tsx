@@ -33,7 +33,7 @@ export default function ProgrammePage() {
 
       <header className="space-y-2">
         {offering.institution.isDemo && <DemoTag />}
-        <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-gray-950 [text-wrap:balance] dark:text-foreground lg:text-3xl">{offering.course.name}</h1>
+        <h1 className="font-display text-[22px] font-semibold leading-tight tracking-tight text-gray-950 [text-wrap:balance] dark:text-foreground lg:text-3xl">{offering.course.name}</h1>
         <p className="text-base font-medium text-gray-800 dark:text-foreground">
           <Link href={`/admissions/universities/${offering.institution.slug}`} className="hover:text-brand hover:underline">
             {offering.institution.name}

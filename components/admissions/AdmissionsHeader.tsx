@@ -41,11 +41,11 @@ export function AdmissionsHeader() {
   const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-40 border-b print:hidden border-gray-200/80 bg-white/90 backdrop-blur-md dark:border-border dark:bg-background/90">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-gray-200/60 bg-white/85 backdrop-blur-xl backdrop-saturate-150 print:hidden dark:border-border dark:bg-background/85">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
         <Link href="/admissions" aria-label="DoLearnn Admissions home" className="flex min-h-[44px] items-center gap-2">
           <Logo size="sm" />
-          <span className="rounded-full bg-accent2-100 px-2 py-0.5 text-xs font-semibold text-brand dark:bg-accent2-500/20 dark:text-accent2-300">Admissions</span>
+          <span className="rounded-md bg-accent2-100/80 px-1.5 py-0.5 text-[11px] font-semibold leading-4 text-brand dark:bg-accent2-500/20 dark:text-accent2-300">Admissions</span>
         </Link>
 
         <nav aria-label="Admissions" className="hidden items-center gap-1 lg:flex">
@@ -54,7 +54,7 @@ export function AdmissionsHeader() {
               key={link.href}
               href={link.href}
               className={cn(
-                'rounded-full px-3 py-2 text-sm font-medium transition-colors',
+                'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                 active(link.href) ? 'bg-gray-100 text-brand dark:bg-muted dark:text-accent2-300' : 'text-gray-600 hover:text-brand dark:text-muted-foreground dark:hover:text-foreground',
               )}
             >
@@ -89,49 +89,49 @@ export function AdmissionsHeader() {
 
         <button
           type="button"
-          className="flex h-11 w-11 items-center justify-center rounded-xl text-gray-700 dark:text-foreground lg:hidden"
+          className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-gray-700 transition-colors hover:bg-gray-100 dark:text-foreground dark:hover:bg-muted lg:hidden"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {open ? <X className="h-[22px] w-[22px]" /> : <Menu className="h-[22px] w-[22px]" />}
         </button>
       </div>
 
       {open && (
-        <nav aria-label="Admissions menu" className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-gray-200 bg-white px-4 pb-6 pt-2 dark:border-border dark:bg-background lg:hidden">
+        <nav aria-label="Admissions menu" className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-gray-200/60 bg-white px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-1 dark:border-border dark:bg-background lg:hidden">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={cn('flex min-h-[48px] items-center border-b border-gray-100 text-base font-medium dark:border-border', active(link.href) ? 'text-brand dark:text-accent2-300' : 'text-gray-700 dark:text-foreground')}
+              className={cn('flex min-h-[48px] items-center border-b border-gray-100 text-[15px] font-medium dark:border-border', active(link.href) ? 'text-brand dark:text-accent2-300' : 'text-gray-700 dark:text-foreground')}
             >
               {link.label}
             </Link>
           ))}
-          <div className="mt-5 grid gap-3">
+          <div className="mt-4 grid gap-2">
             {ready && user ? (
               <>
-                <Link href="/admissions/dashboard" className="flex h-12 items-center justify-center rounded-2xl bg-brand text-sm font-semibold text-white">
+                <Link href="/admissions/dashboard" className="flex h-11 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white">
                   My admissions
                 </Link>
                 {isConsultant && (
-                  <Link href="/admissions/consultant" className="flex h-12 items-center justify-center rounded-2xl border border-gray-300 text-sm font-semibold text-gray-800 dark:border-border dark:text-foreground">
+                  <Link href="/admissions/consultant" className="flex h-11 items-center justify-center rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 dark:border-border dark:text-foreground">
                     Consultant workspace
                   </Link>
                 )}
                 {isStaff && (
-                  <Link href="/admissions/manage" className="flex h-12 items-center justify-center rounded-2xl border border-gray-300 text-sm font-semibold text-gray-800 dark:border-border dark:text-foreground">
+                  <Link href="/admissions/manage" className="flex h-11 items-center justify-center rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 dark:border-border dark:text-foreground">
                     Admissions console
                   </Link>
                 )}
               </>
             ) : (
               <div className="grid grid-cols-2 gap-3">
-                <Link href={signInHref(pathname)} className="flex h-12 items-center justify-center rounded-2xl border border-gray-300 text-sm font-semibold text-gray-800 dark:border-border dark:text-foreground">
+                <Link href={signInHref(pathname)} className="flex h-11 items-center justify-center rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 dark:border-border dark:text-foreground">
                   Sign in
                 </Link>
-                <Link href={registerHref('/admissions/dashboard/profile')} className="flex h-12 items-center justify-center rounded-2xl bg-brand text-sm font-semibold text-white">
+                <Link href={registerHref('/admissions/dashboard/profile')} className="flex h-11 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white">
                   Get started
                 </Link>
               </div>

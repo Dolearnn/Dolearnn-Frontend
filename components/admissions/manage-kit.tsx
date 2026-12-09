@@ -140,7 +140,7 @@ export function SourceForm({ initial, sourceId, onSaved, onCancel }: { initial?:
   const save = useAdmWrite((input: ReturnType<typeof sourcePayload>) => (sourceId ? manageExtra.updateSource(sourceId, input) : manage.createSource(input)), sourceId ? 'Source updated' : 'Source added', onSaved);
   const set = (key: keyof typeof emptySource) => (event: { target: { value: string } }) => setForm((current) => ({ ...current, [key]: event.target.value }));
   return (
-    <div className="space-y-3 rounded-2xl border border-gray-200 p-3 dark:border-border">
+    <div className="space-y-3 rounded-xl border border-gray-200 p-3 dark:border-border">
       <Field label="Title" hint="What the document or page is, e.g. 'UNILAG 2025/2026 admission brochure'.">
         <Input value={form.title} onChange={set('title')} maxLength={200} />
       </Field>
@@ -323,7 +323,7 @@ export function HistorySheet({ open, onClose, entityType, entityId }: { open: bo
       ) : (
         <ol className="space-y-3">
           {history.data.map((event) => (
-            <li key={event.id} className="rounded-2xl border border-gray-100 p-3 text-sm dark:border-border">
+            <li key={event.id} className="rounded-xl border border-gray-100 p-3 text-sm dark:border-border">
               <div className="flex flex-wrap items-center gap-1.5">
                 {event.fromStatus ? <VerificationBadge status={event.fromStatus} /> : <StatusPill>New</StatusPill>}
                 <span aria-hidden>→</span>
@@ -357,7 +357,7 @@ export function RulesEditor({ rules, onChange, subjects, kind }: { rules: RuleDr
   return (
     <div className="space-y-3">
       {rules.map((rule, index) => (
-        <div key={index} className="space-y-2 rounded-2xl border border-gray-200 p-3 dark:border-border">
+        <div key={index} className="space-y-2 rounded-xl border border-gray-200 p-3 dark:border-border">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-gray-900 dark:text-foreground">Rule {index + 1}</p>
             <button type="button" onClick={() => onChange(rules.filter((_, i) => i !== index))} className="flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-muted" aria-label={`Remove rule ${index + 1}`}>

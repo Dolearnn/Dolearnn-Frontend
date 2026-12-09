@@ -20,7 +20,7 @@ export function SlotPicker({ slots, value, onChange }: { slots: Slot[]; value: s
   const [day, setDay] = useState<string | null>(selectedDay ?? days[0]?.[0] ?? null);
   const current = days.find(([key]) => key === day)?.[1] ?? [];
 
-  if (!slots.length) return <p className="rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 dark:bg-muted/40 dark:text-muted-foreground">No open times in the next few weeks. Check again later.</p>;
+  if (!slots.length) return <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600 dark:bg-muted/40 dark:text-muted-foreground">No open times in the next few weeks. Check again later.</p>;
 
   return (
     <div className="space-y-3">
@@ -36,12 +36,12 @@ export function SlotPicker({ slots, value, onChange }: { slots: Slot[]; value: s
               aria-label={`${date.toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' })}, ${daySlots.length} ${daySlots.length === 1 ? 'time' : 'times'}`}
               onClick={() => setDay(key)}
               className={cn(
-                'relative flex min-h-[64px] w-16 flex-none flex-col items-center justify-center rounded-2xl border text-center transition',
+                'relative flex min-h-[64px] w-16 flex-none flex-col items-center justify-center rounded-xl border text-center transition',
                 day === key ? 'border-brand bg-brand text-white dark:border-accent2-500 dark:bg-accent2-500 dark:text-brand' : 'border-gray-200 bg-white text-gray-800 hover:border-brand/40 dark:border-border dark:bg-card dark:text-foreground',
               )}
             >
               <span className="text-xs font-medium opacity-80">{date.toLocaleDateString('en-NG', { weekday: 'short', timeZone: 'Africa/Lagos' })}</span>
-              <span className="font-display text-lg font-bold tabular-nums">{date.toLocaleDateString('en-NG', { day: 'numeric', timeZone: 'Africa/Lagos' })}</span>
+              <span className="font-display text-lg font-semibold tabular-nums">{date.toLocaleDateString('en-NG', { day: 'numeric', timeZone: 'Africa/Lagos' })}</span>
               <span className="text-[11px] opacity-70">{date.toLocaleDateString('en-NG', { month: 'short', timeZone: 'Africa/Lagos' })}</span>
             </button>
           );

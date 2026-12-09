@@ -36,10 +36,10 @@ export default function EligibilityReportPage() {
       {report.isDemo && <DemoBanner />}
 
       <Card>
-        <p className="text-xs font-semibold text-gray-500">
+        <p className="text-xs font-medium text-gray-500">
           Eligibility report · {report.session.name} · {formatDateTime(report.createdAt)}
         </p>
-        <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-gray-950 dark:text-foreground">{report.offering.course.name}</h1>
+        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-gray-950 dark:text-foreground">{report.offering.course.name}</h1>
         <p className="text-base text-gray-700 dark:text-foreground">
           <Link href={`/admissions/programmes/${report.offering.id}`} className="hover:text-brand hover:underline">
             {report.offering.institution.name}
@@ -70,7 +70,7 @@ export default function EligibilityReportPage() {
         <SectionTitle title="Requirement by requirement" />
         <ol className="space-y-2">
           {report.checks.map((check) => (
-            <li key={check.key} className="rounded-2xl border border-gray-100 p-3.5 dark:border-border">
+            <li key={check.key} className="rounded-xl border border-gray-100 p-3.5 dark:border-border">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-sm font-semibold text-gray-900 dark:text-foreground">{check.requirement}</p>
                 <CheckStatus status={check.status} />

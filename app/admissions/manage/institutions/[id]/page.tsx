@@ -61,7 +61,7 @@ export default function ManageInstitutionPage() {
             {label(ownershipLabel, institution.ownership)} {label(institutionTypeLabel, institution.type).toLowerCase()} · {institution.state}
           </span>
         </div>
-        <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-gray-950 [text-wrap:balance] dark:text-foreground">{institution.name}</h1>
+        <h1 className="font-display text-[22px] font-semibold leading-tight tracking-tight text-gray-950 [text-wrap:balance] dark:text-foreground">{institution.name}</h1>
         <div className="flex flex-wrap items-center gap-3">
           <TrustControls entityType="INSTITUTION" entityId={institution.id} verification={institution.effectiveVerification ?? institution.verification} sourceId={institution.sourceId} />
           {institution.status === 'PUBLISHED' && (
@@ -642,7 +642,7 @@ function CutoffsTab({ institution }: { institution: Loose }) {
                     </span>
                   }
                   meta={`${cutoff.session.name} · ${label(scoreTypeLabel, cutoff.scoreType)}${cutoff.source ? ` · ${cutoff.source.title}` : ''}`}
-                  aside={<span className="font-display text-xl font-bold tabular-nums text-gray-950 dark:text-foreground">{score(cutoff.value, cutoff.maxScore)}</span>}
+                  aside={<span className="font-display text-xl font-semibold tabular-nums text-gray-950 dark:text-foreground">{score(cutoff.value, cutoff.maxScore)}</span>}
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <TrustControls entityType="CUTOFF" entityId={cutoff.id} verification={cutoff.effectiveVerification ?? cutoff.verification} sourceId={cutoff.sourceId} />
@@ -866,7 +866,7 @@ function FormulaForm({ institution, initial, onDone }: { institution: Loose; ini
         <SectionTitle title="Parts" description={<span>Weights add up to <span className="font-semibold tabular-nums">{weightTotal}</span> of <span className="tabular-nums">{maxScore || '—'}</span>.</span>} />
         <div className="space-y-3">
           {components.map((component, index) => (
-            <div key={index} className="space-y-3 rounded-2xl border border-gray-200 p-3 dark:border-border">
+            <div key={index} className="space-y-3 rounded-xl border border-gray-200 p-3 dark:border-border">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-gray-900 dark:text-foreground">
                   {component.input === 'UTME_TOTAL' ? 'UTME score' : component.input === 'POST_UTME' ? 'Post-UTME score' : "O'Level grade points"}
@@ -1158,7 +1158,7 @@ function FactsTab({ institution }: { institution: Loose }) {
                 meta={`${label(factKindLabel, fact.kind)}${fact.session ? ` · ${fact.session.name}` : ''}${fact.eventDate ? ` · ${formatDate(fact.eventDate)}` : ''}`}
                 aside={
                   fact.amountMin != null || fact.amountMax != null ? (
-                    <span className="font-display text-base font-bold tabular-nums text-gray-950 dark:text-foreground">
+                    <span className="font-display text-base font-semibold tabular-nums text-gray-950 dark:text-foreground">
                       {fact.amountMin != null && fact.amountMax != null && fact.amountMin !== fact.amountMax ? `${naira(fact.amountMin)} – ${naira(fact.amountMax)}` : naira(fact.amountMin ?? fact.amountMax)}
                     </span>
                   ) : undefined

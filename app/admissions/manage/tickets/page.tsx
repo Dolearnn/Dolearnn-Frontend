@@ -125,7 +125,7 @@ function TicketSheet({ ticket, onClose }: { ticket: Loose; onClose: () => void }
           )}
           <Detail term="Assigned">{ticket.assignedToId ? 'Yes' : 'Nobody yet'}</Detail>
         </dl>
-        <p className="whitespace-pre-line rounded-2xl bg-gray-50 p-3 text-sm text-gray-800 dark:bg-muted/40 dark:text-foreground">{ticket.body}</p>
+        <p className="whitespace-pre-line rounded-xl bg-gray-50 p-3 text-sm text-gray-800 dark:bg-muted/40 dark:text-foreground">{ticket.body}</p>
 
         <Field label="Status" htmlFor="ticket-status">
           <Select id="ticket-status" value={status} onChange={(event) => setStatus(event.target.value)}>

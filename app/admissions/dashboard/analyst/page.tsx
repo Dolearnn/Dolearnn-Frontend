@@ -101,7 +101,7 @@ function Analyst() {
                   <button
                     type="button"
                     onClick={() => setConversationId(item.id)}
-                    className={cn('w-full rounded-2xl px-3 py-2.5 text-left text-sm transition', conversationId === item.id ? 'bg-brand text-white dark:bg-accent2-500 dark:text-brand' : 'hover:bg-white dark:hover:bg-card')}
+                    className={cn('w-full rounded-xl px-3 py-2.5 text-left text-sm transition', conversationId === item.id ? 'bg-brand text-white dark:bg-accent2-500 dark:text-brand' : 'hover:bg-white dark:hover:bg-card')}
                   >
                     <span className="block truncate font-medium">{item.title}</span>
                     <span className="block text-xs opacity-70">{formatDate(item.updatedAt)}</span>
@@ -143,7 +143,7 @@ function Analyst() {
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {starters.map((text) => (
-                  <button key={text} type="button" onClick={() => send(text)} disabled={outOfQuestions} className="min-h-[48px] rounded-2xl border border-gray-200 px-3.5 py-2.5 text-left text-sm text-gray-800 transition hover:border-brand/40 disabled:opacity-50 dark:border-border dark:text-foreground">
+                  <button key={text} type="button" onClick={() => send(text)} disabled={outOfQuestions} className="min-h-[44px] rounded-xl border border-gray-200 px-3.5 py-2.5 text-left text-sm text-gray-800 transition hover:border-brand/40 disabled:opacity-50 dark:border-border dark:text-foreground">
                     {text}
                   </button>
                 ))}
@@ -190,9 +190,9 @@ function Analyst() {
               }}
               placeholder="Ask about admissions…"
               disabled={!usage.enabled || outOfQuestions}
-              className="max-h-40 min-h-[48px] flex-1 resize-none rounded-2xl border border-gray-300 bg-white px-3.5 py-3 text-base text-gray-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:border-border dark:bg-background dark:text-foreground sm:text-sm"
+              className="max-h-40 min-h-[44px] flex-1 resize-none rounded-xl border border-gray-300 bg-white px-3.5 py-3 text-base text-gray-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:border-border dark:bg-background dark:text-foreground sm:text-sm"
             />
-            <Button type="submit" className="h-12 w-12 flex-none px-0" aria-label="Send" disabled={!draft.trim() || !usage.enabled || outOfQuestions} loading={ask.isPending}>
+            <Button type="submit" className="h-10 w-10 flex-none px-0" aria-label="Send" disabled={!draft.trim() || !usage.enabled || outOfQuestions} loading={ask.isPending}>
               {!ask.isPending && <Send className="h-5 w-5" aria-hidden />}
             </Button>
           </div>
@@ -210,11 +210,11 @@ function Message({ message }: { message: ChatMessage }) {
       <span className={cn('flex h-8 w-8 flex-none items-center justify-center rounded-xl', mine ? 'bg-brand text-white' : 'bg-accent2-100 text-brand dark:bg-accent2-500/20 dark:text-accent2-300')}>
         {mine ? <UserRound className="h-4 w-4" aria-hidden /> : <Bot className="h-4 w-4" aria-hidden />}
       </span>
-      <div className={cn('max-w-[85%] rounded-3xl px-4 py-3 text-sm', mine ? 'bg-brand text-white' : 'bg-gray-50 text-gray-900 dark:bg-muted/50 dark:text-foreground')}>
+      <div className={cn('max-w-[85%] rounded-[20px] px-4 py-3 text-sm', mine ? 'bg-brand text-white' : 'bg-gray-50 text-gray-900 dark:bg-muted/50 dark:text-foreground')}>
         <p className="whitespace-pre-line">{message.content}</p>
         {message.sources.length > 0 && (
           <div className="mt-3 border-t border-gray-200 pt-2 dark:border-border">
-            <p className="text-xs font-semibold text-gray-500">Sources</p>
+            <p className="text-xs font-medium text-gray-500">Sources</p>
             <ul className="mt-1 space-y-1">
               {message.sources.map((source) => (
                 <li key={`${source.kind}-${source.url}`}>
@@ -235,7 +235,7 @@ function Message({ message }: { message: ChatMessage }) {
         {message.actions.length > 0 && (
           <div className="mt-3 space-y-2">
             {message.actions.map((action, index) => (
-              <div key={index} className="rounded-2xl bg-white p-3 dark:bg-card">
+              <div key={index} className="rounded-xl bg-white p-3 dark:bg-card">
                 <p className="text-xs text-gray-600 dark:text-muted-foreground">{action.reason}</p>
                 <ButtonLink href={`/admissions/consult?topic=${encodeURIComponent(action.categorySlug)}`} variant="smallPrimary" className="mt-2">
                   Find an adviser

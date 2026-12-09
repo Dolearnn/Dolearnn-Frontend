@@ -107,7 +107,7 @@ export function DailyChart({ rows }: { rows: Array<Record<string, string | numbe
     return { data, keys };
   }, [rows]);
 
-  if (!data.length) return <p className="rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 dark:bg-muted/40 dark:text-muted-foreground">No activity recorded in this period yet.</p>;
+  if (!data.length) return <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600 dark:bg-muted/40 dark:text-muted-foreground">No activity recorded in this period yet.</p>;
 
   return (
     <div>

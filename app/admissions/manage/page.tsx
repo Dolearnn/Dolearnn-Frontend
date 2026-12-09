@@ -7,7 +7,7 @@ import { Search } from 'lucide-react';
 import { manage, type Loose } from '@/lib/api/admissions';
 import { useCan } from '@/components/admissions/auth';
 import { DailyChart, Pager } from '@/components/admissions/ops-kit';
-import { Card, DemoTag, ErrorState, Input, LoadingCards, PageTitle, SectionTitle, Stat, VerificationBadge, cardClass } from '@/components/admissions/ui';
+import { Card, DemoTag, ErrorState, Input, LoadingCards, PageTitle, SectionTitle, Stat, StatGrid, VerificationBadge, cardClass } from '@/components/admissions/ui';
 import { bookingStatusLabel, consultantStatusLabel, errorMessage, formatDateTime, label } from '@/lib/admissions';
 import { naira } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -29,16 +29,16 @@ export default function ManageOverviewPage() {
 
       <section>
         <SectionTitle title="Data" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatGrid className="lg:grid-cols-3">
           <Stat label="Institutions" value={n(o.data.institutions)} sub={`${n(o.data.publishedInstitutions)} published`} />
           <Stat label="Course listings" value={n(o.data.offerings)} sub={`${n(o.data.requirements)} requirement records`} />
           <Stat label="Requirement coverage" value={`${o.data.requirementCoverage}%`} sub={`${n(o.data.verifiedRequirements)} verified or official`} />
           <Stat label="Cut-offs and formulas" value={n(o.data.cutoffs)} sub={`${n(o.data.formulas)} formulas`} />
           <Stat label="Due for review soon" value={n(o.data.dueForReview)} sub="Requirements" />
           <Stat label="Overdue or outdated" value={n(o.data.overdue)} sub="Requirements" />
-        </div>
+        </StatGrid>
         {canData && (
-          <Link href="/admissions/manage/verification" className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand hover:underline dark:text-accent2-300">
+          <Link href="/admissions/manage/verification" className="mt-3 inline-flex min-h-[40px] items-center text-[13px] font-medium text-brand hover:underline dark:text-accent2-300">
             Open the verification queue
           </Link>
         )}
@@ -46,30 +46,30 @@ export default function ManageOverviewPage() {
 
       <section>
         <SectionTitle title="Learners" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <StatGrid className="lg:grid-cols-5">
           <Stat label="Academic profiles" value={n(o.learners.profiles)} sub={`${n(o.learners.newProfiles30d)} new in 30 days`} />
           <Stat label="Eligibility checks" value={n(o.learners.eligibilityChecks30d)} sub="Last 30 days" />
           <Stat label="Recommendation runs" value={n(o.learners.recommendationRuns30d)} sub="Last 30 days" />
           <Stat label="Analyst questions" value={n(o.learners.analystQuestions30d)} sub="Last 30 days" />
           <Stat label="Open tickets" value={n(o.support.openTickets)} sub="Open or in progress" />
-        </div>
+        </StatGrid>
       </section>
 
       <section>
         <SectionTitle title="Consultations" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatGrid className="lg:grid-cols-4">
           <Stat label="Paid sessions value" value={naira(o.consultations.grossPaid)} sub="Confirmed, completed or missed" />
           <Stat label="Platform fees" value={naira(o.consultations.platformFees)} />
           <Stat label="Consultant earnings" value={naira(o.consultations.consultantEarnings)} />
           <Stat label="Bookings" value={n(bookingTotal)} sub="All time" />
-        </div>
+        </StatGrid>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Card>
-            <p className="text-xs font-semibold text-gray-500 dark:text-muted-foreground">Bookings by status</p>
+            <p className="text-xs font-medium text-gray-500 dark:text-muted-foreground">Bookings by status</p>
             <StatusCounts counts={o.consultations.bookings} labels={bookingStatusLabel} />
           </Card>
           <Card>
-            <p className="text-xs font-semibold text-gray-500 dark:text-muted-foreground">Consultants by status</p>
+            <p className="text-xs font-medium text-gray-500 dark:text-muted-foreground">Consultants by status</p>
             <StatusCounts counts={o.consultations.consultants} labels={consultantStatusLabel} />
           </Card>
         </div>
@@ -111,9 +111,9 @@ function StatusCounts({ counts, labels }: { counts: Record<string, number>; labe
   return (
     <dl className="mt-2 grid grid-cols-2 gap-2">
       {entries.map(([status, count]) => (
-        <div key={status} className="rounded-2xl bg-gray-50 p-2.5 dark:bg-muted/40">
+        <div key={status} className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
           <dt className="text-xs text-gray-500">{label(labels, status)}</dt>
-          <dd className="font-display text-lg font-bold tabular-nums text-gray-950 dark:text-foreground">{n(count)}</dd>
+          <dd className="font-display text-lg font-semibold tabular-nums text-gray-950 dark:text-foreground">{n(count)}</dd>
         </div>
       ))}
     </dl>
@@ -162,7 +162,7 @@ function Coverage() {
     <section>
       <SectionTitle title="Coverage by institution" description={coverage.data?.session ? `Requirements recorded for ${coverage.data.session.name}, the current session.` : 'No current session is set.'} />
       <div className="relative mb-3">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" aria-hidden />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" aria-hidden />
         <Input
           type="search"
           aria-label="Search institutions"
@@ -172,7 +172,7 @@ function Coverage() {
             setPage(1);
           }}
           placeholder="Search institutions"
-          className="pl-12"
+          className="pl-10"
         />
       </div>
       {coverage.isLoading ? (
@@ -190,7 +190,7 @@ function Coverage() {
                     <Link href={`/admissions/manage/institutions/${item.id}`} className="font-semibold text-gray-950 hover:text-brand hover:underline dark:text-foreground">
                       {item.name}
                     </Link>
-                    <span className="flex-none text-xs font-semibold text-gray-500">{item.status === 'PUBLISHED' ? 'Published' : item.status === 'DRAFT' ? 'Draft' : 'Archived'}</span>
+                    <span className="flex-none text-xs font-medium text-gray-500">{item.status === 'PUBLISHED' ? 'Published' : item.status === 'DRAFT' ? 'Draft' : 'Archived'}</span>
                   </div>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     <VerificationBadge status={item.verification} />

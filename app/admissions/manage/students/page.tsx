@@ -32,8 +32,8 @@ export default function ManageStudentsPage() {
         Opening this list or a learner&apos;s profile writes an entry to the audit log with your name. Look only at what you need for a support request.
       </Notice>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" aria-hidden />
-        <Input type="search" aria-label="Search learners" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Name or email" className="pl-12" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" aria-hidden />
+        <Input type="search" aria-label="Search learners" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Name or email" className="pl-10" />
       </div>
 
       {query.isLoading ? (

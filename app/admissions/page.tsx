@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, BookOpen, Building2, Calculator, ClipboardCheck, GraduationCap, LineChart, MessagesSquare, Search, Sparkles } from 'lucide-react';
 import { getMeta, listAnnouncements, quickSearch } from '@/lib/api/admissions';
 import { useAdmissionsUser } from '@/components/admissions/auth';
-import { ButtonLink, Card, DemoTag, Hero, SectionTitle, VerificationBadge, cardClass } from '@/components/admissions/ui';
+import { ButtonLink, DemoTag, Hero, ListGroup, ListRow, SectionTitle, VerificationBadge, cardClass } from '@/components/admissions/ui';
 import { announcementKindLabel, formatDate, label, registerHref, verificationHelp } from '@/lib/admissions';
 import { cn } from '@/lib/utils';
 
@@ -23,36 +23,36 @@ export default function AdmissionsHome() {
   const { data: announcements } = useQuery({ queryKey: ['adm', 'announcements', 'home'], queryFn: () => listAnnouncements({ pageSize: 4 }) });
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8 sm:space-y-10">
       <Hero>
-        <p className="text-sm font-semibold text-accent2-300">DoLearnn Admissions</p>
-        <h1 className="mt-2 max-w-2xl font-display text-3xl font-bold leading-tight tracking-tight [text-wrap:balance] sm:text-4xl">
+        <p className="text-[13px] font-medium text-accent2-300">DoLearnn Admissions</p>
+        <h1 className="mt-1.5 max-w-2xl font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.02em] [text-wrap:balance] sm:text-[40px]">
           Know where your results can take you
         </h1>
-        <p className="mt-3 max-w-xl text-sm text-white/80 sm:text-base">
-          Admission requirements, past cut-off marks and aggregate formulas for Nigerian institutions, with the source of every number. No guesses, no admission &ldquo;chances&rdquo;.
+        <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-white/75 [text-wrap:pretty] sm:text-base">
+          Requirements, past cut-off marks and aggregate formulas for Nigerian institutions, with the source of every number. No guesses, no admission &ldquo;chances&rdquo;.
         </p>
         <HeroSearch />
-        <div className="mt-5 grid gap-2 sm:flex">
-          <Link href={user ? '/admissions/dashboard' : registerHref('/admissions/dashboard/profile')} className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-accent2-400 px-5 text-sm font-semibold text-brand transition hover:bg-accent2-300 active:scale-[0.98]">
+        <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+          <Link href={user ? '/admissions/dashboard' : registerHref('/admissions/dashboard/profile')} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-accent2-400 px-4 text-sm font-semibold text-brand transition-[background-color,transform] duration-150 hover:bg-accent2-300 active:scale-[0.97]">
             {user ? 'Open my admissions' : 'Get started free'} <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
-          <Link href="/admissions/how-it-works" className="inline-flex h-12 items-center justify-center rounded-2xl border border-white/30 px-5 text-sm font-semibold text-white transition hover:bg-white/10">
+          <Link href="/admissions/how-it-works" className="inline-flex min-h-[44px] items-center justify-center text-sm font-medium text-white/80 underline-offset-4 hover:text-white hover:underline">
             How it works
           </Link>
         </div>
       </Hero>
 
       {meta && (
-        <div className="grid grid-cols-3 gap-3">
+        <div className={cn(cardClass, 'grid grid-cols-3 divide-x divide-gray-100 dark:divide-border')}>
           {[
             { label: 'Institutions', value: meta.counts.institutions, href: '/admissions/universities' },
             { label: 'Courses', value: meta.counts.courses, href: '/admissions/courses' },
-            { label: 'Course listings', value: meta.counts.offerings, href: '/admissions/courses' },
+            { label: 'Listings', value: meta.counts.offerings, href: '/admissions/courses' },
           ].map((stat) => (
-            <Link key={stat.label} href={stat.href} className={cn(cardClass, 'p-4 transition hover:border-brand/40')}>
-              <p className="text-xs font-semibold text-gray-500 dark:text-muted-foreground">{stat.label}</p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-gray-950 dark:text-foreground">{stat.value.toLocaleString('en-NG')}</p>
+            <Link key={stat.label} href={stat.href} className="px-3 py-3 text-center transition-colors first:rounded-l-[20px] last:rounded-r-[20px] hover:bg-gray-50 dark:hover:bg-muted/50 sm:px-4 sm:text-left">
+              <p className="font-display text-xl font-semibold tabular-nums tracking-tight text-gray-950 dark:text-foreground sm:text-2xl">{stat.value.toLocaleString('en-NG')}</p>
+              <p className="mt-0.5 text-xs text-gray-500 dark:text-muted-foreground">{stat.label}</p>
             </Link>
           ))}
         </div>
@@ -60,86 +60,80 @@ export default function AdmissionsHome() {
 
       <section>
         <SectionTitle title="What you can do" />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <ListGroup className="sm:grid sm:grid-cols-2 sm:divide-y-0 sm:[&>li:nth-child(-n+2)]:border-b sm:[&>li:nth-child(odd)]:border-r sm:[&>li]:border-gray-100 dark:sm:[&>li]:border-border">
           {actions.map((action) => (
-            <Link key={action.href} href={action.href} className={cn(cardClass, 'group flex gap-3 p-4 transition hover:border-brand/40')}>
-              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-accent2-100 text-brand dark:bg-accent2-500/20 dark:text-accent2-300">
-                <action.icon className="h-5 w-5" aria-hidden />
-              </span>
-              <span>
-                <span className="block font-display text-base font-bold text-gray-950 group-hover:text-brand dark:text-foreground">{action.title}</span>
-                <span className="mt-0.5 block text-sm text-gray-600 dark:text-muted-foreground">{action.body}</span>
-              </span>
-            </Link>
+            <ListRow key={action.href} href={action.href} icon={action.icon} title={action.title} description={action.body} />
           ))}
-        </div>
+        </ListGroup>
       </section>
 
       <section>
         <SectionTitle title="Explore" />
-        <div className="grid gap-3 sm:grid-cols-3">
+        <ListGroup>
           {[
             { href: '/admissions/universities', icon: Building2, title: 'Universities', body: 'Profiles, faculties, courses and fees.' },
             { href: '/admissions/courses', icon: BookOpen, title: 'Courses', body: 'Compare one course across institutions.' },
             { href: '/admissions/cut-off-marks', icon: LineChart, title: 'Cut-off marks', body: 'Past cut-offs as charts and tables.' },
           ].map((item) => (
-            <Link key={item.href} href={item.href} className={cn(cardClass, 'group flex items-center gap-3 p-4 transition hover:border-brand/40')}>
-              <item.icon className="h-5 w-5 flex-none text-brand dark:text-accent2-300" aria-hidden />
-              <span className="min-w-0">
-                <span className="block font-semibold text-gray-950 group-hover:text-brand dark:text-foreground">{item.title}</span>
-                <span className="block text-sm text-gray-600 dark:text-muted-foreground">{item.body}</span>
-              </span>
-            </Link>
+            <ListRow key={item.href} href={item.href} icon={item.icon} title={item.title} description={item.body} />
           ))}
-        </div>
+        </ListGroup>
       </section>
 
       <section>
         <SectionTitle title="How we label our data" description="Admissions rules change every year. Each record shows how far we have checked it." />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className={cn(cardClass, 'divide-y divide-gray-100 dark:divide-border')}>
           {(['OFFICIAL', 'VERIFIED', 'UNVERIFIED', 'OUTDATED'] as const).map((status) => (
-            <Card key={status} className="p-4">
-              <VerificationBadge status={status} />
-              <p className="mt-2 text-sm text-gray-600 dark:text-muted-foreground">{verificationHelp[status]}</p>
-            </Card>
+            <div key={status} className="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
+              <dt className="sm:w-40 sm:flex-none">
+                <VerificationBadge status={status} />
+              </dt>
+              <dd className="text-[13px] leading-relaxed text-gray-600 dark:text-muted-foreground">{verificationHelp[status]}</dd>
+            </div>
           ))}
-        </div>
+        </dl>
       </section>
 
       {announcements && announcements.items.length > 0 && (
         <section>
           <SectionTitle title="Latest announcements" />
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className={cn(cardClass, 'divide-y divide-gray-100 dark:divide-border')}>
             {announcements.items.map((item) => (
-              <li key={item.id} className={cn(cardClass, 'p-4')}>
+              <li key={item.id} className="px-4 py-3">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-semibold text-gray-500 dark:text-muted-foreground">{label(announcementKindLabel, item.kind)}</span>
+                  <span className="text-xs font-medium text-gray-500 dark:text-muted-foreground">{label(announcementKindLabel, item.kind)}</span>
                   <VerificationBadge status={item.verification} />
                   {item.institution?.isDemo && <DemoTag />}
                 </div>
-                <p className="mt-1.5 font-semibold text-gray-950 dark:text-foreground">{item.title}</p>
-                {item.institution && (
-                  <Link href={`/admissions/universities/${item.institution.slug}`} className="inline-flex min-h-[44px] items-center text-sm text-brand hover:underline dark:text-accent2-300">
-                    {item.institution.name}
-                  </Link>
-                )}
-                {item.deadline && <p className="mt-1 text-sm text-gray-600 dark:text-muted-foreground">Deadline: {formatDate(item.deadline)}</p>}
+                <p className="mt-1 text-[15px] font-medium leading-snug text-gray-950 dark:text-foreground">{item.title}</p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-gray-500 dark:text-muted-foreground">
+                  {item.institution && (
+                    <Link href={`/admissions/universities/${item.institution.slug}`} className="inline-flex min-h-[40px] items-center font-medium text-brand hover:underline dark:text-accent2-300">
+                      {item.institution.name}
+                    </Link>
+                  )}
+                  {item.deadline && <span>Deadline {formatDate(item.deadline)}</span>}
+                </p>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <Hero className="sm:flex sm:items-center sm:justify-between sm:gap-6">
-        <div>
-          <GraduationCap className="h-7 w-7 text-accent2-300" aria-hidden />
-          <h2 className="mt-2 font-display text-xl font-bold">Need a person to talk it through?</h2>
-          <p className="mt-1 max-w-lg text-sm text-white/80">Our consultants are reviewed by the DoLearnn team. Pay securely with Paystack and get a refund if you cancel in time.</p>
+      <section className={cn(cardClass, 'flex flex-col gap-4 bg-brand-50/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:bg-card')}>
+        <div className="flex gap-3">
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white text-brand shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:bg-muted dark:text-accent2-300">
+            <GraduationCap className="h-5 w-5" aria-hidden />
+          </span>
+          <div>
+            <h2 className="text-[15px] font-semibold text-gray-950 dark:text-foreground">Need a person to talk it through?</h2>
+            <p className="mt-0.5 max-w-lg text-[13px] leading-relaxed text-gray-600 dark:text-muted-foreground">Book an adviser reviewed by the DoLearnn team. Pay with Paystack and get a refund if you cancel in time.</p>
+          </div>
         </div>
-        <ButtonLink href="/admissions/consult" variant="mint" className="mt-4 w-full sm:mt-0 sm:w-auto">
+        <ButtonLink href="/admissions/consult" className="w-full sm:w-auto">
           Find an adviser
         </ButtonLink>
-      </Hero>
+      </section>
     </div>
   );
 }
@@ -162,7 +156,7 @@ function HeroSearch() {
       <label htmlFor="adm-search" className="sr-only">
         Search institutions and courses
       </label>
-      <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" aria-hidden />
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" aria-hidden />
       <input
         id="adm-search"
         type="search"
@@ -170,17 +164,17 @@ function HeroSearch() {
         onChange={(event) => setQ(event.target.value)}
         placeholder="Search a university or course"
         autoComplete="off"
-        className="h-12 w-full rounded-2xl border-0 bg-white pl-12 pr-4 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-accent2-400"
+        className="h-11 w-full rounded-xl border-0 bg-white pl-10 pr-4 text-base text-gray-900 shadow-[0_1px_2px_rgba(0,0,0,0.08)] placeholder:text-gray-400 focus:outline-none focus:ring-[3px] focus:ring-accent2-400/60 sm:text-sm"
       />
       {debounced.length >= 2 && (
-        <div className="absolute inset-x-0 top-14 z-20 overflow-hidden rounded-2xl bg-white text-gray-900 shadow-xl ring-1 ring-black/5">
+        <div className="absolute inset-x-0 top-[3.25rem] z-20 overflow-hidden rounded-xl bg-white text-gray-900 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.25)] ring-1 ring-black/5">
           {results.length === 0 ? (
             <p className="p-4 text-sm text-gray-600">{isFetching ? 'Searching…' : 'Nothing found. Try another spelling.'}</p>
           ) : (
             <ul>
               {results.map((result) => (
                 <li key={result.key}>
-                  <Link href={result.href} className="block min-h-[48px] border-b border-gray-100 px-4 py-2.5 last:border-0 hover:bg-gray-50">
+                  <Link href={result.href} className="block min-h-[44px] border-b border-gray-100 px-4 py-2.5 last:border-0 hover:bg-gray-50">
                     <span className="block text-sm font-semibold">{result.name}</span>
                     <span className="block text-xs text-gray-500">{result.sub}</span>
                   </Link>

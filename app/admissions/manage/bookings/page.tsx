@@ -39,8 +39,8 @@ export default function ManageBookingsPage() {
       <PageTitle title="Bookings" description="Every consultation booking with its payments. Cancel, refund or record a manual refund here." />
       <div className="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_200px_200px]">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" aria-hidden />
-          <Input type="search" aria-label="Search bookings" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Reference, learner or consultant" className="pl-12" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" aria-hidden />
+          <Input type="search" aria-label="Search bookings" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Reference, learner or consultant" className="pl-10" />
         </div>
         <Select aria-label="Booking status" value={status} onChange={(event) => setStatus(event.target.value)}>
           <option value="">All statuses</option>
@@ -93,7 +93,7 @@ export default function ManageBookingsPage() {
                   </div>
                   <p className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-gray-700 dark:text-foreground">
                     <span>{formatDateTime(booking.startsAt)}</span>
-                    <span className="font-display font-bold tabular-nums">{booking.price > 0 ? naira(booking.price) : 'Free'}</span>
+                    <span className="font-display font-semibold tabular-nums">{booking.price > 0 ? naira(booking.price) : 'Free'}</span>
                   </p>
                 </button>
               </li>
@@ -171,9 +171,9 @@ function BookingSheet({ booking, onClose }: { booking: Loose; onClose: () => voi
           ) : (
             <ul className="mt-2 space-y-2">
               {booking.payments.map((item: Loose) => (
-                <li key={item.id} className="rounded-2xl border border-gray-100 p-3 text-sm dark:border-border">
+                <li key={item.id} className="rounded-xl border border-gray-100 p-3 text-sm dark:border-border">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-display font-bold tabular-nums">{naira(item.amount)}</span>
+                    <span className="font-display font-semibold tabular-nums">{naira(item.amount)}</span>
                     <StatusPill tone={statusTone(item.status)}>{label(paymentStatusLabel, item.status)}</StatusPill>
                   </div>
                   <p className="mt-1 break-all text-xs text-gray-500">
@@ -224,7 +224,7 @@ function BookingSheet({ booking, onClose }: { booking: Loose; onClose: () => voi
 
         {mode === 'cancel' && (
           <form
-            className="space-y-3 rounded-2xl border border-red-200 p-3 dark:border-red-900"
+            className="space-y-3 rounded-xl border border-red-200 p-3 dark:border-red-900"
             onSubmit={(event) => {
               event.preventDefault();
               cancel.mutate(undefined);
@@ -247,7 +247,7 @@ function BookingSheet({ booking, onClose }: { booking: Loose; onClose: () => voi
 
         {mode === 'refund' && payment && (
           <form
-            className="space-y-3 rounded-2xl border border-gray-200 p-3 dark:border-border"
+            className="space-y-3 rounded-xl border border-gray-200 p-3 dark:border-border"
             onSubmit={(event) => {
               event.preventDefault();
               doRefund.mutate(undefined);

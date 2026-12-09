@@ -100,7 +100,7 @@ export default function ManageCutoffsPage() {
                   )
                 }
                 meta={`${cutoff.session.name} · ${label(cutoffKindLabel, cutoff.kind)}${cutoff.label ? ` (${cutoff.label})` : ''} · ${label(scoreTypeLabel, cutoff.scoreType)}${cutoff.source ? ` · ${cutoff.source.title}` : ''}`}
-                aside={<span className="font-display text-xl font-bold tabular-nums text-gray-950 dark:text-foreground">{score(cutoff.value, cutoff.maxScore)}</span>}
+                aside={<span className="font-display text-xl font-semibold tabular-nums text-gray-950 dark:text-foreground">{score(cutoff.value, cutoff.maxScore)}</span>}
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <TrustControls entityType="CUTOFF" entityId={cutoff.id} verification={cutoff.effectiveVerification ?? cutoff.verification} sourceId={cutoff.sourceId} />

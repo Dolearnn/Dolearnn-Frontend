@@ -58,7 +58,7 @@ function Consult() {
             <li key={consultant.id}>
               <Link href={`/admissions/consult/${consultant.id}`} className={cn(cardClass, 'group flex h-full flex-col p-4 transition hover:border-brand/40')}>
                 <div className="flex items-start gap-3">
-                  <span className="flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-2xl bg-brand-50 text-brand dark:bg-brand/30">
+                  <span className="flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-xl bg-brand-50 text-brand dark:bg-brand/30">
                     {consultant.photoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={consultant.photoUrl} alt="" className="h-full w-full object-cover" />
@@ -67,7 +67,7 @@ function Consult() {
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-display text-base font-bold text-gray-950 group-hover:text-brand dark:text-foreground">{consultant.displayName}</span>
+                    <span className="block font-display text-base font-semibold text-gray-950 group-hover:text-brand dark:text-foreground">{consultant.displayName}</span>
                     <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-600 dark:text-muted-foreground">
                       {consultant.yearsExperience !== null && <span>{consultant.yearsExperience} years&apos; experience</span>}
                       {consultant.experienceVerified && (
@@ -104,7 +104,7 @@ function Consult() {
                     {consultant.nextAvailable ? `Next: ${formatDateTime(consultant.nextAvailable)}` : 'No open times'}
                   </span>
                   <span className="text-right">
-                    <span className="block font-display text-lg font-bold tabular-nums text-gray-950 dark:text-foreground">{consultant.price > 0 ? naira(consultant.price) : 'Free'}</span>
+                    <span className="block font-display text-lg font-semibold tabular-nums text-gray-950 dark:text-foreground">{consultant.price > 0 ? naira(consultant.price) : 'Free'}</span>
                     <span className="block text-xs text-gray-500">{consultant.sessionMinutes} minutes</span>
                   </span>
                 </div>

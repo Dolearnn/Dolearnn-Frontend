@@ -109,7 +109,7 @@ function DecisionSheet({ consultant, onClose }: { consultant: Loose; onClose: ()
     <Sheet open onClose={onClose} title={consultant.displayName}>
       <div className="space-y-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-2xl bg-brand-50 text-brand">
+          <span className="flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-xl bg-brand-50 text-brand">
             {consultant.photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={consultant.photoUrl} alt="" className="h-full w-full object-cover" />
@@ -125,13 +125,13 @@ function DecisionSheet({ consultant, onClose }: { consultant: Loose; onClose: ()
         </div>
         <p className="whitespace-pre-line text-sm text-gray-700 dark:text-foreground">{consultant.bio}</p>
         <dl className="grid grid-cols-2 gap-2 text-sm">
-          <div className="rounded-2xl bg-gray-50 p-2.5 dark:bg-muted/40">
+          <div className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
             <dt className="text-xs text-gray-500">Price</dt>
-            <dd className="font-display font-bold tabular-nums">{consultant.price > 0 ? naira(consultant.price) : 'Free'}</dd>
+            <dd className="font-display font-semibold tabular-nums">{consultant.price > 0 ? naira(consultant.price) : 'Free'}</dd>
           </div>
-          <div className="rounded-2xl bg-gray-50 p-2.5 dark:bg-muted/40">
+          <div className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
             <dt className="text-xs text-gray-500">Session</dt>
-            <dd className="font-display font-bold tabular-nums">{consultant.sessionMinutes} min</dd>
+            <dd className="font-display font-semibold tabular-nums">{consultant.sessionMinutes} min</dd>
           </div>
         </dl>
         <div>
@@ -318,7 +318,7 @@ function Reviews() {
                 </Button>
               </div>
               {review.comment && <p className="mt-2 text-sm text-gray-700 dark:text-foreground">{review.comment}</p>}
-              {review.hidden && <p className="mt-1 text-xs font-semibold text-gray-500">Hidden from learners</p>}
+              {review.hidden && <p className="mt-1 text-xs font-medium text-gray-500">Hidden from learners</p>}
             </Card>
           </li>
         ))}

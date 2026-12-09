@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bookmark, BookmarkCheck, Building2, Calculator, ClipboardCheck, MapPin, Star } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Building2, Calculator, ChevronRight, ClipboardCheck, Star } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
   calculateAggregate,
@@ -19,7 +19,7 @@ import {
   type Loose,
 } from '@/lib/api/admissions';
 import { useAdmissionsUser } from '@/components/admissions/auth';
-import { Button, Card, DemoTag, Field, Input, Notice, Select, SourceLine, VerificationBadge, cardClass } from '@/components/admissions/ui';
+import { Button, Card, DemoTag, Field, Input, Notice, Select, SourceLine, VerificationBadge } from '@/components/admissions/ui';
 import {
   cutoffKindLabel,
   errorMessage,
@@ -38,36 +38,40 @@ import { cn } from '@/lib/utils';
  * Institutions
  * ------------------------------------------------------------------------- */
 
+/** One institution as a row in a grouped list (wrap rows in ListGroup). */
 export function InstitutionCard({ institution }: { institution: Loose }) {
+  const place = [institution.city, institution.state].filter(Boolean).join(', ');
+  const facts = [label(ownershipLabel, institution.ownership), label(institutionTypeLabel, institution.type)].filter(Boolean).join(' ');
   return (
-    <Link href={`/admissions/universities/${institution.slug}`} className={cn(cardClass, 'group flex gap-3 p-4 transition hover:border-brand/40 hover:shadow-sm')}>
-      <span className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-2xl bg-brand-50 text-brand dark:bg-brand/30 dark:text-accent2-300">
-        {institution.logoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={institution.logoUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <Building2 className="h-6 w-6" aria-hidden />
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-display text-base font-bold leading-snug text-gray-950 group-hover:text-brand dark:text-foreground">{institution.name}</span>
-        <span className="mt-0.5 flex items-center gap-1 text-sm text-gray-600 dark:text-muted-foreground">
-          <MapPin className="h-3.5 w-3.5 flex-none" aria-hidden />
-          {[institution.city, institution.state].filter(Boolean).join(', ')}
-        </span>
-        <span className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-700 dark:bg-muted dark:text-foreground">{label(ownershipLabel, institution.ownership)}</span>
-          <span className="rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-700 dark:bg-muted dark:text-foreground">{label(institutionTypeLabel, institution.type)}</span>
-          {typeof institution.courseCount === 'number' && (
-            <span className="rounded-full bg-gray-100 px-2 py-0.5 font-medium tabular-nums text-gray-700 dark:bg-muted dark:text-foreground">
-              {institution.courseCount} {institution.courseCount === 1 ? 'course' : 'courses'}
-            </span>
+    <li>
+      <Link href={`/admissions/universities/${institution.slug}`} className="group flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-muted/50">
+        <span className="mt-0.5 flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-xl bg-gray-100 text-gray-500 outline outline-1 -outline-offset-1 outline-black/5 dark:bg-muted dark:text-muted-foreground">
+          {institution.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={institution.logoUrl} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <Building2 className="h-[18px] w-[18px]" aria-hidden />
           )}
-          <VerificationBadge status={institution.verification} />
-          {institution.isDemo && <DemoTag />}
         </span>
-      </span>
-    </Link>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-medium leading-snug text-gray-950 [text-wrap:pretty] dark:text-foreground">{institution.name}</span>
+          <span className="mt-0.5 block text-[13px] leading-snug text-gray-500 dark:text-muted-foreground">
+            {[facts, place].filter(Boolean).join(' · ')}
+            {typeof institution.courseCount === 'number' && (
+              <span className="tabular-nums">
+                {' · '}
+                {institution.courseCount} {institution.courseCount === 1 ? 'course' : 'courses'}
+              </span>
+            )}
+          </span>
+          <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <VerificationBadge status={institution.verification} />
+            {institution.isDemo && <DemoTag />}
+          </span>
+        </span>
+        <ChevronRight className="mt-3 h-4 w-4 flex-none text-gray-300 transition-transform group-hover:translate-x-0.5 dark:text-muted-foreground" aria-hidden />
+      </Link>
+    </li>
   );
 }
 
@@ -166,12 +170,12 @@ export function RequirementDetails({ requirement, fromEarlierSession, targetSess
         </Notice>
       )}
       <dl className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-gray-50 p-3.5 dark:bg-muted/40">
-          <dt className="text-xs font-semibold text-gray-500 dark:text-muted-foreground">Minimum UTME score</dt>
-          <dd className="mt-1 font-display text-2xl font-bold tabular-nums text-gray-950 dark:text-foreground">{requirement.minUtmeScore ?? '—'}</dd>
+        <div className="rounded-xl bg-gray-50 p-3.5 dark:bg-muted/40">
+          <dt className="text-xs font-medium text-gray-500 dark:text-muted-foreground">Minimum UTME score</dt>
+          <dd className="mt-1 font-display text-2xl font-semibold tabular-nums text-gray-950 dark:text-foreground">{requirement.minUtmeScore ?? '—'}</dd>
         </div>
-        <div className="rounded-2xl bg-gray-50 p-3.5 dark:bg-muted/40">
-          <dt className="text-xs font-semibold text-gray-500 dark:text-muted-foreground">Post-UTME screening</dt>
+        <div className="rounded-xl bg-gray-50 p-3.5 dark:bg-muted/40">
+          <dt className="text-xs font-medium text-gray-500 dark:text-muted-foreground">Post-UTME screening</dt>
           <dd className="mt-1 text-sm font-semibold text-gray-900 dark:text-foreground">
             {requirement.postUtmeRequired
               ? requirement.postUtmeMinScore !== null && requirement.postUtmeMinScore !== undefined
@@ -187,8 +191,8 @@ export function RequirementDetails({ requirement, fromEarlierSession, targetSess
         {requirement.utmeRules?.length ? (
           <ol className="mt-2 grid gap-2">
             {requirement.utmeRules.map((rule: Loose, index: number) => (
-              <li key={index} className="flex gap-3 rounded-2xl border border-gray-100 p-3 text-sm dark:border-border">
-                <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand-50 text-xs font-bold tabular-nums text-brand dark:bg-brand/30 dark:text-accent2-300">{index + 1}</span>
+              <li key={index} className="flex gap-3 rounded-xl border border-gray-100 p-3 text-sm dark:border-border">
+                <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand-50 text-xs font-semibold tabular-nums text-brand dark:bg-brand/30 dark:text-accent2-300">{index + 1}</span>
                 <span className="text-gray-800 dark:text-foreground">{ruleText(rule)}</span>
               </li>
             ))}
@@ -207,9 +211,9 @@ export function RequirementDetails({ requirement, fromEarlierSession, targetSess
         {requirement.olevelRules?.length > 0 && (
           <ul className="mt-2 grid gap-2">
             {requirement.olevelRules.map((rule: Loose, index: number) => (
-              <li key={index} className="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 p-3 text-sm dark:border-border">
+              <li key={index} className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 p-3 text-sm dark:border-border">
                 <span className="text-gray-800 dark:text-foreground">{ruleText(rule)}</span>
-                <span className="flex-none text-xs font-semibold text-gray-500 dark:text-muted-foreground">{rule.minGrade ? `${rule.minGrade} or better` : 'Credit'}</span>
+                <span className="flex-none text-xs font-medium text-gray-500 dark:text-muted-foreground">{rule.minGrade ? `${rule.minGrade} or better` : 'Credit'}</span>
               </li>
             ))}
           </ul>
@@ -272,7 +276,7 @@ export function CutoffChart({ series }: { series: Array<{ kind: string; scoreTyp
   }, [series]);
 
   if (rows.length < 2)
-    return <p className="rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 dark:bg-muted/40 dark:text-muted-foreground">A trend chart needs cut-offs from at least two sessions. The table below lists what we have.</p>;
+    return <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600 dark:bg-muted/40 dark:text-muted-foreground">A trend chart needs cut-offs from at least two sessions. The table below lists what we have.</p>;
 
   return (
     <div>
@@ -316,7 +320,7 @@ export function CutoffTable({ cutoffs }: { cutoffs: Loose[] }) {
               </p>
               <p className="text-xs text-gray-500 dark:text-muted-foreground">{label(scoreTypeLabel, cutoff.scoreType)}</p>
             </div>
-            <p className="flex-none font-display text-xl font-bold tabular-nums text-gray-950 dark:text-foreground">{score(cutoff.value, cutoff.maxScore)}</p>
+            <p className="flex-none font-display text-xl font-semibold tabular-nums text-gray-950 dark:text-foreground">{score(cutoff.value, cutoff.maxScore)}</p>
           </div>
           {cutoff.notes && <p className="mt-1 text-xs text-gray-600 dark:text-muted-foreground">{cutoff.notes}</p>}
           <SourceLine className="mt-1.5" source={cutoff.source} verification={cutoff.verification} lastVerifiedAt={cutoff.lastVerifiedAt} collectedAt={cutoff.collectedAt} />
@@ -335,7 +339,7 @@ export function AggregateSteps({ result }: { result: AggregateResult }) {
     <div>
       <ol className="space-y-2">
         {result.steps.map((step) => (
-          <li key={step.key} className="rounded-2xl border border-gray-100 p-3 dark:border-border">
+          <li key={step.key} className="rounded-xl border border-gray-100 p-3 dark:border-border">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-gray-900 dark:text-foreground">
@@ -343,14 +347,14 @@ export function AggregateSteps({ result }: { result: AggregateResult }) {
                 </p>
                 <p className="mt-0.5 text-sm tabular-nums text-gray-600 dark:text-muted-foreground">{step.missing ? step.missing : step.working}</p>
               </div>
-              <p className="flex-none font-display text-lg font-bold tabular-nums text-gray-950 dark:text-foreground">{step.value === null ? '—' : score(step.value)}</p>
+              <p className="flex-none font-display text-lg font-semibold tabular-nums text-gray-950 dark:text-foreground">{step.value === null ? '—' : score(step.value)}</p>
             </div>
           </li>
         ))}
       </ol>
-      <div className="mt-3 flex items-center justify-between rounded-2xl bg-brand p-4 text-white">
+      <div className="mt-3 flex items-center justify-between rounded-xl bg-brand p-4 text-white">
         <span className="text-sm font-semibold">{result.total === null ? 'Total so far' : 'Aggregate'}</span>
-        <span className="font-display text-2xl font-bold tabular-nums">
+        <span className="font-display text-2xl font-semibold tabular-nums">
           {score(result.total ?? result.partialTotal)}
           <span className="text-base font-semibold text-white/70">/{result.maxScore}</span>
         </span>
@@ -421,7 +425,7 @@ export function AggregateCalculator({ formulas }: { formulas: FormulaView[] }) {
           </Select>
         </Field>
       )}
-      <div className="rounded-2xl bg-gray-50 p-3.5 text-sm dark:bg-muted/40">
+      <div className="rounded-xl bg-gray-50 p-3.5 text-sm dark:bg-muted/40">
         <p className="font-semibold text-gray-900 dark:text-foreground">
           {formula.name} · {formula.session.name}
         </p>

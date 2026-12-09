@@ -36,7 +36,7 @@ import {
   SectionTitle,
   Select,
   Sheet,
-  Stat,
+  Stat, StatGrid,
   StatusPill,
   Tabs,
   Textarea,
@@ -117,12 +117,12 @@ function Workspace() {
           </ButtonLink>
         }
       />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGrid className="lg:grid-cols-4">
         <Stat label="Upcoming sessions" value={stats.upcoming} />
         <Stat label="Completed" value={stats.completed} />
         <Stat label="Earned" value={naira(stats.earnings)} sub="Paid, completed sessions" />
         <Stat label="Open times" value={stats.openSlots} sub="In the future" />
-      </div>
+      </StatGrid>
       {stats.openSlots === 0 && (
         <Notice tone="warning" title="Learners cannot book you yet">
           Add some available times in Availability.
@@ -304,7 +304,7 @@ function Bookings() {
                     <span className="font-semibold">{formatDateTime(booking.startsAt)}</span>
                     <span className="tabular-nums">{booking.price > 0 ? `You earn ${naira(booking.consultantEarning)}` : 'Free session'}</span>
                   </p>
-                  <p className="mt-2 whitespace-pre-line rounded-2xl bg-gray-50 p-3 text-sm text-gray-700 dark:bg-muted/40 dark:text-foreground">{booking.concern}</p>
+                  <p className="mt-2 whitespace-pre-line rounded-xl bg-gray-50 p-3 text-sm text-gray-700 dark:bg-muted/40 dark:text-foreground">{booking.concern}</p>
                   {booking.meetingUrl && confirmed && (
                     <a href={booking.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand hover:underline dark:text-accent2-300">
                       Join the meeting <ExternalLink className="h-4 w-4" aria-hidden />
@@ -317,7 +317,7 @@ function Bookings() {
                   )}
                   {booking.followUp && (
                     <div className="mt-2">
-                      <p className="text-xs font-semibold text-gray-500">Your written guidance</p>
+                      <p className="text-xs font-medium text-gray-500">Your written guidance</p>
                       <p className="whitespace-pre-line text-sm text-gray-700 dark:text-foreground">{booking.followUp}</p>
                     </div>
                   )}
@@ -471,7 +471,7 @@ function Availability({ sessionMinutes }: { sessionMinutes: number }) {
                 </p>
                 <ul className="mt-2 divide-y divide-gray-100 dark:divide-border">
                   {slots.map((slot) => (
-                    <li key={slot.id} className="flex min-h-[48px] items-center justify-between gap-2">
+                    <li key={slot.id} className="flex min-h-[44px] items-center justify-between gap-2">
                       <span className="text-sm tabular-nums text-gray-800 dark:text-foreground">
                         {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
                       </span>

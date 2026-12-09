@@ -35,7 +35,7 @@ export default function SavedPage() {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {shortlist.map((entry: Loose) => (
-              <li key={entry.id} className="rounded-2xl border border-gray-100 p-3.5 dark:border-border">
+              <li key={entry.id} className="rounded-xl border border-gray-100 p-3.5 dark:border-border">
                 <div className="flex items-start justify-between gap-2">
                   <Link href={`/admissions/programmes/${entry.offering.id}`} className="min-w-0">
                     <p className="flex items-center gap-1.5 font-semibold text-gray-950 hover:text-brand dark:text-foreground">

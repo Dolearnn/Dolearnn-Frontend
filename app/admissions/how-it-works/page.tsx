@@ -20,10 +20,10 @@ const outcomes = [
 export default function HowItWorksPage() {
   return (
     <div className="space-y-10">
-      <section className="relative overflow-hidden rounded-[28px] bg-brand p-6 text-white sm:p-8">
+      <section className="relative overflow-hidden rounded-3xl bg-brand p-6 text-white sm:p-8">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-accent2-400/30 blur-3xl" />
         <div className="relative">
-          <h1 className="font-display text-3xl font-bold tracking-tight">How DoLearnn Admissions works</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">How DoLearnn Admissions works</h1>
           <p className="mt-3 max-w-2xl text-sm text-white/80 sm:text-base">
             We collect admission requirements, cut-off marks and screening formulas from official sources, label how far each one has been checked, and apply them to your results with clear rules you can follow.
           </p>
@@ -31,17 +31,17 @@ export default function HowItWorksPage() {
       </section>
 
       <section>
-        <h2 className="mb-4 font-display text-lg font-bold text-gray-950 dark:text-foreground">Four steps</h2>
+        <h2 className="mb-4 font-display text-lg font-semibold text-gray-950 dark:text-foreground">Four steps</h2>
         <ol className="grid gap-3 sm:grid-cols-2">
           {steps.map((step, index) => (
-            <li key={step.title} className="rounded-3xl border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card">
+            <li key={step.title} className="rounded-[20px] border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent2-100 text-brand dark:bg-accent2-500/20 dark:text-accent2-300">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent2-100 text-brand dark:bg-accent2-500/20 dark:text-accent2-300">
                   <step.icon className="h-5 w-5" aria-hidden />
                 </span>
-                <span className="text-xs font-semibold text-gray-500">Step {index + 1}</span>
+                <span className="text-xs font-medium text-gray-500">Step {index + 1}</span>
               </div>
-              <h3 className="mt-3 font-display text-base font-bold text-gray-950 dark:text-foreground">{step.title}</h3>
+              <h3 className="mt-3 font-display text-base font-semibold text-gray-950 dark:text-foreground">{step.title}</h3>
               <p className="mt-1 text-sm text-gray-600 dark:text-muted-foreground">{step.body}</p>
             </li>
           ))}
@@ -49,10 +49,10 @@ export default function HowItWorksPage() {
       </section>
 
       <section>
-        <h2 className="mb-4 font-display text-lg font-bold text-gray-950 dark:text-foreground">What an eligibility result means</h2>
+        <h2 className="mb-4 font-display text-lg font-semibold text-gray-950 dark:text-foreground">What an eligibility result means</h2>
         <dl className="grid gap-3 sm:grid-cols-2">
           {outcomes.map((outcome) => (
-            <div key={outcome.name} className="rounded-3xl border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card">
+            <div key={outcome.name} className="rounded-[20px] border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card">
               <dt className="font-semibold text-gray-950 dark:text-foreground">{outcome.name}</dt>
               <dd className="mt-1 text-sm text-gray-600 dark:text-muted-foreground">{outcome.body}</dd>
             </div>
@@ -61,16 +61,16 @@ export default function HowItWorksPage() {
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-3xl border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card">
+        <div className="rounded-[20px] border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card">
           <BadgeCheck className="h-6 w-6 text-brand dark:text-accent2-300" aria-hidden />
-          <h2 className="mt-2 font-display text-base font-bold text-gray-950 dark:text-foreground">Where our data comes from</h2>
+          <h2 className="mt-2 font-display text-base font-semibold text-gray-950 dark:text-foreground">Where our data comes from</h2>
           <p className="mt-1 text-sm text-gray-600 dark:text-muted-foreground">
             Institution websites and brochures, JAMB publications and official announcements. Every record keeps its source, the session it applies to, when it was collected and when it was last checked. If you spot something wrong, report it from your dashboard and the data team will review it.
           </p>
         </div>
-        <div className="rounded-3xl border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card">
+        <div className="rounded-[20px] border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card">
           <ShieldCheck className="h-6 w-6 text-brand dark:text-accent2-300" aria-hidden />
-          <h2 className="mt-2 font-display text-base font-bold text-gray-950 dark:text-foreground">Your privacy</h2>
+          <h2 className="mt-2 font-display text-base font-semibold text-gray-950 dark:text-foreground">Your privacy</h2>
           <p className="mt-1 text-sm text-gray-600 dark:text-muted-foreground">
             Your results are used only to give you these reports. You can download everything we hold or delete your admissions data at any time from your profile. Staff access to learner data is recorded in an audit log.
           </p>
@@ -78,10 +78,10 @@ export default function HowItWorksPage() {
       </section>
 
       <div className="grid gap-2 sm:flex">
-        <Link href="/admissions/dashboard/profile" className="inline-flex h-12 items-center justify-center rounded-2xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-600">
+        <Link href="/admissions/dashboard/profile" className="inline-flex h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-600">
           Add my results
         </Link>
-        <Link href="/admissions/universities" className="inline-flex h-12 items-center justify-center rounded-2xl border border-gray-300 bg-white px-5 text-sm font-semibold text-gray-800 hover:bg-gray-50 dark:border-border dark:bg-card dark:text-foreground">
+        <Link href="/admissions/universities" className="inline-flex h-11 items-center justify-center rounded-xl border border-gray-300 bg-white px-5 text-sm font-semibold text-gray-800 hover:bg-gray-50 dark:border-border dark:bg-card dark:text-foreground">
           Explore institutions
         </Link>
       </div>

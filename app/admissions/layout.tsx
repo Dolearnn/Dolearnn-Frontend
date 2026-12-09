@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 export default function AdmissionsLayout({ children }: { children: React.ReactNode }) {
   return (
     <AdmissionsGate>
-      <div className="flex min-h-screen flex-col bg-gray-50/60 dark:bg-background">
+      <div className="flex min-h-screen flex-col bg-gray-50/60 antialiased dark:bg-background">
         <AdmissionsHeader />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-5 sm:px-6 sm:py-8">{children}</main>
         <AdmissionsFooter />
       </div>
     </AdmissionsGate>

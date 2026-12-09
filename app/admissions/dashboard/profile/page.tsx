@@ -68,7 +68,7 @@ function Consent({ meta }: { meta: Meta }) {
       <PageTitle title="Create your admissions profile" description="It takes a few minutes. You need your UTME result slip and your O'Level results." />
       <Card>
         <ShieldCheck className="h-7 w-7 text-brand dark:text-accent2-300" aria-hidden />
-        <h2 className="mt-2 font-display text-lg font-bold text-gray-950 dark:text-foreground">How we use your results</h2>
+        <h2 className="mt-2 font-display text-lg font-semibold text-gray-950 dark:text-foreground">How we use your results</h2>
         <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-gray-700 dark:text-foreground">
           <li>We store your UTME, O&apos;Level and Post-UTME results to check eligibility and suggest courses for you.</li>
           <li>We do not share them with institutions, consultants or anyone else. A consultant you book sees only what you write in your booking.</li>
@@ -126,15 +126,15 @@ function Utme({ meta, results }: { meta: Meta; results: Loose[] }) {
       {results.length === 0 ? (
         <p className="text-sm text-gray-500">No UTME result yet.</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="-mx-4 -mb-4 mt-3 divide-y divide-gray-100 border-t border-gray-100 dark:divide-border dark:border-border sm:-mx-5 sm:-mb-5">
           {results.map((result) => (
-            <li key={result.id} className="rounded-2xl border border-gray-100 p-3.5 dark:border-border">
+            <li key={result.id} className="px-4 py-3.5 sm:px-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold text-gray-500">UTME {result.examYear}</p>
-                  <p className="font-display text-3xl font-bold tabular-nums text-gray-950 dark:text-foreground">
+                  <p className="text-xs font-medium text-gray-500">UTME {result.examYear}</p>
+                  <p className="font-display text-[26px] font-semibold leading-tight tabular-nums tracking-tight text-gray-950 dark:text-foreground">
                     {result.total}
-                    <span className="text-base text-gray-400">/400</span>
+                    <span className="text-sm font-medium text-gray-400">/400</span>
                   </p>
                 </div>
                 <div className="flex gap-1">
@@ -147,11 +147,11 @@ function Utme({ meta, results }: { meta: Meta; results: Loose[] }) {
                 </div>
               </div>
               {result.scores.length > 0 ? (
-                <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <ul className="mt-2 grid grid-cols-2 gap-x-6 sm:grid-cols-4">
                   {result.scores.map((score: Loose) => (
-                    <li key={score.subjectCode} className="rounded-xl bg-gray-50 p-2 text-sm dark:bg-muted/40">
-                      <span className="block truncate text-xs text-gray-500">{name(score.subjectCode)}</span>
-                      <span className="font-display font-bold tabular-nums">{score.score}</span>
+                    <li key={score.subjectCode} className="flex items-baseline justify-between gap-2 border-b border-gray-100 py-1.5 text-[13px] dark:border-border">
+                      <span className="truncate text-gray-600 dark:text-muted-foreground">{name(score.subjectCode)}</span>
+                      <span className="font-semibold tabular-nums text-gray-950 dark:text-foreground">{score.score}</span>
                     </li>
                   ))}
                 </ul>
@@ -223,7 +223,7 @@ function UtmeForm({ meta, initial, onDone }: { meta: Meta; initial: Loose | null
         {scores.map((row, index) => (
           <div key={index} className="grid grid-cols-[1fr_88px] gap-2">
             {index === 0 ? (
-              <div className="flex h-12 items-center rounded-2xl bg-gray-50 px-3.5 text-sm font-medium text-gray-800 dark:bg-muted/40 dark:text-foreground">Use of English</div>
+              <div className="flex h-11 items-center rounded-xl bg-gray-50 px-3.5 text-sm font-medium text-gray-800 dark:bg-muted/40 dark:text-foreground">Use of English</div>
             ) : (
               <Select
                 aria-label={`Subject ${index + 1}`}
@@ -251,9 +251,9 @@ function UtmeForm({ meta, initial, onDone }: { meta: Meta; initial: Loose | null
         ))}
       </fieldset>
       {filled.length === 4 ? (
-        <p className="flex items-center justify-between rounded-2xl bg-gray-50 p-3 text-sm dark:bg-muted/40">
+        <p className="flex items-center justify-between rounded-xl bg-gray-50 p-3 text-sm dark:bg-muted/40">
           <span>Total</span>
-          <span className="font-display text-xl font-bold tabular-nums">{sum}/400</span>
+          <span className="font-display text-xl font-semibold tabular-nums">{sum}/400</span>
         </p>
       ) : (
         <Field label="Total (if you do not have the subject scores yet)" htmlFor="utme-total" hint="Subject scores give better checks. With only a total we cannot check your subject combination.">
@@ -295,12 +295,12 @@ function Sittings({ meta, sittings }: { meta: Meta; sittings: Loose[] }) {
       {sittings.length === 0 ? (
         <p className="text-sm text-gray-500">No sittings yet.</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="-mx-4 -mb-4 mt-3 divide-y divide-gray-100 border-t border-gray-100 dark:divide-border dark:border-border sm:-mx-5 sm:-mb-5">
           {sittings.map((sitting) => (
-            <li key={sitting.id} className="rounded-2xl border border-gray-100 p-3.5 dark:border-border">
+            <li key={sitting.id} className="px-4 py-3.5 sm:px-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-semibold text-gray-950 dark:text-foreground">
+                  <p className="text-[15px] font-medium leading-snug text-gray-950 dark:text-foreground">
                     {label(examBodyLabel, sitting.body)} {sitting.examYear}
                     {sitting.examSeries ? ` (${label(examSeriesLabel, sitting.examSeries)})` : ''}
                   </p>
@@ -318,11 +318,11 @@ function Sittings({ meta, sittings }: { meta: Meta; sittings: Loose[] }) {
                 </div>
               </div>
               {sitting.grades.length > 0 && (
-                <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <ul className="mt-2 grid grid-cols-2 gap-x-6 sm:grid-cols-3">
                   {sitting.grades.map((grade: Loose) => (
-                    <li key={grade.subjectCode} className="flex items-center justify-between gap-2 rounded-xl bg-gray-50 px-2.5 py-2 text-sm dark:bg-muted/40">
-                      <span className="truncate text-gray-700 dark:text-foreground">{name(grade.subjectCode)}</span>
-                      <span className="font-display font-bold tabular-nums">{grade.grade}</span>
+                    <li key={grade.subjectCode} className="flex items-baseline justify-between gap-2 border-b border-gray-100 py-1.5 text-[13px] dark:border-border">
+                      <span className="truncate text-gray-600 dark:text-muted-foreground">{name(grade.subjectCode)}</span>
+                      <span className="font-semibold tabular-nums text-gray-950 dark:text-foreground">{grade.grade}</span>
                     </li>
                   ))}
                 </ul>
@@ -428,7 +428,7 @@ function SittingForm({ meta, initial, onDone }: { meta: Meta; initial: Loose | n
                   <option key={grade}>{grade}</option>
                 ))}
               </Select>
-              <button type="button" aria-label="Remove subject" onClick={() => setRows((current) => current.filter((_, i) => i !== index))} className="flex h-12 w-11 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-muted">
+              <button type="button" aria-label="Remove subject" onClick={() => setRows((current) => current.filter((_, i) => i !== index))} className="flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-muted">
                 <X className="h-4 w-4" aria-hidden />
               </button>
             </div>
@@ -483,7 +483,7 @@ function PostUtme({ results, sessions }: { results: Loose[]; sessions: Meta['ses
                 <p className="text-xs text-gray-500">{[result.session?.name, result.screeningType].filter(Boolean).join(' · ')}</p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-display text-lg font-bold tabular-nums">
+                <span className="font-display text-lg font-semibold tabular-nums">
                   {result.score}/{result.maxScore}
                 </span>
                 <Button variant="ghost" aria-label="Delete score" loading={remove.isPending && remove.variables === result.id} onClick={() => confirm('Delete this score?') && remove.mutate(result.id)}>
@@ -715,7 +715,7 @@ function Privacy() {
         <Button variant="secondary" loading={exportData.isPending} onClick={() => exportData.mutate()}>
           <Download className="h-4 w-4" aria-hidden /> Download my data
         </Button>
-        <Button variant="smallDanger" className="h-12 rounded-2xl" onClick={() => setConfirming(true)}>
+        <Button variant="smallDanger" className="h-11 rounded-xl" onClick={() => setConfirming(true)}>
           <Trash2 className="h-4 w-4" aria-hidden /> Delete my admissions data
         </Button>
       </div>

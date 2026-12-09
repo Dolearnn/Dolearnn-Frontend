@@ -86,12 +86,12 @@ function Consultations() {
       ) : (
         <>
           <section className="space-y-3">
-            <h2 className="font-display text-lg font-bold text-gray-950 dark:text-foreground">Upcoming</h2>
+            <h2 className="font-display text-lg font-semibold text-gray-950 dark:text-foreground">Upcoming</h2>
             {upcoming.length === 0 ? <p className="text-sm text-gray-500">Nothing upcoming.</p> : upcoming.map((booking) => <BookingCard key={booking.id} booking={booking} highlight={booking.id === highlight} />)}
           </section>
           {past.length > 0 && (
             <section className="space-y-3">
-              <h2 className="font-display text-lg font-bold text-gray-950 dark:text-foreground">Past</h2>
+              <h2 className="font-display text-lg font-semibold text-gray-950 dark:text-foreground">Past</h2>
               {past.map((booking) => (
                 <BookingCard key={booking.id} booking={booking} highlight={booking.id === highlight} />
               ))}
@@ -121,7 +121,7 @@ function BookingCard({ booking, highlight }: { booking: Loose; highlight: boolea
     <Card className={cn(highlight && 'ring-2 ring-accent2-400')}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-display text-base font-bold text-gray-950 dark:text-foreground">{formatDateTime(booking.startsAt)}</p>
+          <p className="font-display text-base font-semibold text-gray-950 dark:text-foreground">{formatDateTime(booking.startsAt)}</p>
           <p className="text-sm text-gray-700 dark:text-foreground">
             <Link href={`/admissions/consult/${booking.consultant.id}`} className="hover:text-brand hover:underline">
               {booking.consultant.displayName}
@@ -141,7 +141,7 @@ function BookingCard({ booking, highlight }: { booking: Loose; highlight: boolea
         </Notice>
       )}
       {booking.meetingUrl && (
-        <a href={booking.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-3 flex h-12 items-center justify-center gap-2 rounded-2xl bg-accent2-400 text-sm font-semibold text-brand hover:bg-accent2-300">
+        <a href={booking.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-xl bg-accent2-400 text-sm font-semibold text-brand hover:bg-accent2-300">
           <Video className="h-4 w-4" aria-hidden /> Join the session <ExternalLink className="h-4 w-4" aria-hidden />
         </a>
       )}
@@ -150,7 +150,7 @@ function BookingCard({ booking, highlight }: { booking: Loose; highlight: boolea
         <p className="whitespace-pre-line text-gray-700 dark:text-foreground">{booking.concern}</p>
       </details>
       {booking.followUp && (
-        <div className="mt-2 rounded-2xl bg-gray-50 p-3 text-sm dark:bg-muted/40">
+        <div className="mt-2 rounded-xl bg-gray-50 p-3 text-sm dark:bg-muted/40">
           <p className="font-semibold text-gray-900 dark:text-foreground">Notes from your adviser</p>
           <p className="mt-1 whitespace-pre-line text-gray-700 dark:text-foreground">{booking.followUp}</p>
         </div>
@@ -265,7 +265,7 @@ function ReviewForm({ booking, onDone }: { booking: Loose; onDone: () => void })
     <div className="space-y-4">
       <div className="flex gap-1" role="radiogroup" aria-label="Rating">
         {[1, 2, 3, 4, 5].map((value) => (
-          <button key={value} type="button" role="radio" aria-checked={rating === value} aria-label={`${value} star${value === 1 ? '' : 's'}`} onClick={() => setRating(value)} className="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-gray-100 dark:hover:bg-muted">
+          <button key={value} type="button" role="radio" aria-checked={rating === value} aria-label={`${value} star${value === 1 ? '' : 's'}`} onClick={() => setRating(value)} className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-gray-100 dark:hover:bg-muted">
             <Star className={cn('h-7 w-7', value <= rating ? 'fill-amber-400 text-amber-400' : 'text-gray-300')} aria-hidden />
           </button>
         ))}

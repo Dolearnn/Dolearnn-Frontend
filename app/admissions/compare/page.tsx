@@ -24,7 +24,7 @@ export default function ComparePage() {
       render: (i) =>
         i.generalCutoff ? (
           <span>
-            <span className="font-display font-bold tabular-nums">{score(i.generalCutoff.value)}</span> <span className="text-xs text-gray-500">({i.generalCutoff.session.name})</span>
+            <span className="font-display font-semibold tabular-nums">{score(i.generalCutoff.value)}</span> <span className="text-xs text-gray-500">({i.generalCutoff.session.name})</span>
             <VerificationBadge className="mt-1" status={i.generalCutoff.verification} />
           </span>
         ) : (
@@ -87,7 +87,7 @@ export default function ComparePage() {
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-200 dark:border-border">
-                  <th className="sticky left-0 bg-white p-3 text-xs font-semibold text-gray-500 dark:bg-card" />
+                  <th className="sticky left-0 bg-white p-3 text-xs font-medium text-gray-500 dark:bg-card" />
                   {institutions.map((institution) => (
                     <th key={institution.id} className="p-3 align-top">
                       <Link href={`/admissions/universities/${institution.slug}`} className="font-semibold text-gray-950 hover:text-brand hover:underline dark:text-foreground">
@@ -100,7 +100,7 @@ export default function ComparePage() {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.label} className="border-b border-gray-100 last:border-0 dark:border-border">
-                    <th scope="row" className="sticky left-0 bg-white p-3 text-xs font-semibold text-gray-500 dark:bg-card">
+                    <th scope="row" className="sticky left-0 bg-white p-3 text-xs font-medium text-gray-500 dark:bg-card">
                       {row.label}
                     </th>
                     {institutions.map((institution) => (

@@ -7,7 +7,8 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ChevronRight, ExternalLink, Globe, Mail, MapPin, Phone, Search } from 'lucide-react';
 import { getInstitution, type FormulaView, type Loose } from '@/lib/api/admissions';
 import { AggregateCalculator, CutoffTable, SaveInstitutionButton } from '@/components/admissions/data-views';
-import { Card, DemoBanner, DemoTag, Detail, EmptyState, ErrorState, Input, LoadingCards, Notice, SectionTitle, SourceLine, Tabs, VerificationBadge } from '@/components/admissions/ui';
+import { cn } from '@/lib/utils';
+import { Card, DemoBanner, buttonStyles, cardClass, DemoTag, Detail, EmptyState, ErrorState, Input, LoadingCards, Notice, SectionTitle, SourceLine, Tabs, VerificationBadge } from '@/components/admissions/ui';
 import { announcementKindLabel, errorMessage, factKindLabel, formatDate, institutionTypeLabel, label, ownershipLabel } from '@/lib/admissions';
 import { naira } from '@/lib/money';
 
@@ -24,35 +25,35 @@ export default function InstitutionPage() {
 
   return (
     <div className="space-y-5">
-      <Link href="/admissions/universities" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-brand dark:text-muted-foreground">
+      <Link href="/admissions/universities" className="-ml-1 -mt-2 inline-flex min-h-[40px] items-center gap-1 px-1 text-[13px] font-medium text-gray-500 hover:text-brand dark:text-muted-foreground">
         <ArrowLeft className="h-4 w-4" aria-hidden /> All institutions
       </Link>
 
-      <header className="space-y-3">
+      <header className="space-y-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-semibold text-gray-500 dark:text-muted-foreground">
+          <span className="mr-0.5 text-xs font-medium text-gray-500 dark:text-muted-foreground">
             {label(ownershipLabel, institution.ownership)} {label(institutionTypeLabel, institution.type).toLowerCase()}
           </span>
           <VerificationBadge status={institution.verification} />
           {institution.isDemo && <DemoTag />}
         </div>
-        <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-gray-950 [text-wrap:balance] dark:text-foreground lg:text-3xl">
+        <h1 className="font-display text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-gray-950 [text-wrap:balance] dark:text-foreground sm:text-[26px] lg:text-[28px]">
           {institution.name}
           {institution.shortName && <span className="text-gray-400"> ({institution.shortName})</span>}
         </h1>
-        <p className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-muted-foreground">
-          <MapPin className="h-4 w-4" aria-hidden /> {[institution.city, institution.state].filter(Boolean).join(', ')}
+        <p className="flex items-center gap-1 text-[13px] text-gray-500 dark:text-muted-foreground">
+          <MapPin className="h-3.5 w-3.5" aria-hidden /> {[institution.city, institution.state].filter(Boolean).join(', ')}
         </p>
-        <div className="grid gap-2 sm:flex">
-          <SaveInstitutionButton institutionId={institution.id} saved={institution.saved} onChange={() => query.refetch()} />
+        <div className="flex flex-wrap gap-2 pt-0.5">
+          <SaveInstitutionButton compact institutionId={institution.id} saved={institution.saved} onChange={() => query.refetch()} />
           {institution.admissionPortal && (
-            <a href={institution.admissionPortal} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-600">
-              Official admission portal <ExternalLink className="h-4 w-4" aria-hidden />
+            <a href={institution.admissionPortal} target="_blank" rel="noopener noreferrer" className={buttonStyles.smallPrimary}>
+              Admission portal <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
           )}
         </div>
         {institution.coverage && (
-          <p className="text-xs text-gray-500 dark:text-muted-foreground">
+          <p className="text-xs leading-relaxed text-gray-500 dark:text-muted-foreground">
             <span className="tabular-nums">{institution.coverage.verified}</span> of <span className="tabular-nums">{institution.coverage.records}</span> records on this page have been checked against a source.
           </p>
         )}
@@ -84,15 +85,15 @@ function Overview({ institution }: { institution: Loose }) {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <Card>
         <SectionTitle title="About" />
-        {institution.description ? <p className="whitespace-pre-line text-sm text-gray-700 dark:text-foreground">{institution.description}</p> : <p className="text-sm text-gray-500">No description yet.</p>}
+        {institution.description ? <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700 [text-wrap:pretty] dark:text-foreground">{institution.description}</p> : <p className="text-sm text-gray-500">No description yet.</p>}
         <SourceLine className="mt-4" source={institution.source} verification={institution.verification} lastVerifiedAt={institution.lastVerifiedAt} collectedAt={institution.collectedAt} />
         {institution.faculties.length > 0 && (
           <div className="mt-5">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-foreground">Faculties and schools</h3>
-            <ul className="mt-2 grid gap-2">
+            <h3 className="text-[13px] font-semibold text-gray-900 dark:text-foreground">Faculties and schools</h3>
+            <ul className="mt-1 divide-y divide-gray-100 dark:divide-border">
               {institution.faculties.map((faculty: Loose) => (
-                <li key={faculty.id} className="rounded-2xl border border-gray-100 p-3 dark:border-border">
-                  <p className="text-sm font-semibold text-gray-900 dark:text-foreground">{faculty.name}</p>
+                <li key={faculty.id} className="py-2.5">
+                  <p className="text-sm font-medium text-gray-900 dark:text-foreground">{faculty.name}</p>
                   <p className="text-xs text-gray-500 dark:text-muted-foreground">
                     <span className="tabular-nums">{faculty.courseCount}</span> {faculty.courseCount === 1 ? 'course' : 'courses'}
                     {faculty.departments.length ? ` · ${faculty.departments.map((department: Loose) => department.name).join(', ')}` : ''}
@@ -113,17 +114,17 @@ function Overview({ institution }: { institution: Loose }) {
         </dl>
         <div className="mt-3 grid gap-2">
           {institution.website && (
-            <a href={institution.website} target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center gap-2 text-sm font-medium text-brand hover:underline dark:text-accent2-300">
+            <a href={institution.website} target="_blank" rel="noopener noreferrer" className="flex min-h-[40px] items-center gap-2 text-[13px] font-medium text-brand hover:underline dark:text-accent2-300">
               <Globe className="h-4 w-4" aria-hidden /> Official website
             </a>
           )}
           {institution.email && (
-            <a href={`mailto:${institution.email}`} className="flex min-h-[44px] items-center gap-2 text-sm font-medium text-brand hover:underline dark:text-accent2-300">
+            <a href={`mailto:${institution.email}`} className="flex min-h-[40px] items-center gap-2 text-[13px] font-medium text-brand hover:underline dark:text-accent2-300">
               <Mail className="h-4 w-4" aria-hidden /> {institution.email}
             </a>
           )}
           {institution.phone && (
-            <a href={`tel:${institution.phone}`} className="flex min-h-[44px] items-center gap-2 text-sm font-medium text-brand hover:underline dark:text-accent2-300">
+            <a href={`tel:${institution.phone}`} className="flex min-h-[40px] items-center gap-2 text-[13px] font-medium text-brand hover:underline dark:text-accent2-300">
               <Phone className="h-4 w-4" aria-hidden /> {institution.phone}
             </a>
           )}
@@ -141,22 +142,22 @@ function Courses({ offerings, currentSession }: { offerings: Loose[]; currentSes
   return (
     <div className="space-y-3">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" aria-hidden />
-        <Input type="search" aria-label="Filter courses" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Filter courses" className="pl-12" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" aria-hidden />
+        <Input type="search" aria-label="Filter courses" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Filter courses" className="pl-10" />
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className={cn(cardClass, 'divide-y divide-gray-100 overflow-hidden dark:divide-border')}>
         {shown.map((offering) => (
           <li key={offering.id}>
-            <Link href={`/admissions/programmes/${offering.id}`} className="group flex h-full items-start gap-3 rounded-3xl border border-gray-200/80 bg-white p-4 transition hover:border-brand/40 dark:border-border dark:bg-card">
+            <Link href={`/admissions/programmes/${offering.id}`} className="group flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-muted/50">
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-gray-950 group-hover:text-brand dark:text-foreground">{offering.course.name}</span>
+                <span className="block text-[15px] font-medium leading-snug text-gray-950 dark:text-foreground">{offering.course.name}</span>
                 <span className="mt-0.5 block text-xs text-gray-500 dark:text-muted-foreground">
                   {[offering.degree ?? offering.course.degree, offering.durationYears ? `${offering.durationYears} years` : null, offering.faculty?.name].filter(Boolean).join(' · ')}
                 </span>
-                <span className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                   {offering.requirement ? (
                     <>
-                      <span className="rounded-full bg-gray-100 px-2 py-0.5 font-medium tabular-nums text-gray-700 dark:bg-muted dark:text-foreground">UTME {offering.requirement.minUtmeScore ?? '—'}+</span>
+                      <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium leading-4 tabular-nums text-gray-700 dark:bg-muted dark:text-foreground">UTME {offering.requirement.minUtmeScore ?? '—'}+</span>
                       <VerificationBadge status={offering.requirement.verification} />
                       {offering.requirementFromEarlierSession && <span className="text-amber-700 dark:text-amber-300">{offering.requirement.session.name} rules{currentSession ? `, not ${currentSession}` : ''}</span>}
                     </>
@@ -166,7 +167,7 @@ function Courses({ offerings, currentSession }: { offerings: Loose[]; currentSes
                   {offering.cutoffCount > 0 && <span className="text-gray-500">· {offering.cutoffCount} past cut-offs</span>}
                 </span>
               </span>
-              <ChevronRight className="mt-1 h-5 w-5 flex-none text-gray-400" aria-hidden />
+              <ChevronRight className="mt-1 h-4 w-4 flex-none text-gray-300 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
           </li>
         ))}
@@ -200,7 +201,7 @@ function Admission({ institution }: { institution: Loose }) {
           <ul className="divide-y divide-gray-100 dark:divide-border">
             {institution.announcements.map((item: Loose) => (
               <li key={item.id} className="py-3">
-                <p className="text-xs font-semibold text-gray-500 dark:text-muted-foreground">
+                <p className="text-xs font-medium text-gray-500 dark:text-muted-foreground">
                   {label(announcementKindLabel, item.kind)}
                   {item.session ? ` · ${item.session}` : ''}
                 </p>
@@ -231,16 +232,16 @@ function More({ institution }: { institution: Loose }) {
       </EmptyState>
     );
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className={cn(cardClass, 'divide-y divide-gray-100 dark:divide-border')}>
       {institution.facts.map((fact: Loose) => (
-        <Card key={fact.id}>
-          <p className="text-xs font-semibold text-gray-500 dark:text-muted-foreground">
+        <div key={fact.id} className="p-4">
+          <p className="text-xs font-medium text-gray-500 dark:text-muted-foreground">
             {label(factKindLabel, fact.kind)}
             {fact.session ? ` · ${fact.session}` : ''}
           </p>
           <p className="mt-1 font-semibold text-gray-950 dark:text-foreground">{fact.title}</p>
           {(fact.amountMin !== null || fact.amountMax !== null) && (
-            <p className="mt-1 font-display text-xl font-bold tabular-nums text-gray-950 dark:text-foreground">
+            <p className="mt-1 font-display text-xl font-semibold tabular-nums text-gray-950 dark:text-foreground">
               {fact.amountMin !== null && fact.amountMax !== null && fact.amountMin !== fact.amountMax
                 ? `${naira(fact.amountMin)} – ${naira(fact.amountMax)}`
                 : naira(fact.amountMin ?? fact.amountMax)}
@@ -250,7 +251,7 @@ function More({ institution }: { institution: Loose }) {
           {fact.eventDate && <p className="mt-1 text-sm text-gray-600">{formatDate(fact.eventDate)}</p>}
           <SourceLine className="mt-2" source={fact.source} verification={fact.verification} lastVerifiedAt={fact.lastVerifiedAt} collectedAt={fact.collectedAt} />
           {fact.verification === 'UNVERIFIED' && <Notice className="mt-3" tone="warning">Confirm this with the institution before you pay anything.</Notice>}
-        </Card>
+        </div>
       ))}
     </div>
   );

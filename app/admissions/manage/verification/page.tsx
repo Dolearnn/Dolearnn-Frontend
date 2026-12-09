@@ -120,8 +120,8 @@ function SourcesPanel() {
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" aria-hidden />
-          <Input type="search" aria-label="Search sources" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search by title, address or publisher" className="pl-12" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" aria-hidden />
+          <Input type="search" aria-label="Search sources" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search by title, address or publisher" className="pl-10" />
         </div>
         {canWrite && (
           <Button onClick={() => setEditing('new')}>

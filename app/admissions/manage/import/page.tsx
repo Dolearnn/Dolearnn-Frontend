@@ -214,7 +214,7 @@ export default function ManageImportPage() {
             </Chip>
           ))}
         </div>
-        <details className="mt-4 rounded-2xl border border-gray-200 p-3 dark:border-border" open>
+        <details className="mt-4 rounded-xl border border-gray-200 p-3 dark:border-border" open>
           <summary className="min-h-[44px] cursor-pointer py-2 text-sm font-semibold text-gray-900 dark:text-foreground">Expected columns</summary>
           <ul className="mt-1 divide-y divide-gray-100 text-sm dark:divide-border">
             {COLUMNS[kind].map((column) => (
@@ -267,7 +267,7 @@ export default function ManageImportPage() {
             <Notice tone="warning">That is {rows.length} rows. Split it into files of {MAX_ROWS} rows or fewer.</Notice>
           ) : rows.length ? (
             <p className="text-gray-600 dark:text-muted-foreground">
-              <span className="font-display font-bold tabular-nums text-gray-950 dark:text-foreground">{rows.length}</span> {rows.length === 1 ? 'row' : 'rows'} ready
+              <span className="font-display font-semibold tabular-nums text-gray-950 dark:text-foreground">{rows.length}</span> {rows.length === 1 ? 'row' : 'rows'} ready
             </p>
           ) : null}
         </div>
@@ -305,12 +305,12 @@ export default function ManageImportPage() {
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <StatusPill tone={shown.dryRun ? 'blue' : 'green'}>{shown.dryRun ? 'Check only, nothing saved' : 'Imported'}</StatusPill>
               <span className="text-sm text-gray-700 dark:text-foreground">
-                <span className="font-display font-bold tabular-nums">{shown.ok}</span> fine ·{' '}
-                <span className={cn('font-display font-bold tabular-nums', shown.failed > 0 && 'text-red-600')}>{shown.failed}</span> with problems ·{' '}
-                <span className="font-display font-bold tabular-nums">{shown.total}</span> total
+                <span className="font-display font-semibold tabular-nums">{shown.ok}</span> fine ·{' '}
+                <span className={cn('font-display font-semibold tabular-nums', shown.failed > 0 && 'text-red-600')}>{shown.failed}</span> with problems ·{' '}
+                <span className="font-display font-semibold tabular-nums">{shown.total}</span> total
               </span>
             </div>
-            <ul className="max-h-[420px] divide-y divide-gray-100 overflow-y-auto rounded-2xl border border-gray-200 dark:divide-border dark:border-border">
+            <ul className="max-h-[420px] divide-y divide-gray-100 overflow-y-auto rounded-xl border border-gray-200 dark:divide-border dark:border-border">
               {shown.results.map((result) => (
                 <li key={result.row} className="flex items-start gap-2.5 px-3 py-2.5 text-sm">
                   {result.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-emerald-600" aria-label="Fine" /> : <XCircle className="mt-0.5 h-4 w-4 flex-none text-red-600" aria-label="Problem" />}

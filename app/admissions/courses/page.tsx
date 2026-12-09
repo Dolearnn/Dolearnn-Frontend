@@ -43,8 +43,8 @@ function Courses() {
       <PageTitle title="Explore courses" description="Pick a course to see which institutions offer it, their requirements and past cut-offs side by side." />
       <div className="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_240px]">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" aria-hidden />
-          <Input type="search" aria-label="Search courses" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search, e.g. Nursing" className="pl-12" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-400" aria-hidden />
+          <Input type="search" aria-label="Search courses" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search, e.g. Nursing" className="pl-10" />
         </div>
         <Select aria-label="Field" value={field} onChange={(event) => setField(event.target.value)}>
           <option value="">All fields</option>

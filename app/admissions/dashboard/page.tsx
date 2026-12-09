@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Bell, CalendarClock, Check, ChevronRight, ClipboardCheck, MessagesSquare, Sparkles } from 'lucide-react';
 import { getDashboard, type Loose } from '@/lib/api/admissions';
 import { useAdmissionsUser } from '@/components/admissions/auth';
-import { ButtonLink, Card, DemoTag, ErrorState, Hero, LoadingCards, OutcomeBadge, SectionTitle, Stat, TierBadge, VerificationBadge } from '@/components/admissions/ui';
+import { ButtonLink, Card, DemoTag, ErrorState, Hero, LoadingCards, OutcomeBadge, SectionTitle, TierBadge, VerificationBadge, cardClass } from '@/components/admissions/ui';
 import { announcementKindLabel, errorMessage, formatDate, formatDateTime, label } from '@/lib/admissions';
 import { cn } from '@/lib/utils';
 
@@ -22,14 +22,14 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <Hero>
-        <p className="text-sm font-semibold text-accent2-300">My admissions</p>
-        <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">Hello{user?.name ? `, ${user.name.split(/\s+/)[0]}` : ''}</h1>
+        <p className="text-[13px] font-medium text-accent2-300">My admissions</p>
+        <h1 className="mt-1 font-display text-[24px] font-semibold tracking-[-0.01em] sm:text-3xl">Hello{user?.name ? `, ${user.name.split(/\s+/)[0]}` : ''}</h1>
         <div className="mt-4">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-white/80">Profile complete</span>
-            <span className="font-display text-lg font-bold tabular-nums">{completion.percent}%</span>
+          <div className="flex items-baseline justify-between text-[13px]">
+            <span className="text-white/75">Profile complete</span>
+            <span className="font-display text-base font-semibold tabular-nums">{completion.percent}%</span>
           </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuenow={completion.percent} aria-valuemin={0} aria-valuemax={100}>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={completion.percent} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full rounded-full bg-accent2-400" style={{ width: `${completion.percent}%` }} />
           </div>
         </div>
@@ -44,23 +44,33 @@ export default function DashboardPage() {
         )}
       </Hero>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Saved institutions" value={data.savedInstitutions} />
-        <Stat label="Eligibility checks" value={data.recentEligibility.length} sub={data.recentEligibility.length ? 'recent' : undefined} />
-        <Stat label="Upcoming sessions" value={data.upcomingConsultations.length} />
-        <Stat label="Unread alerts" value={data.unreadNotifications} />
+      <div className={cn(cardClass, 'grid grid-cols-4 divide-x divide-gray-100 dark:divide-border')}>
+        {[
+          { label: 'Saved', value: data.savedInstitutions, href: '/admissions/dashboard/saved' },
+          { label: 'Checks', value: data.recentEligibility.length, href: '/admissions/dashboard/eligibility' },
+          { label: 'Sessions', value: data.upcomingConsultations.length, href: '/admissions/dashboard/consultations' },
+          { label: 'Alerts', value: data.unreadNotifications, href: '/admissions/dashboard/notifications' },
+        ].map((stat) => (
+          <Link key={stat.label} href={stat.href} className="px-2 py-3 text-center transition-colors first:rounded-l-[20px] last:rounded-r-[20px] hover:bg-gray-50 dark:hover:bg-muted/50 sm:px-4 sm:text-left">
+            <p className="font-display text-xl font-semibold tabular-nums tracking-tight text-gray-950 dark:text-foreground">{stat.value}</p>
+            <p className="mt-0.5 text-xs text-gray-500 dark:text-muted-foreground">{stat.label}</p>
+          </Link>
+        ))}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <SectionTitle title="Your steps" />
-          <ul className="space-y-2">
+          <ul className="space-y-2.5">
             {completion.steps.map((step: Loose) => (
-              <li key={step.key} className="flex items-center gap-3 text-sm">
-                <span className={cn('flex h-6 w-6 flex-none items-center justify-center rounded-full', step.done ? 'bg-accent2-400 text-brand' : 'border-2 border-gray-300 dark:border-border')}>
-                  {step.done && <Check className="h-4 w-4" aria-hidden />}
+              <li key={step.key} className="flex items-start gap-2.5 text-[13px] leading-snug">
+                <span className={cn('mt-px flex h-[18px] w-[18px] flex-none items-center justify-center rounded-full', step.done ? 'bg-accent2-400 text-brand' : 'border-[1.5px] border-gray-300 dark:border-border')}>
+                  {step.done && <Check className="h-3 w-3" strokeWidth={3} aria-hidden />}
                 </span>
-                <span className={cn(step.done ? 'text-gray-500 line-through dark:text-muted-foreground' : 'font-medium text-gray-900 dark:text-foreground')}>{step.label}</span>
+                <span className={cn(step.done ? 'text-gray-500 dark:text-muted-foreground' : 'font-medium text-gray-900 dark:text-foreground')}>
+                  {step.label}
+                  {step.done && <span className="sr-only"> (done)</span>}
+                </span>
               </li>
             ))}
           </ul>
@@ -70,7 +80,7 @@ export default function DashboardPage() {
           <SectionTitle
             title="Latest analysis"
             action={
-              <Link href="/admissions/dashboard/recommendations" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-brand dark:text-accent2-300">
+              <Link href="/admissions/dashboard/recommendations" className="-mr-1 inline-flex min-h-[40px] items-center px-1 text-[13px] font-medium text-brand dark:text-accent2-300">
                 Open <ChevronRight className="h-4 w-4" aria-hidden />
               </Link>
             }
@@ -82,8 +92,8 @@ export default function DashboardPage() {
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {(['COMPETITIVE', 'REACH', 'ALTERNATIVE'] as const).map((tier) => (
-                  <div key={tier} className="rounded-2xl bg-gray-50 p-2.5 text-center dark:bg-muted/40">
-                    <p className="font-display text-xl font-bold tabular-nums">{data.latestAnalysis.tierCounts[tier] ?? 0}</p>
+                  <div key={tier} className="rounded-xl bg-gray-50 p-2.5 text-center dark:bg-muted/40">
+                    <p className="font-display text-xl font-semibold tabular-nums">{data.latestAnalysis.tierCounts[tier] ?? 0}</p>
                     <TierBadge tier={tier} />
                   </div>
                 ))}
@@ -202,7 +212,7 @@ function ActivityList({ icon: Icon, title, empty, href, items }: { icon: typeof 
         <ul className="divide-y divide-gray-100 dark:divide-border">
           {items.map((item) => (
             <li key={item.key}>
-              <Link href={item.href} className="flex min-h-[48px] items-center justify-between gap-2 py-2">
+              <Link href={item.href} className="flex min-h-[44px] items-center justify-between gap-2 py-2">
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium text-gray-900 dark:text-foreground">{item.title}</span>
                   {item.sub && <span className="block truncate text-xs text-gray-500">{item.sub}</span>}

@@ -68,7 +68,7 @@ export default function CoursePage() {
       <Card>
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-display text-lg font-bold text-gray-950 dark:text-foreground">Where you can study it</h2>
+            <h2 className="font-display text-lg font-semibold text-gray-950 dark:text-foreground">Where you can study it</h2>
             <p className="text-sm text-gray-600 dark:text-muted-foreground">
               <span className="tabular-nums">{course.offerings.length}</span> {course.offerings.length === 1 ? 'institution' : 'institutions'}. Requirements for {course.currentSession?.name ?? 'the current session'} where we have them.
             </p>
@@ -101,13 +101,13 @@ export default function CoursePage() {
                   {label(ownershipLabel, offering.institution.ownership)} · {offering.institution.state}
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                  <div className="rounded-2xl bg-gray-50 p-2.5 dark:bg-muted/40">
+                  <div className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
                     <p className="text-xs text-gray-500">UTME minimum</p>
-                    <p className="font-display text-lg font-bold tabular-nums">{offering.requirement?.minUtmeScore ?? '—'}</p>
+                    <p className="font-display text-lg font-semibold tabular-nums">{offering.requirement?.minUtmeScore ?? '—'}</p>
                   </div>
-                  <div className="rounded-2xl bg-gray-50 p-2.5 dark:bg-muted/40">
+                  <div className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
                     <p className="text-xs text-gray-500">Latest cut-off</p>
-                    <p className="font-display text-lg font-bold tabular-nums">{offering.latestBenchmark ? score(offering.latestBenchmark.value, offering.latestBenchmark.maxScore) : '—'}</p>
+                    <p className="font-display text-lg font-semibold tabular-nums">{offering.latestBenchmark ? score(offering.latestBenchmark.value, offering.latestBenchmark.maxScore) : '—'}</p>
                     {offering.latestBenchmark && <p className="text-xs text-gray-500">{offering.latestBenchmark.session.name}</p>}
                   </div>
                 </div>
@@ -143,7 +143,7 @@ export default function CoursePage() {
                       {label(ownershipLabel, offering.institution.ownership)} · {offering.institution.state}
                     </p>
                   </td>
-                  <td className="py-3 pr-3 font-display text-base font-bold tabular-nums">{offering.requirement?.minUtmeScore ?? '—'}</td>
+                  <td className="py-3 pr-3 font-display text-base font-semibold tabular-nums">{offering.requirement?.minUtmeScore ?? '—'}</td>
                   <td className="max-w-[260px] py-3 pr-3 text-xs text-gray-700 dark:text-foreground">
                     {offering.requirement?.utmeRules?.length
                       ? offering.requirement.utmeRules.map((rule: Loose) => (rule.subjects?.length > rule.pick ? `${rule.pick} of ${rule.subjects.map((s: Loose) => s.name).join('/')}` : rule.subjects?.map((s: Loose) => s.name).join(', '))).join('; ')
@@ -153,7 +153,7 @@ export default function CoursePage() {
                   <td className="py-3 pr-3">
                     {offering.latestBenchmark ? (
                       <>
-                        <span className="font-display text-base font-bold tabular-nums">{score(offering.latestBenchmark.value, offering.latestBenchmark.maxScore)}</span>
+                        <span className="font-display text-base font-semibold tabular-nums">{score(offering.latestBenchmark.value, offering.latestBenchmark.maxScore)}</span>
                         <p className="text-xs text-gray-500">{offering.latestBenchmark.session.name}</p>
                       </>
                     ) : (

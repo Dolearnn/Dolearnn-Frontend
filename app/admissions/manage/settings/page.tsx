@@ -207,7 +207,7 @@ function Sessions() {
           <ul className="divide-y divide-gray-100 dark:divide-border">
             {query.data?.map((session) => (
               <li key={session.id} className="flex min-h-[52px] items-center justify-between gap-3 py-2">
-                <span className="font-display font-bold tabular-nums text-gray-950 dark:text-foreground">{session.name}</span>
+                <span className="font-display font-semibold tabular-nums text-gray-950 dark:text-foreground">{session.name}</span>
                 {session.isCurrent ? (
                   <StatusPill tone="green">Current</StatusPill>
                 ) : (

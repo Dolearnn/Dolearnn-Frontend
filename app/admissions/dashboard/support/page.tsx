@@ -122,7 +122,7 @@ function Support() {
                   </div>
                   <p className="mt-2 whitespace-pre-line text-sm text-gray-700 dark:text-foreground">{ticket.body}</p>
                   {ticket.resolution && (
-                    <div className="mt-3 rounded-2xl bg-gray-50 p-3 text-sm dark:bg-muted/40">
+                    <div className="mt-3 rounded-xl bg-gray-50 p-3 text-sm dark:bg-muted/40">
                       <p className="font-semibold text-gray-900 dark:text-foreground">Reply from DoLearnn</p>
                       <p className="mt-1 whitespace-pre-line text-gray-700 dark:text-foreground">{ticket.resolution}</p>
                     </div>

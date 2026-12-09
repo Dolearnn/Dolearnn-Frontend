@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight, RefreshCw, Sparkles } from 'lucide-react';
 import { getSaved, latestRecommendations, runRecommendations, type Loose } from '@/lib/api/admissions';
+import { cn } from '@/lib/utils';
 import { CheckEligibilityButton, ShortlistButton } from '@/components/admissions/data-views';
-import { Button, ButtonLink, Card, DemoTag, EmptyState, ErrorState, LoadingCards, Notice, OutcomeBadge, PageTitle, SectionTitle, Tabs, TierBadge, VerificationBadge } from '@/components/admissions/ui';
+import { Stat, StatGrid, Button, ButtonLink, Card, DemoTag, EmptyState, ErrorState, LoadingCards, Notice, OutcomeBadge, PageTitle, SectionTitle, Tabs, TierBadge, VerificationBadge, cardClass } from '@/components/admissions/ui';
 import { cutoffKindLabel, errorMessage, formatDateTime, label, score, tierHelp } from '@/lib/admissions';
 
 type TierKey = 'COMPETITIVE' | 'REACH' | 'ALTERNATIVE' | 'OTHER';
@@ -68,12 +69,12 @@ export default function RecommendationsPage() {
         </Notice>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card className="p-4"><p className="text-xs font-semibold text-gray-500">Courses checked</p><p className="mt-1 font-display text-2xl font-bold tabular-nums">{report.counts?.considered ?? 0}</p></Card>
-        <Card className="p-4"><p className="text-xs font-semibold text-gray-500">You qualify for</p><p className="mt-1 font-display text-2xl font-bold tabular-nums">{report.counts?.eligible ?? 0}</p></Card>
-        <Card className="p-4"><p className="text-xs font-semibold text-gray-500">Not eligible</p><p className="mt-1 font-display text-2xl font-bold tabular-nums">{report.counts?.notEligible ?? 0}</p></Card>
-        <Card className="p-4"><p className="text-xs font-semibold text-gray-500">Not enough data</p><p className="mt-1 font-display text-2xl font-bold tabular-nums">{report.counts?.unassessed ?? 0}</p></Card>
-      </div>
+      <StatGrid className="sm:grid-cols-4">
+        <Stat label="Courses checked" value={report.counts?.considered ?? 0} />
+        <Stat label="You qualify for" value={report.counts?.eligible ?? 0} />
+        <Stat label="Not eligible" value={report.counts?.notEligible ?? 0} />
+        <Stat label="Not enough data" value={report.counts?.unassessed ?? 0} />
+      </StatGrid>
 
       {(report.strengths?.length > 0 || report.weaknesses?.length > 0) && (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -113,11 +114,11 @@ export default function RecommendationsPage() {
 
       {tab !== 'OTHER' ? (
         <section>
-          <p className="mb-3 text-sm text-gray-600 dark:text-muted-foreground">{tierHelp[tab]}</p>
+          <p className="mb-3 text-[13px] leading-relaxed text-gray-500 dark:text-muted-foreground">{tierHelp[tab]}</p>
           {(tiers[tab] ?? []).length === 0 ? (
             <EmptyState title={`No ${label({ COMPETITIVE: 'competitive', REACH: 'reach', ALTERNATIVE: 'alternative' }, tab)} options`}>Nothing in this group for your current results.</EmptyState>
           ) : (
-            <ul className="grid gap-3 lg:grid-cols-2">
+            <ul className={cn(cardClass, 'divide-y divide-gray-100 dark:divide-border')}>
               {tiers[tab].map((item) => (
                 <RecommendationCard key={item.offeringId} item={item} shortlisted={shortlisted.has(item.offeringId)} />
               ))}
@@ -131,7 +132,7 @@ export default function RecommendationsPage() {
           ) : (
             <ul className="grid gap-3 lg:grid-cols-2">
               {other.map((item: Loose) => (
-                <li key={item.offeringId} className="rounded-3xl border border-gray-200/80 bg-white p-4 dark:border-border dark:bg-card">
+                <li key={item.offeringId} className="rounded-[20px] border border-gray-200/80 bg-white p-4 dark:border-border dark:bg-card">
                   <div className="flex items-start justify-between gap-2">
                     <Link href={`/admissions/programmes/${item.offeringId}`} className="min-w-0">
                       <p className="font-semibold text-gray-950 hover:text-brand dark:text-foreground">{item.course.name}</p>
@@ -155,40 +156,36 @@ function RecommendationCard({ item, shortlisted }: { item: Loose; shortlisted: b
   const [open, setOpen] = useState(false);
   const benchmark = item.benchmark;
   return (
-    <li className="rounded-3xl border border-gray-200/80 bg-white p-4 dark:border-border dark:bg-card">
+    <li className="px-4 py-4 sm:px-5">
       <div className="flex items-start justify-between gap-2">
         <Link href={`/admissions/programmes/${item.offeringId}`} className="group min-w-0">
-          <p className="font-display text-base font-bold text-gray-950 group-hover:text-brand dark:text-foreground">{item.course.name}</p>
-          <p className="text-sm text-gray-600 dark:text-muted-foreground">{item.institution.name}</p>
+          <p className="text-[15px] font-semibold leading-snug text-gray-950 group-hover:text-brand dark:text-foreground">{item.course.name}</p>
+          <p className="text-[13px] text-gray-500 dark:text-muted-foreground">{item.institution.name}</p>
         </Link>
         <TierBadge tier={item.tier} />
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-2xl bg-gray-50 p-2.5 dark:bg-muted/40">
-          <p className="text-xs text-gray-500">Your score</p>
-          <p className="font-display text-lg font-bold tabular-nums">{item.studentScore ? score(item.studentScore.value, item.studentScore.max) : '—'}</p>
+      <dl className="mt-3 grid grid-cols-2 gap-4 border-y border-gray-100 py-2.5 dark:border-border">
+        <div>
+          <dt className="text-xs text-gray-500 dark:text-muted-foreground">Your score</dt>
+          <dd className="font-display text-base font-semibold tabular-nums text-gray-950 dark:text-foreground">{item.studentScore ? score(item.studentScore.value, item.studentScore.max) : '—'}</dd>
         </div>
-        <div className="rounded-2xl bg-gray-50 p-2.5 dark:bg-muted/40">
-          <p className="text-xs text-gray-500">{benchmark ? `${label(cutoffKindLabel, benchmark.kind)}, ${benchmark.sessionName}` : 'Past cut-off'}</p>
-          <p className="font-display text-lg font-bold tabular-nums">{benchmark ? score(benchmark.value, benchmark.maxScore) : 'None on record'}</p>
+        <div className="min-w-0">
+          <dt className="text-xs leading-snug text-gray-500 dark:text-muted-foreground">{benchmark ? `${label(cutoffKindLabel, benchmark.kind)}, ${benchmark.sessionName}` : 'Past cut-off'}</dt>
+          <dd className="font-display text-base font-semibold tabular-nums text-gray-950 dark:text-foreground">{benchmark ? score(benchmark.value, benchmark.maxScore) : 'None on record'}</dd>
         </div>
-      </div>
+      </dl>
 
-      <p className="mt-3 text-sm text-gray-700 dark:text-foreground">{item.explanation}</p>
+      <p className="mt-2.5 text-[13px] leading-relaxed text-gray-700 [text-wrap:pretty] dark:text-foreground">{item.explanation}</p>
       {item.preferenceReasons?.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-1.5">
-          {item.preferenceReasons.map((reason: string) => (
-            <li key={reason} className="rounded-full bg-accent2-50 px-2 py-0.5 text-xs font-medium text-accent2-800 dark:bg-accent2-500/10 dark:text-accent2-300">{reason}</li>
-          ))}
-        </ul>
+        <p className="mt-1.5 text-xs leading-relaxed text-accent2-800 dark:text-accent2-300">Matches: {item.preferenceReasons.map((reason: string) => reason.charAt(0).toLowerCase() + reason.slice(1)).join('; ')}</p>
       )}
 
-      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} className="mt-2 inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-brand dark:text-accent2-300">
+      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} className="-ml-1 mt-1 inline-flex min-h-[40px] items-center gap-1 px-1 text-[13px] font-medium text-brand dark:text-accent2-300">
         {open ? <ChevronDown className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />} Why this tier
       </button>
       {open && (
-        <div className="space-y-2 text-sm">
+        <div className="space-y-2 pb-1 text-[13px]">
           {item.strengths?.length > 0 && (
             <ul className="list-disc space-y-0.5 pl-5 text-gray-700 dark:text-foreground">
               {item.strengths.map((text: string) => <li key={text}>{text}</li>)}
@@ -215,7 +212,7 @@ function RecommendationCard({ item, shortlisted }: { item: Loose; shortlisted: b
         </div>
       )}
       {item.isDemo && <DemoTag className="mt-2" />}
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-2 flex flex-wrap gap-2">
         <CheckEligibilityButton offeringId={item.offeringId} variant="smallPrimary" />
         <ShortlistButton offeringId={item.offeringId} shortlisted={shortlisted} />
       </div>

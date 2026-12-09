@@ -63,7 +63,7 @@ export default function ConsultantPage() {
         <div className="space-y-4">
           <Card>
             <div className="flex items-start gap-4">
-              <span className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-2xl bg-brand-50 text-brand dark:bg-brand/30">
+              <span className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-xl bg-brand-50 text-brand dark:bg-brand/30">
                 {consultant.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={consultant.photoUrl} alt="" className="h-full w-full object-cover" />
@@ -72,7 +72,7 @@ export default function ConsultantPage() {
                 )}
               </span>
               <div className="min-w-0">
-                <h1 className="font-display text-xl font-bold text-gray-950 dark:text-foreground">{consultant.displayName}</h1>
+                <h1 className="font-display text-xl font-semibold text-gray-950 dark:text-foreground">{consultant.displayName}</h1>
                 <p className="mt-0.5 text-sm text-gray-600 dark:text-muted-foreground">
                   {consultant.yearsExperience !== null ? `${consultant.yearsExperience} years' experience` : 'Admissions consultant'}
                 </p>
@@ -86,16 +86,16 @@ export default function ConsultantPage() {
               </div>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-2xl bg-gray-50 p-2.5 dark:bg-muted/40">
-                <p className="font-display text-lg font-bold tabular-nums">{consultant.price > 0 ? naira(consultant.price) : 'Free'}</p>
+              <div className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
+                <p className="font-display text-lg font-semibold tabular-nums">{consultant.price > 0 ? naira(consultant.price) : 'Free'}</p>
                 <p className="text-xs text-gray-500">per session</p>
               </div>
-              <div className="rounded-2xl bg-gray-50 p-2.5 dark:bg-muted/40">
-                <p className="font-display text-lg font-bold tabular-nums">{consultant.sessionMinutes}</p>
+              <div className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
+                <p className="font-display text-lg font-semibold tabular-nums">{consultant.sessionMinutes}</p>
                 <p className="text-xs text-gray-500">minutes</p>
               </div>
-              <div className="rounded-2xl bg-gray-50 p-2.5 dark:bg-muted/40">
-                <p className="font-display text-lg font-bold tabular-nums">{consultant.ratingCount > 0 ? Number(consultant.ratingAvg).toFixed(1) : '—'}</p>
+              <div className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
+                <p className="font-display text-lg font-semibold tabular-nums">{consultant.ratingCount > 0 ? Number(consultant.ratingAvg).toFixed(1) : '—'}</p>
                 <p className="text-xs text-gray-500">{consultant.ratingCount} {consultant.ratingCount === 1 ? 'review' : 'reviews'}</p>
               </div>
             </div>
@@ -188,7 +188,7 @@ export default function ConsultantPage() {
               </Field>
               {error && <Notice tone="danger">{error}</Notice>}
               {slot && (
-                <p className="rounded-2xl bg-gray-50 p-3 text-sm text-gray-700 dark:bg-muted/40 dark:text-foreground">
+                <p className="rounded-xl bg-gray-50 p-3 text-sm text-gray-700 dark:bg-muted/40 dark:text-foreground">
                   {formatDateTime(slot.startsAt)}, {consultant.sessionMinutes} minutes, {consultant.price > 0 ? naira(consultant.price) : 'free'}.
                 </p>
               )}

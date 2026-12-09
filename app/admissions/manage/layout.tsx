@@ -1,12 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShieldAlert } from 'lucide-react';
 import { RequireSignIn, useCapabilities } from '@/components/admissions/auth';
-import { EmptyState, LoadingCards } from '@/components/admissions/ui';
+import { EmptyState, LoadingCards, NavTabs } from '@/components/admissions/ui';
 import { staffRoleLabel } from '@/lib/admissions';
-import { cn } from '@/lib/utils';
 
 /** Console sections and the permission each one needs (see backend access.ts). */
 const manageNav = [
@@ -49,27 +47,8 @@ function Console({ children }: { children: React.ReactNode }) {
   const items = manageNav.filter((item) => data.permissions.includes(item.permission));
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-gray-500 dark:text-muted-foreground">Admissions console · {staffRoleLabel[data.staffRole] ?? data.staffRole}</p>
-      </div>
-      <nav aria-label="Console" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-        {items.map((item) => {
-          const active = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'flex min-h-[44px] flex-none items-center rounded-full px-4 text-sm font-semibold transition',
-                active ? 'bg-brand text-white dark:bg-accent2-500 dark:text-brand' : 'bg-white text-gray-700 ring-1 ring-inset ring-gray-200 hover:ring-brand/40 dark:bg-card dark:text-foreground dark:ring-border',
-              )}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
+      <p className="mb-2 text-xs font-medium text-gray-500 dark:text-muted-foreground">Admissions console, signed in as {(staffRoleLabel[data.staffRole] ?? data.staffRole).toLowerCase()}</p>
+      <NavTabs items={items} pathname={pathname} label="Console" />
       {children}
     </div>
   );
