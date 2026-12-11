@@ -67,7 +67,7 @@ const faqs = [
   },
   {
     q: 'Is it free?',
-    a: `Yes. The free plan has ${FREE_LIMITS.quizzesPerDay} topic quizzes a day, one full UTME paper a month, the Daily quiz and Arena battles. Pro (${naira(PRICING.proMonth)} for ${PRICING.proMonthDays} days, or ${naira(PRICING.pro3m)} for ${PRICING.pro3mDays} days) removes the limits and adds the weekly parent report. For one-to-one tutoring, request a tutor and tell us your budget. We agree the price with you before you pay anything.`,
+    a: `Yes. The free plan has ${FREE_LIMITS.quizzesPerDay} topic quizzes a day, one full UTME paper a month, the Daily quiz and Arena battles. Pro (${naira(PRICING.proMonth)} a month, or ${naira(PRICING.pro3m)} for 3 months) removes the limits and adds the weekly parent report. For one-to-one tutoring, request a tutor and tell us your budget. We agree the price with you before you pay anything.`,
   },
   {
     q: 'How can a parent follow progress?',
@@ -250,20 +250,21 @@ export default async function Home() {
               <PriceCard
                 featured
                 icon={Crown}
-                name="Pro, 90 days"
-                badge="Best value"
+                name="Pro 3 Months"
+                badge={`Best for exam prep · Save ${naira(PRICING.proMonth * 3 - PRICING.pro3m)}`}
                 price={naira(PRICING.pro3m)}
-                unit={`for ${PRICING.pro3mDays} days of Pro`}
-                points={['Unlimited topic quizzes', 'Unlimited full UTME papers in the CBT layout', 'Weekly progress report for a parent', 'One payment: card, bank transfer or USSD']}
-                cta={{ label: 'Get 90 days of Pro', href: '/register?plan=pro_3m' }}
+                unit={`for ${PRICING.pro3mDays} days`}
+                points={[`All Pro features for ${PRICING.pro3mDays} days`, 'Covers the run-up to WAEC and JAMB', 'One payment, no monthly reminders']}
+                cta={{ label: `Get 3 months for ${naira(PRICING.pro3m)}`, href: '/register?plan=pro_3m' }}
               />
               <PriceCard
                 icon={Zap}
-                name="Pro monthly"
+                name="Pro Monthly"
                 price={naira(PRICING.proMonth)}
-                unit={`for ${PRICING.proMonthDays} days`}
-                points={['Everything in the 90-day plan', 'Pay 30 days at a time, no automatic renewal', 'Good for trying Pro first']}
-                cta={{ label: 'Try Pro for 30 days', href: '/register?plan=pro_monthly' }}
+                unit="a month"
+                note="No automatic renewal. Pay by card, transfer or USSD."
+                points={['Unlimited quizzes and full UTME papers', 'Weekly progress report to your parent on WhatsApp', 'Your weak topics and progress, with no daily limit']}
+                cta={{ label: `Get Pro for ${naira(PRICING.proMonth)}`, href: '/register?plan=pro_monthly' }}
               />
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">

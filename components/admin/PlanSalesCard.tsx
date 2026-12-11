@@ -19,11 +19,13 @@ import { sheetContent } from '@/components/quiz/pills';
 import { useToast } from '@/hooks/use-toast';
 import {
   billingKeys,
+  DEPARTMENT_NAMES,
   getAdminPlanPurchases,
   PRODUCT_NAMES,
   recordOfflinePlanPurchase,
   refundPlanPurchase,
   type AdminPlanPurchase,
+  type CheckoutLead,
   type PlanProduct,
 } from '@/lib/api/billing';
 import { naira } from '@/lib/money';
@@ -102,7 +104,8 @@ export default function PlanSalesCard() {
                         </>
                       ) : (
                         <>
-                          {PRODUCT_NAMES[purchase.product]} ·{' '}
+                          {PRODUCT_NAMES[purchase.product]}
+                          {purchase.learner.department ? ` · ${DEPARTMENT_NAMES[purchase.learner.department]}` : ''} ·{' '}
                           {purchase.gateway === 'PAYSTACK'
                             ? `Paystack${purchase.channel ? `, ${purchase.channel.replace('_', ' ')}` : ''}`
                             : `Recorded by ${purchase.recordedBy ?? 'admin'}${purchase.bankReference ? `, bank ref ${purchase.bankReference}` : ''}`}{' '}
@@ -138,9 +141,54 @@ export default function PlanSalesCard() {
         </>
       )}
 
+      {query.data && query.data.leads.length > 0 && <Leads leads={query.data.leads} />}
+
       {recording && <RecordPlanDialog onClose={() => setRecording(false)} />}
       {refunding && <RefundDialog purchase={refunding} onClose={() => setRefunding(null)} />}
     </section>
+  );
+}
+
+/** Learners who filled in their details to pay but are not on Pro: follow up on WhatsApp. */
+function Leads({ leads }: { leads: CheckoutLead[] }) {
+  return (
+    <div className="mt-6 border-t border-gray-100 pt-5 dark:border-white/10">
+      <h3 className="font-display text-base font-bold text-gray-950 dark:text-foreground">Started to pay, not on Pro</h3>
+      <p className="mt-0.5 text-sm text-gray-500 dark:text-muted-foreground">
+        They filled in their details in the last 30 days but have no active plan. A WhatsApp message often finishes the sale.
+      </p>
+      <ul className="mt-3 divide-y divide-gray-100 dark:divide-white/10">
+        {leads.map((lead) => (
+          <li key={lead.id} className="flex items-center gap-3 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-gray-900 dark:text-foreground">{lead.name}</p>
+              <p className="text-xs leading-5 text-gray-500 dark:text-muted-foreground">
+                {[
+                  lead.department ? DEPARTMENT_NAMES[lead.department] : null,
+                  lead.checkoutPlan ? `wanted ${PRODUCT_NAMES[lead.checkoutPlan]}` : null,
+                  lead.state,
+                  shortDate(lead.checkoutDetailsAt),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            </div>
+            {lead.whatsapp && (
+              <a
+                href={`https://wa.me/${lead.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                  `Hi ${lead.name.split(' ')[0]}, this is DoLearnn. You started to get Pro but did not finish. Can we help with the payment?`,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-2xl border border-gray-200 px-3 text-sm font-semibold text-gray-900 hover:bg-gray-50 dark:border-border dark:text-foreground dark:hover:bg-white/5"
+              >
+                WhatsApp<span className="sr-only"> {lead.name}</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

@@ -8,6 +8,7 @@ import PageHeader from '@/components/dashboard/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import CheckoutDetailsDialog from '@/components/billing/CheckoutDetailsDialog';
 import {
   billingKeys,
   confirmCheckout,
@@ -236,6 +237,8 @@ function UsageMeter({ label, used, limit, note }: { label: string; used: number;
 function Offers({ billing }: { billing: MyBilling }) {
   const { toast } = useToast();
   const [opening, setOpening] = useState<PlanProduct | null>(null);
+  // The plan whose Pay button was pressed: the details form comes first.
+  const [detailsFor, setDetailsFor] = useState<PlanOffer | null>(null);
   const checkout = useMutation({
     mutationFn: startCheckout,
     onMutate: (product) => setOpening(product),
@@ -245,6 +248,7 @@ function Offers({ billing }: { billing: MyBilling }) {
     },
     onError: (error) => {
       setOpening(null);
+      setDetailsFor(null);
       toast({
         title: 'Could not open the payment page',
         description: error instanceof Error ? error.message : 'Please try again.',
@@ -300,11 +304,19 @@ function Offers({ billing }: { billing: MyBilling }) {
               perDay
               busy={opening === offer.product}
               disabled={checkout.isPending || !billing.onlinePayment}
-              onBuy={() => checkout.mutate(offer.product)}
+              onBuy={() => setDetailsFor(offer)}
             />
           );
         })}
       </div>
+      {detailsFor && (
+        <CheckoutDetailsDialog
+          offer={detailsFor}
+          paying={checkout.isPending || opening !== null}
+          onReady={() => checkout.mutate(detailsFor.product)}
+          onClose={() => setDetailsFor(null)}
+        />
+      )}
       <p className="text-xs leading-5 text-gray-500 dark:text-muted-foreground">
         {billing.onlinePayment
           ? 'Paystack takes the payment: card, bank transfer or USSD. One payment, no automatic renewal.'

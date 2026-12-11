@@ -55,7 +55,7 @@ export interface CheckoutResult {
 
 export interface AdminPlanPurchase extends Omit<PlanPurchase, 'reference'> {
   reference: string;
-  learner: { name: string; email: string };
+  learner: { name: string; email: string; department?: Department | null; whatsapp?: string | null };
   note: string | null;
   // PAID, or REVERSAL for the negative entry a refund adds.
   status: 'PAID' | 'REVERSAL';
@@ -69,6 +69,8 @@ export interface AdminPlanReport {
   purchases: AdminPlanPurchase[];
   totals: Array<{ product: PlanProduct; count: number; amount: number }>;
   activeProLearners: number;
+  // Filled in their details to pay in the last 30 days, but are not on Pro.
+  leads: CheckoutLead[];
 }
 
 export const billingKeys = {
@@ -78,8 +80,8 @@ export const billingKeys = {
 };
 
 export const PRODUCT_NAMES: Record<PlanProduct, string> = {
-  PRO_MONTH: 'Pro, 30 days',
-  PRO_3M: 'Pro, 90 days',
+  PRO_MONTH: 'Pro Monthly',
+  PRO_3M: 'Pro 3 Months',
   EXAM_PASS: 'Exam Season Pass',
 };
 
@@ -159,3 +161,76 @@ export function readPlanIntent(clear = false): PlanProduct | null {
     return null;
   }
 }
+
+// ── Details before paying ───────────────────────────────────────────────────
+
+export type Department = 'SCIENCE' | 'ARTS' | 'COMMERCIAL';
+export type DetailsStage = 'SS2' | 'SS3' | 'RECENT_SCHOOL_LEAVER' | 'OTHER';
+
+export interface CheckoutDetails {
+  department: Department | null;
+  stage: DetailsStage | null;
+  examYear: number | null;
+  school: string | null;
+  state: string | null;
+  // International form, e.g. +2348031234567.
+  whatsapp: string | null;
+  parentWhatsapp: string | null;
+  under18: boolean | null;
+  guardianName: string | null;
+  guardianConsentAt: string | null;
+  externalExams: string[];
+  subjects: Array<{ id: string; name: string }>;
+  // True when the learner may go on to pay.
+  complete: boolean;
+}
+
+export interface CheckoutDetailsInput {
+  department: Department;
+  stage?: DetailsStage | null;
+  examYear?: number | null;
+  school?: string | null;
+  state?: string | null;
+  whatsapp: string;
+  parentWhatsapp?: string | null;
+  under18: boolean;
+  guardianName?: string | null;
+  guardianConsent?: boolean;
+  plan?: PlanProduct | null;
+}
+
+export const detailsKey = ['billing', 'details'] as const;
+
+export function getCheckoutDetails() {
+  return apiFetch<CheckoutDetails>('/billing/details');
+}
+
+/** Saved before Paystack opens, so the details are kept even if the payment is abandoned. */
+export function saveCheckoutDetails(input: CheckoutDetailsInput) {
+  return apiFetch<CheckoutDetails>('/billing/details', { method: 'PUT', body: JSON.stringify(input) });
+}
+
+export interface CheckoutLead {
+  id: string;
+  name: string;
+  email: string;
+  department: Department | null;
+  whatsapp: string | null;
+  parentWhatsapp: string | null;
+  state: string | null;
+  checkoutPlan: PlanProduct | null;
+  checkoutDetailsAt: string | null;
+}
+
+export const DEPARTMENT_NAMES: Record<Department, string> = {
+  SCIENCE: 'Science',
+  ARTS: 'Arts',
+  COMMERCIAL: 'Commercial',
+};
+
+export const NIGERIAN_STATES = [
+  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta',
+  'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT Abuja', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi',
+  'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto',
+  'Taraba', 'Yobe', 'Zamfara',
+] as const;
