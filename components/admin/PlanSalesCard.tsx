@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Crown, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,9 +24,13 @@ import {
   PRODUCT_NAMES,
   recordOfflinePlanPurchase,
   refundPlanPurchase,
+  type AdminPlanFilters,
   type AdminPlanPurchase,
+  type AdminSubscription,
   type CheckoutLead,
+  type Department,
   type PlanProduct,
+  type SubscriptionStatus,
 } from '@/lib/api/billing';
 import { naira } from '@/lib/money';
 import { PRICING } from '@/lib/pricing';
@@ -38,17 +42,41 @@ function shortDate(value: string | null) {
   return value ? new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 }
 
-/** Pro sales, a way to record a bank transfer or centre sale, and refunds. */
+const DEPARTMENTS: Department[] = ['SCIENCE', 'ARTS', 'COMMERCIAL'];
+const PRODUCTS: PlanProduct[] = ['PRO_MONTH', 'PRO_3M', 'EXAM_PASS'];
+
+const STATUS_LABELS: Record<SubscriptionStatus, string> = {
+  NONE: 'No plan',
+  ACTIVE: 'Active',
+  GRACE: 'Grace',
+  EXPIRED: 'Expired',
+  CANCELLED: 'Cancelled',
+};
+
+const STATUS_STYLES: Record<SubscriptionStatus, string> = {
+  NONE: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-muted-foreground',
+  ACTIVE: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
+  GRACE: 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
+  EXPIRED: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-muted-foreground',
+  CANCELLED: 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300',
+};
+
+const selectClass =
+  'h-11 w-full rounded-2xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-900 dark:border-border dark:bg-card dark:text-foreground';
+
+/** Pro payments and subscriptions, filtered by plan and department, with manual payments and refunds. */
 export default function PlanSalesCard() {
   const [recording, setRecording] = useState(false);
   const [refunding, setRefunding] = useState<AdminPlanPurchase | null>(null);
-  const query = useQuery({ queryKey: billingKeys.adminPurchases, queryFn: getAdminPlanPurchases, staleTime: 30_000 });
-  const totals = query.data?.totals ?? [];
-  const totalAmount = totals.reduce((sum, row) => sum + row.amount, 0);
-  const count = (product: PlanProduct) => totals.find((row) => row.product === product)?.count ?? 0;
-  // 90-day sales include Exam Season Passes sold before they were retired.
-  const longPlans = count('PRO_3M') + count('EXAM_PASS');
-  const months = count('PRO_MONTH');
+  const [view, setView] = useState<'payments' | 'subscriptions'>('payments');
+  const [filters, setFilters] = useState<AdminPlanFilters>({});
+  const query = useQuery({
+    queryKey: billingKeys.adminReport(filters),
+    queryFn: () => getAdminPlanPurchases(filters),
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+  });
+  const figures = query.data?.figures;
 
   return (
     <section
@@ -69,76 +97,88 @@ export default function PlanSalesCard() {
         </Button>
       </div>
 
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:max-w-md">
+        <label className="space-y-1 text-xs font-medium text-gray-500 dark:text-muted-foreground">
+          Plan
+          <select
+            className={selectClass}
+            value={filters.product ?? ''}
+            onChange={(event) => setFilters((current) => ({ ...current, product: (event.target.value || undefined) as PlanProduct | undefined }))}
+          >
+            <option value="">All plans</option>
+            {PRODUCTS.map((product) => (
+              <option key={product} value={product}>
+                {PRODUCT_NAMES[product]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1 text-xs font-medium text-gray-500 dark:text-muted-foreground">
+          Department
+          <select
+            className={selectClass}
+            value={filters.department ?? ''}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, department: (event.target.value || undefined) as Department | undefined }))
+            }
+          >
+            <option value="">All departments</option>
+            {DEPARTMENTS.map((department) => (
+              <option key={department} value={department}>
+                {DEPARTMENT_NAMES[department]}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       {query.isLoading ? (
         <Skeleton className="mt-5 h-40 w-full rounded-2xl" />
-      ) : query.isError || !query.data ? (
+      ) : query.isError || !query.data || !figures ? (
         <p className="mt-5 text-sm text-red-600">Plan sales could not load. Refresh to try again.</p>
       ) : (
-        <>
-          <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Figure label="Plan revenue, after refunds" value={naira(totalAmount)} />
-            <Figure label="90-day plans sold" value={numberFormat.format(longPlans)} />
-            <Figure label="30-day plans sold" value={numberFormat.format(months)} />
-            <Figure label="Learners on Pro now" value={numberFormat.format(query.data.activeProLearners)} />
+        <div className={cn(query.isFetching && 'opacity-60 transition-opacity')}>
+          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Figure label="Revenue this month" value={naira(figures.revenueThisMonth)} note="After refunds" />
+            <Figure label="Active Pro" value={numberFormat.format(figures.activePro)} note="Including grace days" />
+            <Figure label="Renewals due" value={numberFormat.format(figures.renewalsDue)} note={`Ending in ${figures.renewalsDueDays} days`} />
+            <Figure
+              label="Failed"
+              value={numberFormat.format(figures.failed)}
+              note={`Last ${figures.failedWithinDays} days`}
+              warn={figures.failed > 0}
+            />
           </dl>
 
-          {query.data.purchases.length === 0 ? (
-            <p className="mt-5 rounded-2xl bg-gray-50 px-4 py-3 text-sm text-gray-600 dark:bg-white/5 dark:text-muted-foreground">
-              No plan payments yet.
-            </p>
+          <div className="mt-5 grid grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1 dark:bg-white/5 sm:max-w-xs" role="tablist" aria-label="Show">
+            {(
+              [
+                ['payments', `Payments (${query.data.purchases.length})`],
+                ['subscriptions', `Subscriptions (${query.data.subscriptions.length})`],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={view === value}
+                onClick={() => setView(value)}
+                className={cn(
+                  'min-h-11 rounded-xl text-sm font-semibold transition-colors',
+                  view === value ? 'bg-white text-gray-950 shadow-sm dark:bg-card dark:text-foreground' : 'text-gray-600 dark:text-muted-foreground',
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {view === 'payments' ? (
+            <Payments purchases={query.data.purchases} onRefund={setRefunding} />
           ) : (
-            <ul className="mt-5 divide-y divide-gray-100 dark:divide-white/10">
-              {query.data.purchases.map((purchase) => (
-                <li key={purchase.id} className="flex items-start gap-3 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-gray-900 dark:text-foreground">
-                      {purchase.learner.name}{' '}
-                      <span className="font-normal text-gray-500 dark:text-muted-foreground">{purchase.learner.email}</span>
-                    </p>
-                    <p className="text-xs leading-5 text-gray-500 dark:text-muted-foreground">
-                      {purchase.status === 'REVERSAL' ? (
-                        <>
-                          Refund of {PRODUCT_NAMES[purchase.product]} · {shortDate(purchase.paidAt)}
-                          {purchase.recordedBy ? ` · recorded by ${purchase.recordedBy}` : ''}
-                          {purchase.note ? ` · ${purchase.note}` : ''}
-                        </>
-                      ) : (
-                        <>
-                          {PRODUCT_NAMES[purchase.product]}
-                          {purchase.learner.department ? ` · ${DEPARTMENT_NAMES[purchase.learner.department]}` : ''} ·{' '}
-                          {purchase.gateway === 'PAYSTACK'
-                            ? `Paystack${purchase.channel ? `, ${purchase.channel.replace('_', ' ')}` : ''}`
-                            : `Recorded by ${purchase.recordedBy ?? 'admin'}${purchase.bankReference ? `, bank ref ${purchase.bankReference}` : ''}`}{' '}
-                          · {shortDate(purchase.paidAt)} ·{' '}
-                          {purchase.refundedAt ? `Refunded ${shortDate(purchase.refundedAt)}` : `Pro to ${shortDate(purchase.endsAt)}`}
-                          {purchase.note ? ` · ${purchase.note}` : ''}
-                        </>
-                      )}
-                    </p>
-                    {purchase.status === 'PAID' && !purchase.refundedAt && purchase.amount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setRefunding(purchase)}
-                        className="-ml-2 mt-0.5 min-h-9 rounded-full px-2 text-xs font-semibold text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10"
-                      >
-                        Record a refund
-                      </button>
-                    )}
-                  </div>
-                  <span
-                    className={cn(
-                      'shrink-0 font-display text-sm font-bold tabular-nums',
-                      purchase.amount < 0 ? 'text-red-700 dark:text-red-300' : 'text-gray-950 dark:text-foreground',
-                      purchase.refundedAt && 'line-through decoration-1',
-                    )}
-                  >
-                    {purchase.amount < 0 ? `−${naira(-purchase.amount)}` : naira(purchase.amount)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <Subscriptions rows={query.data.subscriptions} />
           )}
-        </>
+        </div>
       )}
 
       {query.data && query.data.leads.length > 0 && <Leads leads={query.data.leads} />}
@@ -146,6 +186,128 @@ export default function PlanSalesCard() {
       {recording && <RecordPlanDialog onClose={() => setRecording(false)} />}
       {refunding && <RefundDialog purchase={refunding} onClose={() => setRefunding(null)} />}
     </section>
+  );
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="mt-4 rounded-2xl bg-gray-50 px-4 py-3 text-sm text-gray-600 dark:bg-white/5 dark:text-muted-foreground">{children}</p>
+  );
+}
+
+function Payments({ purchases, onRefund }: { purchases: AdminPlanPurchase[]; onRefund: (purchase: AdminPlanPurchase) => void }) {
+  if (purchases.length === 0) return <Empty>No plan payments match these filters.</Empty>;
+  return (
+    <ul className="mt-3 divide-y divide-gray-100 dark:divide-white/10">
+      {purchases.map((purchase) => (
+        <li key={purchase.id} className="flex items-start gap-3 py-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-gray-900 dark:text-foreground">
+              {purchase.learner.name}{' '}
+              <span className="font-normal text-gray-500 dark:text-muted-foreground">{purchase.learner.email}</span>
+            </p>
+            <p className="text-xs leading-5 text-gray-500 dark:text-muted-foreground">
+              {purchase.status === 'REVERSAL' ? (
+                <>
+                  Refund of {PRODUCT_NAMES[purchase.product]} · {shortDate(purchase.paidAt)}
+                  {purchase.recordedBy ? ` · recorded by ${purchase.recordedBy}` : ''}
+                  {purchase.note ? ` · ${purchase.note}` : ''}
+                </>
+              ) : purchase.status === 'FAILED' ? (
+                <>
+                  <span className="font-semibold text-red-700 dark:text-red-300">Failed</span> · {PRODUCT_NAMES[purchase.product]}
+                  {purchase.learner.department ? ` · ${DEPARTMENT_NAMES[purchase.learner.department]}` : ''} · Paystack
+                  {purchase.channel ? `, ${purchase.channel.replace('_', ' ')}` : ''} · {shortDate(purchase.createdAt)} · ref {purchase.reference}
+                </>
+              ) : (
+                <>
+                  {PRODUCT_NAMES[purchase.product]}
+                  {purchase.learner.department ? ` · ${DEPARTMENT_NAMES[purchase.learner.department]}` : ''} ·{' '}
+                  {purchase.gateway === 'PAYSTACK'
+                    ? `Paystack${purchase.channel ? `, ${purchase.channel.replace('_', ' ')}` : ''}`
+                    : `Recorded by ${purchase.recordedBy ?? 'admin'}${purchase.bankReference ? `, bank ref ${purchase.bankReference}` : ''}`}{' '}
+                  · {shortDate(purchase.paidAt)} ·{' '}
+                  {purchase.refundedAt ? `Refunded ${shortDate(purchase.refundedAt)}` : `Pro to ${shortDate(purchase.endsAt)}`}
+                  {purchase.note ? ` · ${purchase.note}` : ''}
+                </>
+              )}
+            </p>
+            {purchase.status === 'PAID' && !purchase.refundedAt && purchase.amount > 0 && (
+              <button
+                type="button"
+                onClick={() => onRefund(purchase)}
+                className="-ml-2 mt-0.5 min-h-9 rounded-full px-2 text-xs font-semibold text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10"
+              >
+                Record a refund
+              </button>
+            )}
+          </div>
+          <span
+            className={cn(
+              'shrink-0 font-display text-sm font-bold tabular-nums',
+              purchase.amount < 0 ? 'text-red-700 dark:text-red-300' : 'text-gray-950 dark:text-foreground',
+              (purchase.refundedAt || purchase.status === 'FAILED') && 'text-gray-400 line-through decoration-1 dark:text-muted-foreground',
+            )}
+          >
+            {purchase.amount < 0 ? `−${naira(-purchase.amount)}` : naira(purchase.amount)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Who has Pro, until when, and who has just dropped off: the renewal list. */
+function Subscriptions({ rows }: { rows: AdminSubscription[] }) {
+  if (rows.length === 0) return <Empty>No learners on Pro, or recently off it, match these filters.</Empty>;
+  return (
+    <ul className="mt-3 divide-y divide-gray-100 dark:divide-white/10">
+      {rows.map((row) => {
+        const live = row.status === 'ACTIVE' || row.status === 'GRACE';
+        return (
+          <li key={row.userId} className="flex items-center gap-3 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-foreground">
+                <span className="truncate">{row.name}</span>
+                <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold', STATUS_STYLES[row.status])}>
+                  {STATUS_LABELS[row.status]}
+                </span>
+              </p>
+              <p className="text-xs leading-5 text-gray-500 dark:text-muted-foreground">
+                {[
+                  row.product ? PRODUCT_NAMES[row.product] : null,
+                  row.department ? DEPARTMENT_NAMES[row.department] : null,
+                  row.status === 'GRACE' && row.graceUntil
+                    ? `ended ${shortDate(row.proUntil)}, grace to ${shortDate(row.graceUntil)}`
+                    : live
+                      ? `ends ${shortDate(row.proUntil)}`
+                      : row.proUntil
+                        ? `ended ${shortDate(row.proUntil)}`
+                        : null,
+                  row.payments > 1 ? `${row.payments} payments` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            </div>
+            {row.whatsapp && (
+              <a
+                href={`https://wa.me/${row.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                  `Hi ${row.name.split(' ')[0]}, this is DoLearnn. ${
+                    live ? `Your Pro plan ends on ${shortDate(row.proUntil)}.` : 'Your Pro plan has ended.'
+                  } Would you like to renew?`,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-2xl border border-gray-200 px-3 text-sm font-semibold text-gray-900 hover:bg-gray-50 dark:border-border dark:text-foreground dark:hover:bg-white/5"
+              >
+                WhatsApp<span className="sr-only"> {row.name}</span>
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -192,11 +354,19 @@ function Leads({ leads }: { leads: CheckoutLead[] }) {
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+function Figure({ label, value, note, warn }: { label: string; value: string; note: string; warn?: boolean }) {
   return (
     <div className="rounded-2xl bg-gray-50 p-3 dark:bg-white/5">
-      <dt className="text-xs text-gray-500 dark:text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 font-display text-xl font-bold tabular-nums text-gray-950 dark:text-foreground">{value}</dd>
+      <dt className="text-xs font-medium text-gray-600 dark:text-muted-foreground">{label}</dt>
+      <dd
+        className={cn(
+          'mt-0.5 font-display text-xl font-bold tabular-nums',
+          warn ? 'text-red-700 dark:text-red-300' : 'text-gray-950 dark:text-foreground',
+        )}
+      >
+        {value}
+      </dd>
+      <dd className="text-[11px] text-gray-500 dark:text-muted-foreground">{note}</dd>
     </div>
   );
 }

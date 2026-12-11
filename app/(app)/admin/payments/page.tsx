@@ -248,11 +248,17 @@ export default function AdminPaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Payments"
-        description="Revenue, teacher payouts and active plans."
-        action={<RecordPaymentDialog parents={parents} students={children} />}
-      />
+      <PageHeader title="Payments" description="Pro plans first, then tutoring payments and teacher payouts." />
+
+      <PlanSalesCard />
+
+      <div className="flex flex-col gap-3 border-t border-gray-200 pt-6 dark:border-white/10 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="font-display text-lg font-bold text-gray-950 dark:text-foreground">Tutoring</h2>
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-muted-foreground">One-to-one lesson payments and what is owed to teachers.</p>
+        </div>
+        <RecordPaymentDialog parents={parents} students={children} triggerLabel="Record a tutoring payment" />
+      </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile
@@ -282,7 +288,6 @@ export default function AdminPaymentsPage() {
         />
       </div>
 
-      <PlanSalesCard />
 
       <section>
         <div className="mb-3 flex items-center justify-between gap-3">

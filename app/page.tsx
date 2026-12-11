@@ -70,6 +70,14 @@ const faqs = [
     a: `Yes. The free plan has ${FREE_LIMITS.quizzesPerDay} topic quizzes a day, one full UTME paper a month, the Daily quiz and Arena battles. Pro (${naira(PRICING.proMonth)} a month, or ${naira(PRICING.pro3m)} for 3 months) removes the limits and adds the weekly parent report. For one-to-one tutoring, request a tutor and tell us your budget. We agree the price with you before you pay anything.`,
   },
   {
+    q: 'Does Pro renew by itself?',
+    a: 'No. Pro never takes money on its own. We remind you 5 days before it ends, the day before and on the day, and you keep Pro for 3 more days after it ends so you can renew without losing a day. After that you are back on the free plan.',
+  },
+  {
+    q: 'When does Pro start?',
+    a: 'As soon as your payment is confirmed, usually within a minute for card and USSD. If you pay while you still have Pro, the new time starts when your current Pro ends, so you never lose days.',
+  },
+  {
     q: 'How can a parent follow progress?',
     a: 'With Pro, a learner can send a weekly report to a parent on WhatsApp from the Progress page: practice this week, the topics that improved and what they are working on next, all from real results.',
   },
@@ -230,7 +238,7 @@ export default async function Home() {
         <section id="pricing" className="scroll-mt-20 bg-gray-50 py-16 lg:py-24" aria-labelledby="pricing-title">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHead
-              title={<span id="pricing-title">Free to practise. Pro for exam season.</span>}
+              title={<span id="pricing-title">Practice every day. Pro for {naira(PRICING.proMonth)} a month.</span>}
               text="One price for every family, online or through your lesson centre. No automatic renewal."
             />
             <div className="mt-10 grid gap-4 lg:grid-cols-3">
@@ -241,11 +249,11 @@ export default async function Home() {
                 unit="for every learner"
                 points={[
                   `${FREE_LIMITS.quizzesPerDay} topic quizzes a day, with explanations`,
-                  'One full UTME paper a month',
-                  'Weak-topic list and progress tracking',
-                  'The Daily quiz and Arena battles',
+                  'One full UTME paper a month (CBT mode)',
+                  'Your weak topics and progress',
+                  'Daily quiz, Arena and leaderboard',
                 ]}
-                cta={{ label: 'Start practising free', href: '/register' }}
+                cta={{ label: 'Start free', href: '/register' }}
               />
               <PriceCard
                 featured

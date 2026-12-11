@@ -57,16 +57,45 @@ export interface AdminPlanPurchase extends Omit<PlanPurchase, 'reference'> {
   reference: string;
   learner: { name: string; email: string; department?: Department | null; whatsapp?: string | null };
   note: string | null;
-  // PAID, or REVERSAL for the negative entry a refund adds.
-  status: 'PAID' | 'REVERSAL';
+  // PAID; REVERSAL for the negative entry a refund adds; FAILED when Paystack declined it.
+  status: 'PAID' | 'REVERSAL' | 'FAILED';
+  createdAt: string;
   bankReference: string | null;
   recordedBy: string | null;
   refundedAt: string | null;
   refundReason: string | null;
 }
 
+export interface AdminSubscription {
+  userId: string;
+  name: string;
+  email: string;
+  department: Department | null;
+  whatsapp: string | null;
+  status: SubscriptionStatus;
+  product: PlanProduct | null;
+  proUntil: string | null;
+  graceUntil: string | null;
+  payments: number;
+}
+
+export interface AdminPlanFilters {
+  product?: PlanProduct;
+  department?: Department;
+}
+
 export interface AdminPlanReport {
+  figures: {
+    revenueThisMonth: number;
+    activePro: number;
+    renewalsDue: number;
+    failed: number;
+    renewalsDueDays: number;
+    failedWithinDays: number;
+  };
   purchases: AdminPlanPurchase[];
+  // Learners on Pro now, or whose Pro ended in the last 30 days.
+  subscriptions: AdminSubscription[];
   totals: Array<{ product: PlanProduct; count: number; amount: number }>;
   activeProLearners: number;
   // Filled in their details to pay in the last 30 days, but are not on Pro.
@@ -77,6 +106,7 @@ export const billingKeys = {
   me: ['billing', 'me'] as const,
   confirm: (reference: string) => ['billing', 'confirm', reference] as const,
   adminPurchases: ['billing', 'admin', 'purchases'] as const,
+  adminReport: (filters: AdminPlanFilters) => ['billing', 'admin', 'purchases', filters] as const,
 };
 
 export const PRODUCT_NAMES: Record<PlanProduct, string> = {
@@ -108,8 +138,12 @@ export function confirmCheckout(reference: string) {
   });
 }
 
-export function getAdminPlanPurchases() {
-  return apiFetch<AdminPlanReport>('/admin/plans/purchases');
+export function getAdminPlanPurchases(filters: AdminPlanFilters = {}) {
+  const params = new URLSearchParams();
+  if (filters.product) params.set('product', filters.product);
+  if (filters.department) params.set('department', filters.department);
+  const query = params.toString();
+  return apiFetch<AdminPlanReport>(`/admin/plans/purchases${query ? `?${query}` : ''}`);
 }
 
 export function recordOfflinePlanPurchase(input: {
