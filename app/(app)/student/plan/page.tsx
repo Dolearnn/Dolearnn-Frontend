@@ -30,7 +30,17 @@ function longDate(value: string) {
   return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-const WHATSAPP_PAY_LINK = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+const lagosDay = (value: Date) => new Date(value.getTime() + 60 * 60 * 1000).toISOString().slice(0, 10);
+
+/** "Ends in 3 days." when Pro has 5 Nigerian calendar days or fewer left. */
+function endsSoon(proUntil: string | null) {
+  if (!proUntil) return null;
+  const days = Math.round((Date.parse(lagosDay(new Date(proUntil))) - Date.parse(lagosDay(new Date()))) / 86_400_000);
+  if (days < 0 || days > 5) return null;
+  return days === 0 ? 'Ends today.' : days === 1 ? 'Ends tomorrow.' : `Ends in ${days} days.`;
+}
+
+const WHATSAPP_PAY_LINK =`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   'Hi DoLearnn, I would like to pay for Pro by bank transfer.',
 )}`;
 
@@ -189,7 +199,9 @@ function StatusCard({ billing }: { billing: MyBilling }) {
               Active until <strong className="font-semibold text-white">{longDate(billing.proUntil)}</strong>.
             </>
           ) : null}{' '}
-          Unlimited quizzes and full UTME papers.
+          {endsSoon(billing.proUntil)
+            ? `${endsSoon(billing.proUntil)} Pro does not renew by itself, so renew below to keep it.`
+            : 'Unlimited quizzes and full UTME papers.'}
         </p>
       ) : billing.limited ? (
         <div className="relative mt-5 grid gap-4 sm:grid-cols-2">
@@ -278,7 +290,7 @@ function Offers({ billing }: { billing: MyBilling }) {
       </h2>
       {chosen && (
         <p role="status" className="-mt-1 text-sm font-medium text-brand dark:text-accent2-400">
-          You chose {chosen.name}. Pay below to switch Pro on.
+          You chose {chosen.name}. {isPro ? 'Pay below to add the time to your Pro.' : 'Pay below to switch Pro on.'}
         </p>
       )}
       {billing.status === 'EXPIRED' && (
