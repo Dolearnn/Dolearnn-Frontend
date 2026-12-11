@@ -153,6 +153,10 @@ export interface QuizInProgressView {
   questions: QuizQuestion[];
   // Set when fewer questions were available than the learner asked for.
   shortened?: { requested: number; available: number } | null;
+  // Answers already saved on the server for this attempt.
+  savedAnswers?: Record<string, string>;
+  // True when "start" reopened an unfinished quiz instead of making a new one.
+  resumed?: boolean;
 }
 
 // A quiz handed in with almost nothing answered: not graded, nothing counted.
@@ -416,6 +420,15 @@ export function startQuizAttempt(input: StartQuizInput) {
   return apiFetch<QuizInProgressView>('/quiz/attempts', {
     method: 'POST',
     body: JSON.stringify(input),
+  });
+}
+
+/** Autosave: the answers chosen so far. `keepalive` lets it finish as the page closes. */
+export function saveQuizAnswers(attemptId: string, answers: Record<string, string>, keepalive = false) {
+  return apiFetch<{ saved: boolean }>(`/quiz/attempts/${attemptId}/answers`, {
+    method: 'PUT',
+    body: JSON.stringify({ answers }),
+    keepalive,
   });
 }
 

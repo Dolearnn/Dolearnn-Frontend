@@ -53,6 +53,7 @@ import {
   notificationKeys,
 } from '@/lib/api/notifications';
 import { Logo } from '@/components/brand/Logo';
+import { getMeta } from '@/lib/api/admissions';
 import { claimGuestDaily } from '@/lib/api/daily';
 import { trackPageView } from '@/lib/api/activity';
 import TutorTabs, { TUTOR_TABS } from '@/components/dashboard/TutorTabs';
@@ -188,7 +189,19 @@ export default function DashboardShell({
   const routeRole = roleFromPath(pathname);
   const allowedRole = roleForAuthUser(authUser);
   const role = allowedRole ?? routeRole;
-  const nav = navForRole(role);
+  // The Admissions console stays out of the admin menu until admissions data
+  // has been loaded (it is still reachable at /admissions/manage).
+  const admissionsMeta = useQuery({
+    queryKey: ['adm', 'meta'],
+    queryFn: getMeta,
+    enabled: authChecked && allowedRole === 'admin',
+    staleTime: 10 * 60_000,
+  });
+  const admissionsReady = (admissionsMeta.data?.counts.institutions ?? 0) > 0;
+  const nav = useMemo(
+    () => navForRole(role).filter((item) => item.href !== '/admissions/manage' || admissionsReady),
+    [role, admissionsReady],
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {

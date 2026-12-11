@@ -23,6 +23,30 @@ function renderFormula(katex: Katex, latex: string) {
   }
 }
 
+// "Choose the word nearest in meaning to the underlined word: The manager was
+// ADAMANT..." The bank marks the word in capitals; it is shown underlined, as
+// on the exam paper. Only applies when the question says "underlined".
+const CAPITALISED = /\b([A-Z]{2,}(?:[ -][A-Z]{2,})*)\b/;
+
+function Underlines({ text }: { text: string }) {
+  if (!/underlined/i.test(text) || !CAPITALISED.test(text)) return <>{text}</>;
+  return (
+    <>
+      {text.split(new RegExp(CAPITALISED, 'g')).map((part, index, parts) => {
+        if (index % 2 === 0) return part;
+        // Normal case again, keeping a capital where a sentence starts.
+        const startsSentence = /(^|[.!?:]\s*)$/.test(parts[index - 1]);
+        const word = part.toLowerCase();
+        return (
+          <u key={index} className="font-semibold underline decoration-2 underline-offset-4">
+            {startsSentence ? word[0].toUpperCase() + word.slice(1) : word}
+          </u>
+        );
+      })}
+    </>
+  );
+}
+
 /** Question, option or explanation text, with any formulas typeset. */
 export function MathText({ text }: { text: string }) {
   const hasFormula = text.includes('\\(');
@@ -41,13 +65,13 @@ export function MathText({ text }: { text: string }) {
     };
   }, [hasFormula, katex]);
 
-  if (!hasFormula) return <>{text}</>;
+  if (!hasFormula) return <Underlines text={text} />;
 
   // split() with one capture group: even items are text, odd items are LaTeX.
   return (
     <>
       {text.split(new RegExp(FORMULA, 'g')).map((part, index) => {
-        if (index % 2 === 0) return part;
+        if (index % 2 === 0) return <Underlines key={index} text={part} />;
         const html = katex ? renderFormula(katex, part) : null;
         return html ? (
           <span key={index} dangerouslySetInnerHTML={{ __html: html }} />

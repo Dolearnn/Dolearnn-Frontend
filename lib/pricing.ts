@@ -28,8 +28,9 @@ export function examPassPrice(now = new Date()) {
   return { price: founding ? PRICING.examPassFounding : PRICING.examPass, was: founding ? PRICING.examPass : null };
 }
 
-// Facts about the question bank shown on the public site. Keep them true:
-// recount (scripts/data) before raising them.
+// Facts about the question bank shown on the public site. Keep them true.
+// `questions` is only the fallback for when the live count (GET /public/stats)
+// cannot be fetched; never set it above the real bank.
 export const BANK_FACTS = {
   questions: '4,000+',
   subjects: 20,
@@ -37,3 +38,9 @@ export const BANK_FACTS = {
   utmeQuestions: 180,
   utmeHours: 2,
 } as const;
+
+/** A count rounded down for display: 15,480 -> "15,000+", 7,812 -> "7,500+". */
+export function roundedDown(count: number) {
+  const step = count >= 10_000 ? 1_000 : count >= 1_000 ? 500 : 100;
+  return `${(Math.floor(count / step) * step).toLocaleString('en-NG')}+`;
+}

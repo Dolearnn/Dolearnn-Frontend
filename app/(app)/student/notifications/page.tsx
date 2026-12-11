@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import NotificationList from '@/components/dashboard/NotificationList';
 import PageHeader from '@/components/dashboard/PageHeader';
@@ -56,6 +57,17 @@ export default function FamilyNotificationsPage() {
       <NotificationList
         initialItems={notificationsQuery.data ?? []}
         emptyDescription="Session updates and feedback will appear here."
+        renderAction={(notification) =>
+          // "Today's mission" carries the link that starts its five questions.
+          notification.link?.startsWith('/student/practice?mission=') ? (
+            <Link
+              href={notification.link}
+              className="mt-2 inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 dark:bg-accent2-500 dark:text-brand"
+            >
+              Start my mission
+            </Link>
+          ) : null
+        }
         onMarkAllRead={() => markAllMutation.mutateAsync()}
         onToggleRead={async (id, read) => {
           await readMutation.mutateAsync({ id, read });

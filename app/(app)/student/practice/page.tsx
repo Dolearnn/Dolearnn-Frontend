@@ -2,10 +2,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpenCheck, ChevronRight, Layers, Target } from 'lucide-react';
 import PageHeader from '@/components/dashboard/PageHeader';
 import MixedQuizDialog from '@/components/quiz/MixedQuizDialog';
+import { getLearnerProfile, studentKeys } from '@/lib/api/student';
 import StartQuizDialog from '@/components/quiz/StartQuizDialog';
 import { useStartQuiz } from '@/components/quiz/useStartQuiz';
 import { Button } from '@/components/ui/button';
@@ -85,6 +86,10 @@ export default function QuizHubPage() {
     staleTime: 30_000,
   });
 
+  // The learner's own subjects: listed first, and pre-chosen for a UTME paper.
+  const profileQuery = useQuery({ queryKey: studentKeys.profile, queryFn: getLearnerProfile, staleTime: 5 * 60_000 });
+  const mySubjectIds = profileQuery.data?.subjectIds;
+
   const fullCatalogQuery = useQuery({
     queryKey: quizKeys.catalog,
     queryFn: getQuizCatalog,
@@ -117,10 +122,41 @@ export default function QuizHubPage() {
           byTopic: byTopicFor(subject.id),
         }))
         // The whole bank: only list subjects that have questions for this exam.
-        .filter((row) => scope === 'plan' || row.available > 0),
+        .filter((row) => scope === 'plan' || row.available > 0)
+        // Own subjects first; the rest keep their order.
+        .sort(
+          (a, b) =>
+            Number(mySubjectIds?.includes(b.subject.id) ?? false) -
+            Number(mySubjectIds?.includes(a.subject.id) ?? false),
+        ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [catalog, activeExam?.id, scope],
+    [catalog, activeExam?.id, scope, mySubjectIds],
   );
+
+  // "Today's mission" links (?mission=topic:<id> or subject:<id>) open five
+  // questions straight away. The quiz only uses a free one once it is answered.
+  const missionStarted = useRef(false);
+  useEffect(() => {
+    if (missionStarted.current) return;
+    const mission = new URLSearchParams(window.location.search).get('mission');
+    const [kind, id] = mission?.split(':') ?? [];
+    if (!id || (kind !== 'topic' && kind !== 'subject')) return;
+    const all = overviewQuery.data?.catalog.subjects ?? fullCatalogQuery.data?.subjects;
+    if (!all) return;
+    const subject =
+      kind === 'subject' ? all.find((item) => item.id === id) : all.find((item) => item.topics.some((topic) => topic.id === id));
+    missionStarted.current = true;
+    window.history.replaceState(null, '', practicePath);
+    // Not in the learner's plan any more: they simply land on Practice.
+    if (!subject) return;
+    start.mutate({
+      subjectId: subject.id,
+      topicIds: kind === 'topic' ? [id] : undefined,
+      count: 5,
+      mode: 'PRACTICE',
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overviewQuery.data, fullCatalogQuery.data]);
 
   const weakTopics = (overviewQuery.data?.weak.topics ?? []).filter((topic) => topic.isWeak).slice(0, 5);
   const history = overviewQuery.data?.history.attempts ?? [];
@@ -371,6 +407,7 @@ export default function QuizHubPage() {
       {mixing && (
         <MixedQuizDialog
           key={activeExam?.id ?? 'any'}
+          mySubjectIds={mySubjectIds}
           subjects={subjects}
           exam={activeExam}
           studentId={studentId}

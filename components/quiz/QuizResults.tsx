@@ -102,7 +102,10 @@ export default function QuizResults({ view }: { view: QuizSubmittedView }) {
     .filter((topic) => topic.accuracyPercent < WEAK_BELOW_PERCENT)
     .sort((a, b) => a.accuracyPercent - b.accuracyPercent || b.attempted - a.attempted)[0];
 
+  // Wrong answers come back for review tomorrow; skipped questions do not, so
+  // the two are counted and named separately.
   const missed = review.filter((question) => question.yourAnswer && !question.isCorrect).length;
+  const skipped = review.filter((question) => !question.yourAnswer).length;
 
   const mixed = (attempt.subjects?.length ?? 0) > 1;
   // A full UTME paper runs for exactly 2 hours over four subjects; taking it
@@ -187,10 +190,15 @@ export default function QuizResults({ view }: { view: QuizSubmittedView }) {
         )}
       </section>
 
-      {missed > 0 && (
-        <p className="flex items-center gap-2 px-1 text-sm text-gray-600 dark:text-muted-foreground">
-          <CalendarClock className="h-4 w-4 shrink-0 text-brand dark:text-accent2-400" aria-hidden />
-          The {missed === 1 ? 'question' : `${missed} questions`} you missed will be ready to try again tomorrow.
+      {(missed > 0 || skipped > 0) && (
+        <p className="flex items-start gap-2 px-1 text-sm text-gray-600 dark:text-muted-foreground">
+          <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-brand dark:text-accent2-400" aria-hidden />
+          <span>
+            {missed > 0 && skipped > 0 && `${missed} wrong, ${skipped} skipped. `}
+            {missed > 0
+              ? `The ${missed === 1 ? 'question' : `${missed} questions`} you got wrong will be ready to try again tomorrow.`
+              : `You skipped ${skipped === 1 ? '1 question' : `${skipped} questions`}. Skipped questions count as wrong.`}
+          </span>
         </p>
       )}
 

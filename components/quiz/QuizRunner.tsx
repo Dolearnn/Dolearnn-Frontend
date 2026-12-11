@@ -22,6 +22,7 @@ import {
   beginQuizAttempt,
   getQuizCatalog,
   quizKeys,
+  saveQuizAnswers,
   submitQuizAttempt,
   type QuizInProgressView,
 } from '@/lib/api/quiz';
@@ -37,7 +38,7 @@ interface SavedProgress {
 }
 
 export default function QuizRunner({ view }: { view: QuizInProgressView }) {
-  const { attempt, questions } = view;
+  const { attempt, questions, savedAnswers } = view;
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const storageKey = `dolearn.quiz.${attempt.id}`;
@@ -57,34 +58,74 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
     [answers, questions],
   );
 
-  // Answers live on this device while the quiz is open, so a refresh or a
-  // dropped connection never loses work.
+  // Answers are kept in two places while the quiz is open: on this device (so
+  // a refresh or a dropped connection never loses work) and on the server (so
+  // a dead battery or a different phone does not either). The device copy is
+  // the newer one where both have an answer.
   useEffect(() => {
+    let saved: SavedProgress = {};
     try {
       const raw = window.localStorage.getItem(storageKey);
-      if (raw) {
-        const saved = JSON.parse(raw) as SavedProgress;
-        const valid: Record<string, string> = {};
-        for (const item of questions) {
-          const choice = saved.answers?.[item.id];
-          if (choice && item.options.some((option) => option.id === choice)) {
-            valid[item.id] = choice;
-          }
-        }
-        setAnswers(valid);
-        if (
-          typeof saved.index === 'number' &&
-          saved.index >= 0 &&
-          saved.index < questions.length
-        ) {
-          setIndex(saved.index);
-        }
-      }
+      if (raw) saved = JSON.parse(raw) as SavedProgress;
     } catch {
       // Storage can be unavailable (private mode); the quiz still works.
     }
+    const valid: Record<string, string> = {};
+    for (const item of questions) {
+      const choice = saved.answers?.[item.id] ?? savedAnswers?.[item.id];
+      if (choice && item.options.some((option) => option.id === choice)) {
+        valid[item.id] = choice;
+      }
+    }
+    setAnswers((current) => ({ ...valid, ...current }));
+    if (typeof saved.index === 'number' && saved.index >= 0 && saved.index < questions.length) {
+      setIndex(saved.index);
+    }
     setRestored(true);
-  }, [storageKey, questions]);
+    // Restore once per attempt: later refetches must not move the learner.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+
+  // Autosave to the server a moment after each choice, and at once when the
+  // page is hidden or closed. A failed save is retried with the next one; the
+  // device copy covers the gap.
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
+  const lastSaved = useRef<string>(JSON.stringify(savedAnswers ?? {}));
+  const submitted = useRef(false);
+  const saveNow = useCallback(
+    (keepalive = false) => {
+      const body = JSON.stringify(answersRef.current);
+      if (submitted.current || body === lastSaved.current || body === '{}') return;
+      const before = lastSaved.current;
+      lastSaved.current = body;
+      saveQuizAnswers(attempt.id, answersRef.current, keepalive)
+        .then(() => {
+          // The first saved answer is what uses one of the free plan's quizzes.
+          if (before === '{}') void queryClient.invalidateQueries({ queryKey: billingKeys.me });
+        })
+        .catch(() => {
+          if (lastSaved.current === body) lastSaved.current = before;
+        });
+    },
+    [attempt.id, queryClient],
+  );
+  useEffect(() => {
+    if (!restored) return;
+    const timer = window.setTimeout(() => saveNow(), 800);
+    return () => window.clearTimeout(timer);
+  }, [answers, restored, saveNow]);
+  useEffect(() => {
+    const flush = () => {
+      if (document.visibilityState === 'hidden') saveNow(true);
+    };
+    document.addEventListener('visibilitychange', flush);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      document.removeEventListener('visibilitychange', flush);
+      window.removeEventListener('pagehide', flush);
+    };
+  }, [saveNow]);
 
   useEffect(() => {
     if (!restored) return;
@@ -96,7 +137,11 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
   }, [answers, index, restored, storageKey]);
 
   const submit = useMutation({
-    mutationFn: () => submitQuizAttempt(attempt.id, answers),
+    mutationFn: () => {
+      // No autosave may land after the paper is handed in.
+      submitted.current = true;
+      return submitQuizAttempt(attempt.id, answers);
+    },
     onSuccess: (data) => {
       exitFullscreen();
       try {
@@ -118,6 +163,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
       window.scrollTo({ top: 0 });
     },
     onError: (error) => {
+      submitted.current = false;
       toast({
         title: 'Could not submit your quiz',
         description: `${
@@ -257,6 +303,9 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
   }
 
   const unanswered = total - answeredCount;
+  // Question numbers still unanswered, for the submit warning.
+  const unansweredNumbers = questions.flatMap((item, i) => (answers[item.id] ? [] : [i + 1]));
+  const UNANSWERED_SHOWN = 15;
   const lowTime = remaining !== null && remaining <= 60;
 
   const confirmDialog = (
@@ -274,6 +323,32 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                   : 'You have answered every question.'}
               </AlertDialogDescription>
             </AlertDialogHeader>
+            {unanswered > 0 && (
+              <div>
+                <p className="text-sm font-medium text-gray-900 dark:text-foreground">Go to question</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {unansweredNumbers.slice(0, UNANSWERED_SHOWN).map((number) => (
+                    <button
+                      key={number}
+                      type="button"
+                      aria-label={`Go to question ${number}`}
+                      onClick={() => {
+                        setIndex(number - 1);
+                        setConfirmOpen(false);
+                      }}
+                      className="flex h-11 min-w-11 items-center justify-center rounded-xl border-2 border-amber-300 bg-amber-50 px-2 font-display text-sm font-bold tabular-nums text-amber-900 transition-colors hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+                    >
+                      {number}
+                    </button>
+                  ))}
+                </div>
+                {unanswered > UNANSWERED_SHOWN && (
+                  <p className="mt-2 text-xs text-gray-500 dark:text-muted-foreground">
+                    and {unanswered - UNANSWERED_SHOWN} more.
+                  </p>
+                )}
+              </div>
+            )}
             <AlertDialogFooter>
               <AlertDialogCancel>Keep going</AlertDialogCancel>
               <AlertDialogAction onClick={() => submit.mutate()}>
@@ -389,6 +464,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                 type="button"
                 role="radio"
                 aria-checked={selected}
+                aria-label={`Option ${option.id}: ${option.text}`}
                 onClick={() => select(option.id)}
                 className={cn(
                   'flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-[border-color,background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]',
@@ -637,6 +713,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                     type="button"
                     role="radio"
                     aria-checked={selected}
+                    aria-label={`Option ${option.id}: ${option.text}`}
                     onClick={() => select(option.id)}
                     className={cn(
                       'flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-[border-color,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',

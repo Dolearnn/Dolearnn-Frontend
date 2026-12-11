@@ -20,6 +20,12 @@ export function useStartQuiz() {
       // The free plan's "quizzes left today" has changed.
       void queryClient.invalidateQueries({ queryKey: billingKeys.me });
       // Never padded with repeats: a thin topic gives a shorter quiz, and says so.
+      if (view.resumed) {
+        toast({
+          title: 'Continuing your unfinished quiz',
+          description: 'You had already opened this one, so we brought it back with your answers.',
+        });
+      }
       if (view.shortened) {
         toast({
           title: `Only ${view.shortened.available} questions available`,

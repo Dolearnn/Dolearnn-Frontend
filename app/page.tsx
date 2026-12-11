@@ -18,7 +18,7 @@ import { Logo } from '@/components/brand/Logo';
 import { LandingNav, NewsletterForm } from '@/components/landing/LandingNav';
 import { FORMS } from '@/lib/links';
 import { naira } from '@/lib/money';
-import { BANK_FACTS, examPassPrice, FREE_LIMITS, PRICING } from '@/lib/pricing';
+import { BANK_FACTS, examPassPrice, FREE_LIMITS, PRICING, roundedDown } from '@/lib/pricing';
 
 export const metadata: Metadata = {
   title: 'DoLearnn: Know what to fix. Prove you fixed it.',
@@ -78,8 +78,27 @@ const faqs = [
 // Rebuilt hourly, so the founding price comes off on its own on 1 January.
 export const revalidate = 3600;
 
-export default function Home() {
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://dolearnn-backend-oi4r.onrender.com/api').replace(/\/$/, '');
+
+// The live size of the question bank, refreshed hourly. Falls back to the
+// fixed figure if the API cannot be reached, so the page always renders.
+async function questionCount() {
+  try {
+    const response = await fetch(`${API_URL}/public/stats`, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return BANK_FACTS.questions;
+    const { questions } = (await response.json()) as { questions?: unknown };
+    return typeof questions === 'number' && questions >= 100 ? roundedDown(questions) : BANK_FACTS.questions;
+  } catch {
+    return BANK_FACTS.questions;
+  }
+}
+
+export default async function Home() {
   const pass = examPassPrice();
+  const questions = await questionCount();
   return (
     <div className="min-h-screen overflow-x-clip bg-white text-gray-800">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
@@ -127,7 +146,7 @@ export default function Home() {
         {/* ---------- FACTS ---------- */}
         <section aria-label="DoLearnn in numbers" className="border-y border-gray-100 bg-white">
           <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-y-6 px-4 py-8 sm:grid-cols-4 sm:px-6">
-            <Fact value={BANK_FACTS.questions} label="original practice questions" />
+            <Fact value={questions} label="practice questions" />
             <Fact value={String(BANK_FACTS.subjects)} label="subjects" />
             <Fact value={String(BANK_FACTS.exams)} label="exams, JAMB to SAT" />
             <Fact value={String(BANK_FACTS.utmeQuestions)} label="questions in the full UTME paper" />

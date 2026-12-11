@@ -50,8 +50,11 @@ export default function MixedQuizDialog({
   subjects,
   exam,
   studentId,
+  mySubjectIds = [],
   onClose,
 }: {
+  /** The subjects in the learner's plan, used to fill in a UTME paper. */
+  mySubjectIds?: string[];
   subjects: MixedQuizSubject[];
   exam: QuizCatalogExam | undefined;
   studentId: string | null;
@@ -62,8 +65,15 @@ export default function MixedQuizDialog({
   const ready = subjects.filter((row) => row.available > 0);
   const isJamb = /jamb|utme/i.test(exam?.name ?? '');
   const english = ready.find((row) => row.subject.slug === UTME_ENGLISH_SLUG);
-  // JAMB learners start on the full paper, with English already chosen.
-  const [chosen, setChosen] = useState<string[]>(() => (isJamb && english ? [english.subject.id] : []));
+  // JAMB learners start on the full paper, with English and the subjects from
+  // their plan already chosen (the first three that have questions).
+  const [chosen, setChosen] = useState<string[]>(() => {
+    if (!isJamb || !english) return [];
+    const mine = mySubjectIds.filter(
+      (id) => id !== english.subject.id && ready.some((row) => row.subject.id === id),
+    );
+    return [english.subject.id, ...mine.slice(0, UTME_SUBJECTS - 1)];
+  });
   const [topics, setTopics] = useState<Record<string, string[]>>({});
   const [open, setOpen] = useState<string | null>(null);
   const [perSubject, setPerSubject] = useState(10);

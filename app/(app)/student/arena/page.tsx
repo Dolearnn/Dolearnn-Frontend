@@ -30,6 +30,7 @@ import {
 } from '@/lib/api/arena';
 import { familyKeys, listFamilyStudents } from '@/lib/api/family';
 import { getQuizCatalog, quizKeys } from '@/lib/api/quiz';
+import { getLearnerProfile, studentKeys } from '@/lib/api/student';
 import { useLearnerBase } from '@/lib/learner-paths';
 import { cn } from '@/lib/utils';
 
@@ -95,6 +96,7 @@ export default function ArenaHubPage() {
     queryFn: getQuizCatalog,
     staleTime: 5 * 60_000,
   });
+  const profileQuery = useQuery({ queryKey: studentKeys.profile, queryFn: getLearnerProfile, staleTime: 5 * 60_000 });
   const studentsQuery = useQuery({
     queryKey: familyKeys.students,
     queryFn: listFamilyStudents,
@@ -107,11 +109,15 @@ export default function ArenaHubPage() {
 
   const catalog = catalogQuery.data;
   const children = studentsQuery.data ?? [];
-  const playable = (catalog?.subjects ?? []).filter((subject) =>
-    (catalog?.availability ?? []).some(
-      (row) => row.subjectId === subject.id && row.questionCount > 0,
-    ),
-  );
+  const mySubjectIds = profileQuery.data?.subjectIds ?? [];
+  const playable = (catalog?.subjects ?? [])
+    .filter((subject) =>
+      (catalog?.availability ?? []).some(
+        (row) => row.subjectId === subject.id && row.questionCount > 0,
+      ),
+    )
+    // The learner's own subjects come first; the rest keep their order.
+    .sort((a, b) => Number(mySubjectIds.includes(b.id)) - Number(mySubjectIds.includes(a.id)));
   const chosenSubject = subjectId || playable[0]?.id || '';
 
   const create = useMutation({

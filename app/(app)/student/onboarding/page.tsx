@@ -26,6 +26,11 @@ const STAGES: Array<{ value: LearnerStage; label: string }> = [
 // plus other Nigerian exams learners may be writing.
 const COMMON_EXAMS = ['WAEC', 'JAMB UTME', 'NECO', 'Post-UTME', 'IGCSE / GCSE', 'SAT', 'GCE', 'NABTEB'];
 
+const UTME_ENGLISH_SLUG = 'use-of-english';
+const isJamb = (exam: string) => /jamb|utme/i.test(exam) && !/post/i.test(exam);
+// Today in Nigeria, as the date input writes it (YYYY-MM-DD).
+const today = () => new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
+
 export default function StudentOnboardingPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -45,8 +50,24 @@ export default function StudentOnboardingPage() {
     if (profile.stage) setStage(profile.stage);
     setExternalExams(profile.externalExams);
     setSubjectIds(profile.subjectIds);
-    setExamDate(profile.examDate?.slice(0, 10) ?? '');
+    // A date that has passed is dropped, so the learner sets the next one.
+    const saved = profile.examDate?.slice(0, 10) ?? '';
+    setExamDate(saved >= today() ? saved : '');
   }, [profileQuery.data]);
+
+  // JAMB is Use of English plus exactly three subjects. Applied when JAMB is
+  // the only exam chosen (the server checks the same rule).
+  const jambOnly = externalExams.length > 0 && externalExams.every(isJamb);
+  const english = catalogQuery.data?.subjects.find((subject) => subject.slug === UTME_ENGLISH_SLUG);
+  const hasEnglish = Boolean(english && subjectIds.includes(english.id));
+  const otherSubjects = subjectIds.length - (hasEnglish ? 1 : 0);
+  const jambProblem = !jambOnly
+    ? null
+    : !hasEnglish
+      ? 'JAMB needs Use of English. Add it, then choose three more subjects.'
+      : otherSubjects !== 3
+        ? `JAMB is Use of English plus exactly 3 other subjects. You have chosen ${otherSubjects}.`
+        : null;
 
   const examOptions = useMemo(
     () => [...new Set([...(catalogQuery.data?.exams.map((exam) => exam.name) ?? []), ...COMMON_EXAMS])],
@@ -87,6 +108,14 @@ export default function StudentOnboardingPage() {
     }
     if (subjectIds.length === 0) {
       setError('Choose at least one subject.');
+      return;
+    }
+    if (jambProblem) {
+      setError(jambProblem);
+      return;
+    }
+    if (examDate && examDate < today()) {
+      setError('Your exam date has already passed. Choose a date in the future.');
       return;
     }
     save.mutate({ stage, externalExams, subjectIds, examDate: examDate || null });
@@ -188,7 +217,24 @@ export default function StudentOnboardingPage() {
 
         <fieldset>
           <legend className="flex items-center gap-2.5 font-display text-lg font-bold text-gray-950 dark:text-foreground"><StepNumber n={3} />Which subjects do you want to work on?</legend>
-          <p className="mt-1 text-sm text-gray-500 dark:text-muted-foreground">Pick the ones that matter most. You can add more later.</p>
+          <p className="mt-1 text-sm text-gray-500 dark:text-muted-foreground">
+            {jambOnly
+              ? 'JAMB is Use of English plus exactly 3 other subjects.'
+              : 'Pick the ones that matter most. You can add more later.'}
+          </p>
+          {jambOnly && (
+            <p
+              role="status"
+              className={cn(
+                'mt-2 inline-flex rounded-full px-3 py-1 text-sm font-semibold',
+                jambProblem
+                  ? 'bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300'
+                  : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300',
+              )}
+            >
+              {hasEnglish ? 'Use of English' : 'No Use of English yet'} + {otherSubjects} of 3 subjects
+            </p>
+          )}
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {(catalogQuery.data?.subjects ?? []).map((subject) => {
               const selected = subjectIds.includes(subject.id);
@@ -214,7 +260,7 @@ export default function StudentOnboardingPage() {
 
         <div>
           <label htmlFor="exam-date" className="flex items-center gap-2.5 font-display text-lg font-bold text-gray-950 dark:text-foreground"><StepNumber n={4} />Nearest exam date <span className="font-sans text-sm font-normal text-gray-500">(optional)</span></label>
-          <Input id="exam-date" type="date" value={examDate} onChange={(event) => setExamDate(event.target.value)} className="mt-3 h-11 max-w-xs rounded-xl" />
+          <Input id="exam-date" type="date" min={today()} value={examDate} onChange={(event) => setExamDate(event.target.value)} className="mt-3 h-11 max-w-xs rounded-xl" />
         </div>
       </div>
 

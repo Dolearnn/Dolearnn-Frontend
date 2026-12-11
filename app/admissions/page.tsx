@@ -45,7 +45,8 @@ export default function AdmissionsHome() {
             </div>
           </div>
 
-          {meta && (
+          {/* Shown only once there is data: never "0 institutions, 0 courses". */}
+          {meta && meta.counts.institutions > 0 && meta.counts.courses > 0 && (
             <dl className="grid grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-2xl bg-white/[0.06] ring-1 ring-inset ring-white/10 lg:grid-cols-1 lg:divide-x-0 lg:divide-y">
               {[
                 { label: 'Institutions', value: meta.counts.institutions, href: '/admissions/universities' },
