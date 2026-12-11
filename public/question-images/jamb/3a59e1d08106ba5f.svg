@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" width="308" height="280" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect width="220" height="200" fill="#fff" stroke="none"/>
+<text x="110" y="114" text-anchor="middle" font-size="28" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<polygon points="40,170 174,170 124.9,85.1"/><path d="M66,170 A26,26 0 0 0 58.4,151.6"/><path d="M161,147.5 A26,26 0 0 0 148,170"/><text x="78" y="164" text-anchor="middle" fill="#111" stroke="none" >45°</text><text x="136" y="164" text-anchor="middle" fill="#111" stroke="none" >60°</text><text x="62" y="115" text-anchor="middle" fill="#111" stroke="none" >15 cm</text><text x="166" y="120" text-anchor="middle" fill="#111" stroke="none" ><tspan font-style="italic">x</tspan></text>
+</svg>

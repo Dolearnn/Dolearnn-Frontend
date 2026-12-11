@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 250" width="364" height="350" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect width="260" height="250" fill="#fff" stroke="none"/>
+<text x="130" y="139" text-anchor="middle" font-size="28" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<path d="M85 230 L85 55 A35 35 0 0 1 155 55 L155 230 Z"/><line x1="88" y1="62" x2="152" y2="62" stroke-width="1.2"/><polyline points="92.4,59.6 88,62 92.4,64.4"/><polyline points="147.6,64.4 152,62 147.6,59.6"/><text x="120" y="80" fill="#111" stroke="none" text-anchor="middle">5cm</text><line x1="190" y1="22" x2="190" y2="228" stroke-width="1.2"/><polyline points="192.4,26.4 190,22 187.6,26.4"/><polyline points="187.6,223.6 190,228 192.4,223.6"/><text x="198" y="130" fill="#111" stroke="none" >15cm</text>
+</svg>
