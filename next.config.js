@@ -22,7 +22,7 @@ const csp = [
   "object-src 'none'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
   `script-src 'self' 'unsafe-inline' ${process.env.NODE_ENV === 'development' ? "'unsafe-eval'" : ''} https://accounts.google.com/gsi/client`,
   `connect-src 'self' ${apiOrigin} https://accounts.google.com https://oauth2.googleapis.com`,
   "frame-src 'self' https://accounts.google.com",

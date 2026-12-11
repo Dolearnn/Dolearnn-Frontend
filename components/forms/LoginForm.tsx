@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import AuthDivider from '@/components/forms/AuthDivider';
@@ -21,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useToast } from '@/hooks/use-toast';
 import { dashboardPathForRole, login } from '@/lib/api/auth';
+import { takeStashedEmail } from '@/lib/prefill-email';
 
 const schema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -36,6 +38,12 @@ export default function LoginForm({ nextPath }: { nextPath?: string }) {
     resolver: zodResolver(schema),
     defaultValues: { email: '', password: '' },
   });
+
+  // Arriving from "Log in instead" on the sign-up form: the email is filled in.
+  useEffect(() => {
+    const email = takeStashedEmail();
+    if (email) form.setValue('email', email);
+  }, [form]);
 
   const mutation = useMutation({
     mutationFn: login,

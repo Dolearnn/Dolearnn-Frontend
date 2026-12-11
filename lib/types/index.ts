@@ -370,6 +370,8 @@ export interface Notification {
   read: boolean;
   childId?: string;
   teacherId?: string;
+  /** An in-app path the notification points to, e.g. /admin/unlock/:userId. */
+  link?: string;
 }
 
 export type LeadSource = 'Waitlist' | 'Newsletter';

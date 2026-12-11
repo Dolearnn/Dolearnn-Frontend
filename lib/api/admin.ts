@@ -703,3 +703,11 @@ export async function rejectAdminCancellation(requestId: string) {
     method: 'POST',
   });
 }
+
+/** For a learner who cannot sign in: emails a reset link; `whatsappUrl` opens a ready-written message. */
+export function sendResetLink(userId: string) {
+  return apiFetch<{ name: string; emailed: boolean; whatsappUrl: string | null }>(
+    `/admin/accounts/${encodeURIComponent(userId)}/reset-link`,
+    { method: 'POST' },
+  );
+}

@@ -10,6 +10,7 @@ interface ApiNotification {
   read: boolean;
   studentId?: string | null;
   teacherId?: string | null;
+  link?: string | null;
   createdAt: string;
 }
 
@@ -34,6 +35,7 @@ function mapNotification(notification: ApiNotification): Notification {
     read: notification.read,
     childId: notification.studentId ?? undefined,
     teacherId: notification.teacherId ?? undefined,
+    link: notification.link ?? undefined,
     createdAt: notification.createdAt,
   };
 }

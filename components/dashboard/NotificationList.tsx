@@ -25,6 +25,7 @@ export default function NotificationList({
   initialItems,
   onMarkAllRead,
   onToggleRead,
+  renderAction,
 }: {
   title?: string;
   emptyTitle?: string;
@@ -32,6 +33,8 @@ export default function NotificationList({
   initialItems: Notification[];
   onMarkAllRead?: () => Promise<void> | void;
   onToggleRead?: (id: string, read: boolean) => Promise<void> | void;
+  /** Something the reader can do about a notification, shown under its text. */
+  renderAction?: (notification: Notification) => React.ReactNode;
 }) {
   const [items, setItems] = useState<Notification[]>(initialItems);
   const unread = items.filter((n) => !n.read).length;
@@ -114,6 +117,7 @@ export default function NotificationList({
                   {n.title}
                 </p>
                 <p className="mt-0.5 text-sm leading-6 text-gray-600 dark:text-muted-foreground">{n.body}</p>
+                {renderAction?.(n)}
                 <p className="mt-1 text-xs text-gray-400 dark:text-muted-foreground">{timeAgo(n.createdAt)}</p>
               </div>
               <button

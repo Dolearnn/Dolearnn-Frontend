@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { getAuthToken } from '@/lib/api/auth-storage';
-import { dailyKeys, getDailyLeaderboard, setDailyNickname, type DailyBoardRow } from '@/lib/api/daily';
+import { dailyKeys, getDailyLeaderboard, setDailyNickname, suggestDailyNickname, type DailyBoardRow } from '@/lib/api/daily';
 import { setLeaderboardPrivacy } from '@/lib/api/quiz';
 import { cn } from '@/lib/utils';
 
@@ -40,11 +40,27 @@ function Nickname({ current }: { current: string | null }) {
   const [value, setValue] = useState(current ?? '');
   const save = useMutation({
     mutationFn: () => setDailyNickname(value),
+    onError: () => void suggestion.refetch(),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: dailyKeys.leaderboard });
       setEditing(false);
     },
   });
+  // A free nickname offered up front, and a fresh one each time a save fails,
+  // so nobody is left guessing what will be accepted.
+  const suggestion = useQuery({
+    queryKey: ['daily', 'nickname-suggestion'],
+    queryFn: suggestDailyNickname,
+    enabled: !current || editing,
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+  const suggested = suggestion.data?.nickname ?? null;
+  const useSuggestion = () => {
+    if (!suggested) return;
+    setValue(suggested);
+    save.reset();
+  };
 
   if (current && !editing) {
     return (
@@ -104,6 +120,18 @@ function Nickname({ current }: { current: string | null }) {
       {save.isError && (
         <p role="alert" className="mt-1 text-sm text-red-600">
           {save.error instanceof Error ? save.error.message : 'Your nickname could not be saved. Please try again.'}
+        </p>
+      )}
+      {suggested && suggested !== value && (
+        <p className="mt-2 text-sm text-gray-700 dark:text-foreground/90">
+          {save.isError ? 'This one is free: ' : 'Not sure? Try '}
+          <button
+            type="button"
+            onClick={useSuggestion}
+            className="inline-flex min-h-9 items-center rounded-full bg-accent2-50 px-3 font-semibold text-brand hover:bg-accent2-100 dark:bg-accent2-500/10 dark:text-accent2-400"
+          >
+            {suggested}
+          </button>
         </p>
       )}
     </form>

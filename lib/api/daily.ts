@@ -184,6 +184,11 @@ export function getDailyLeaderboard() {
   return apiFetch<DailyLeaderboard>('/daily/leaderboard');
 }
 
+/** A nickname that follows the rules and is free right now (null if none was found). */
+export function suggestDailyNickname() {
+  return apiFetch<{ nickname: string | null }>('/daily/nickname/suggestion');
+}
+
 export function setDailyNickname(nickname: string) {
   return apiFetch<{ nickname: string }>('/daily/nickname', {
     method: 'PUT',

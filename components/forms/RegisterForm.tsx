@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import AuthDivider from '@/components/forms/AuthDivider';
@@ -20,6 +21,9 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useToast } from '@/hooks/use-toast';
 import { register } from '@/lib/api/auth';
+import { ApiError } from '@/lib/api/client';
+import { suggestEmail } from '@/lib/email-typo';
+import { stashEmail } from '@/lib/prefill-email';
 import { saveGuestBaseline } from '@/lib/api/student';
 import { readGuestBaseline } from '@/lib/guest-practice';
 
@@ -55,19 +59,28 @@ export default function RegisterForm({ nextPath = '/student/onboarding' }: { nex
     },
   });
 
+  // The email the server said already has an account, so the form can offer
+  // the two ways back in instead of a dead end.
+  const [takenEmail, setTakenEmail] = useState<string | null>(null);
+  const emailSuggestion = suggestEmail(form.watch('email'));
+
   const mutation = useMutation({
     mutationFn: register,
     onSuccess: async ({ user }) => {
       toast({
         title: 'Account created',
-        description: `Welcome to DoLearn, ${user.name}.`,
+        description: `Welcome to DoLearnn, ${user.name}.`,
       });
       const baseline = readGuestBaseline();
       if (baseline) await saveGuestBaseline(baseline).catch(() => null);
       router.push(nextPath);
       router.refresh();
     },
-    onError: (error) => {
+    onError: (error, input) => {
+      if (error instanceof ApiError && (error.code === 'EMAIL_TAKEN' || error.status === 409)) {
+        setTakenEmail(input.email);
+        return;
+      }
       toast({
         title: 'Registration failed',
         description:
@@ -78,6 +91,7 @@ export default function RegisterForm({ nextPath = '/student/onboarding' }: { nex
   });
 
   const onSubmit = (values: Values) => {
+    setTakenEmail(null);
     mutation.mutate({
       name: values.name,
       accountType: 'STUDENT',
@@ -118,9 +132,57 @@ export default function RegisterForm({ nextPath = '/student/onboarding' }: { nex
                     type="email"
                     placeholder="you@example.com"
                     {...field}
+                    onChange={(event) => {
+                      setTakenEmail(null);
+                      field.onChange(event);
+                    }}
                   />
                 </FormControl>
                 <FormMessage />
+                {emailSuggestion && (
+                  <p className="text-sm text-gray-700 dark:text-foreground/90" role="status">
+                    Did you mean{' '}
+                    <button
+                      type="button"
+                      className="font-semibold text-brand underline underline-offset-2 dark:text-accent2-400"
+                      onClick={() => form.setValue('email', emailSuggestion, { shouldValidate: true })}
+                    >
+                      {emailSuggestion}
+                    </button>
+                    ?
+                  </p>
+                )}
+                {takenEmail && (
+                  <div role="alert" className="rounded-2xl bg-amber-50 p-4 dark:bg-amber-500/10">
+                    <p className="text-sm font-semibold text-gray-950 dark:text-foreground">You already have an account</p>
+                    <p className="mt-1 break-words text-sm text-gray-700 dark:text-muted-foreground">
+                      {takenEmail} is already registered. Log in, or reset your password if you have forgotten it.
+                    </p>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      <Button
+                        type="button"
+                        className="h-11 rounded-xl"
+                        onClick={() => {
+                          stashEmail(takenEmail);
+                          router.push('/login');
+                        }}
+                      >
+                        Log in instead
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-11 rounded-xl"
+                        onClick={() => {
+                          stashEmail(takenEmail);
+                          router.push('/forgot-password');
+                        }}
+                      >
+                        Reset password
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </FormItem>
             )}
           />
@@ -130,7 +192,7 @@ export default function RegisterForm({ nextPath = '/student/onboarding' }: { nex
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  WhatsApp number <span className="font-normal text-gray-500">(optional, for tutoring)</span>
+                  WhatsApp number <span className="font-normal text-gray-500">(optional, so we can help if you get stuck)</span>
                 </FormLabel>
                 <FormControl>
                   <Input className="h-12 rounded-xl" type="tel" placeholder="+234 800 000 0000" {...field} />

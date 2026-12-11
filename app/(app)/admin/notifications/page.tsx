@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import SendResetLink from '@/components/admin/SendResetLink';
 import NotificationList from '@/components/dashboard/NotificationList';
 import PageHeader from '@/components/dashboard/PageHeader';
 import { PageShellSkeleton } from '@/components/dashboard/Skeletons';
@@ -54,6 +55,11 @@ export default function AdminNotificationsPage() {
     <NotificationList
       initialItems={notificationsQuery.data ?? []}
       emptyDescription="Student deactivation alerts and operational updates will appear here."
+      renderAction={(notification) => {
+        // "Learner locked out" alerts point at /admin/unlock/:userId.
+        const userId = notification.link?.match(/^\/admin\/unlock\/([\w-]+)$/)?.[1];
+        return userId ? <SendResetLink userId={userId} /> : null;
+      }}
       onMarkAllRead={() => markAllMutation.mutateAsync()}
       onToggleRead={async (id, read) => {
         await readMutation.mutateAsync({ id, read });
