@@ -12,7 +12,9 @@ import {
   billingKeys,
   confirmCheckout,
   getMyBilling,
+  planFromCode,
   PRODUCT_NAMES,
+  readPlanIntent,
   startCheckout,
   type MyBilling,
   type PlanOffer,
@@ -28,7 +30,7 @@ function longDate(value: string) {
 }
 
 const WHATSAPP_PAY_LINK = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  'Hi DoLearnn, I would like to pay for Pro or the Exam Season Pass by bank transfer.',
+  'Hi DoLearnn, I would like to pay for Pro by bank transfer.',
 )}`;
 
 export default function PlanPage() {
@@ -173,7 +175,12 @@ function StatusCard({ billing }: { billing: MyBilling }) {
         {isPro ? 'Pro' : 'Free'}
       </h2>
 
-      {isPro ? (
+      {billing.status === 'GRACE' && billing.graceUntil ? (
+        <p className="relative mt-2 text-[15px] text-white/85">
+          Your plan ended on <strong className="font-semibold text-white">{longDate(billing.proUntil ?? billing.graceUntil)}</strong>. Pro stays
+          on until <strong className="font-semibold text-white">{longDate(billing.graceUntil)}</strong> so you can renew without losing a day.
+        </p>
+      ) : isPro ? (
         <p className="relative mt-2 text-[15px] text-white/85">
           {billing.product ? `${PRODUCT_NAMES[billing.product]}. ` : ''}
           {billing.proUntil ? (
@@ -246,41 +253,57 @@ function Offers({ billing }: { billing: MyBilling }) {
     },
   });
 
+  // The plan picked on the pricing page, if the learner came from there.
+  const [intent, setIntent] = useState<PlanProduct | null>(null);
+  useEffect(() => {
+    const fromLink = planFromCode(new URLSearchParams(window.location.search).get('plan'));
+    setIntent(fromLink ?? readPlanIntent(true));
+  }, []);
+
   if (!billing.limited && billing.plan === 'FREE') return null;
-  const pass = billing.products.find((offer) => offer.product === 'EXAM_PASS');
-  const month = billing.products.find((offer) => offer.product === 'PRO_MONTH');
+  // Longest plan first: it is the better value and is shown as the main choice.
+  const offers = [...billing.products].sort((a, b) => b.days - a.days);
+  const chosen = offers.find((offer) => offer.product === intent);
   const isPro = billing.plan === 'PRO';
+  const inGrace = billing.status === 'GRACE';
 
   return (
     <section aria-labelledby="offers-heading" className="space-y-3">
       <h2 id="offers-heading" className="font-display text-lg font-bold text-gray-950 dark:text-foreground">
-        {isPro ? 'Add more time' : 'Choose Pro'}
+        {inGrace ? 'Renew Pro' : isPro ? 'Add more time' : billing.status === 'EXPIRED' ? 'Renew Pro' : 'Choose Pro'}
       </h2>
-      {isPro && billing.proUntil && (
+      {chosen && (
+        <p role="status" className="-mt-1 text-sm font-medium text-brand dark:text-accent2-400">
+          You chose {chosen.name}. Pay below to switch Pro on.
+        </p>
+      )}
+      {billing.status === 'EXPIRED' && (
+        <p className="-mt-1 text-sm text-gray-600 dark:text-muted-foreground">
+          Your Pro has ended. Your scores, weak topics and history are all still here.
+        </p>
+      )}
+      {isPro && !inGrace && billing.proUntil && (
         <p className="-mt-1 text-sm text-gray-600 dark:text-muted-foreground">
           New time starts when your current Pro ends on {longDate(billing.proUntil)}.
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        {pass && (
-          <OfferCard
-            offer={pass}
-            featured
-            badge="Best value"
-            perDay
-            busy={opening === 'EXAM_PASS'}
-            disabled={checkout.isPending || !billing.onlinePayment}
-            onBuy={() => checkout.mutate('EXAM_PASS')}
-          />
-        )}
-        {month && (
-          <OfferCard
-            offer={month}
-            busy={opening === 'PRO_MONTH'}
-            disabled={checkout.isPending || !billing.onlinePayment}
-            onBuy={() => checkout.mutate('PRO_MONTH')}
-          />
-        )}
+        {offers.map((offer, index) => {
+          // The learner's own pick leads; otherwise the longest plan does.
+          const featured = chosen ? offer.product === chosen.product : index === 0;
+          return (
+            <OfferCard
+              key={offer.product}
+              offer={offer}
+              featured={featured}
+              badge={index === 0 && offers.length > 1 ? 'Best value' : undefined}
+              perDay
+              busy={opening === offer.product}
+              disabled={checkout.isPending || !billing.onlinePayment}
+              onBuy={() => checkout.mutate(offer.product)}
+            />
+          );
+        })}
       </div>
       <p className="text-xs leading-5 text-gray-500 dark:text-muted-foreground">
         {billing.onlinePayment
@@ -309,7 +332,7 @@ function OfferCard({
   onBuy: () => void;
 }) {
   const discounted = offer.price < offer.fullPrice;
-  const days = offer.months * 30;
+  const days = offer.days ?? offer.months * 30;
   return (
     <div
       className={cn(
@@ -330,8 +353,8 @@ function OfferCard({
         {discounted && <s className="text-base tabular-nums text-gray-400">{naira(offer.fullPrice)}</s>}
       </p>
       <p className="mt-1 text-sm text-gray-600 dark:text-muted-foreground">
-        {offer.months === 1 ? '1 month of Pro' : `${offer.months} months of Pro, one payment`}
-        {perDay && ` · about ${naira(offer.price / days)} a day`}
+        {days} days of Pro, one payment
+        {perDay && ` · about ${naira(Math.round(offer.price / days))} a day`}
       </p>
       <Button
         type="button"

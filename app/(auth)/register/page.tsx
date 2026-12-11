@@ -11,9 +11,9 @@ function admissionsNext(value?: string) {
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; next?: string }>;
+  searchParams: Promise<{ from?: string; next?: string; plan?: string }>;
 }) {
-  const { from, next } = await searchParams;
+  const { from, next, plan } = await searchParams;
   const fromPractice = from === 'practice';
   const admissionsPath = admissionsNext(next);
 
@@ -29,7 +29,7 @@ export default async function RegisterPage({
             ? 'One DoLearnn account for admissions checks, recommendations, practice and more.'
             : 'One account for practice, the Arena, tutoring and progress.'}
       </p>
-      <RegisterForm {...(admissionsPath ? { nextPath: admissionsPath } : {})} />
+      <RegisterForm plan={plan} {...(admissionsPath ? { nextPath: admissionsPath } : {})} />
       <p className="mt-6 text-sm text-gray-600 dark:text-muted-foreground">
         Have an account?{' '}
         <Link

@@ -1,5 +1,6 @@
 'use client';
 
+import { readPlanIntent } from '@/lib/api/billing';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -78,7 +79,8 @@ export default function StudentOnboardingPage() {
     mutationFn: updateLearnerProfile,
     onSuccess: (profile) => {
       queryClient.setQueryData(studentKeys.profile, profile);
-      router.replace('/student');
+      // Came from a "Get Pro" button on the pricing page: straight to paying.
+      router.replace(readPlanIntent() ? '/student/plan' : '/student');
     },
     onError: (problem) => setError(problem instanceof Error ? problem.message : 'Could not save your learning plan.'),
   });

@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import AuthDivider from '@/components/forms/AuthDivider';
@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useToast } from '@/hooks/use-toast';
 import { register } from '@/lib/api/auth';
+import { rememberPlanIntent } from '@/lib/api/billing';
 import { ApiError } from '@/lib/api/client';
 import { suggestEmail } from '@/lib/email-typo';
 import { stashEmail } from '@/lib/prefill-email';
@@ -45,7 +46,7 @@ const schema = z
 type Values = z.infer<typeof schema>;
 
 // One kind of account: the learner. After sign-up they set up their study plan.
-export default function RegisterForm({ nextPath = '/student/onboarding' }: { nextPath?: string }) {
+export default function RegisterForm({ nextPath = '/student/onboarding', plan }: { nextPath?: string; plan?: string }) {
   const router = useRouter();
   const { toast } = useToast();
   const form = useForm<Values>({
@@ -63,6 +64,10 @@ export default function RegisterForm({ nextPath = '/student/onboarding' }: { nex
   // the two ways back in instead of a dead end.
   const [takenEmail, setTakenEmail] = useState<string | null>(null);
   const emailSuggestion = suggestEmail(form.watch('email'));
+
+  // A plan picked on the pricing page (/register?plan=pro_monthly) is carried
+  // through sign-up and onboarding to the Plan page.
+  useEffect(() => rememberPlanIntent(plan), [plan]);
 
   const mutation = useMutation({
     mutationFn: register,

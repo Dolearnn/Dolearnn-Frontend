@@ -6,12 +6,16 @@
 export const PRICING = {
   // A school licence: class diagnostics, dashboards and reports for a year.
   schoolYear: 900_000,
-  // Pro, one month.
-  proMonth: 4_500,
-  // The Exam Season Pass: three months of Pro for one payment.
+  // Pro for 30 days, and for 90 days in one payment. What Paystack charges is
+  // set in the backend's Plan table; keep these the same.
+  proMonth: 7_000,
+  proMonthDays: 30,
+  pro3m: 20_000,
+  pro3mDays: 90,
+  // The Exam Season Pass is no longer sold. Kept for the admin screen, which
+  // still lists passes bought earlier.
   examPass: 12_000,
   examPassMonths: 3,
-  // Founding price, for payments before 1 January 2027 (Lagos time).
   examPassFounding: 8_000,
   foundingEndsAt: '2027-01-01T00:00:00+01:00',
 } as const;

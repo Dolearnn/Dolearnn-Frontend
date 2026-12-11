@@ -22,10 +22,12 @@ import {
   getAdminPlanPurchases,
   PRODUCT_NAMES,
   recordOfflinePlanPurchase,
+  refundPlanPurchase,
+  type AdminPlanPurchase,
   type PlanProduct,
 } from '@/lib/api/billing';
 import { naira } from '@/lib/money';
-import { examPassPrice, PRICING } from '@/lib/pricing';
+import { PRICING } from '@/lib/pricing';
 import { cn } from '@/lib/utils';
 
 const numberFormat = new Intl.NumberFormat();
@@ -34,14 +36,17 @@ function shortDate(value: string | null) {
   return value ? new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 }
 
-/** Pro and Exam Season Pass sales, and a way to record a bank transfer or centre sale. */
+/** Pro sales, a way to record a bank transfer or centre sale, and refunds. */
 export default function PlanSalesCard() {
   const [recording, setRecording] = useState(false);
+  const [refunding, setRefunding] = useState<AdminPlanPurchase | null>(null);
   const query = useQuery({ queryKey: billingKeys.adminPurchases, queryFn: getAdminPlanPurchases, staleTime: 30_000 });
   const totals = query.data?.totals ?? [];
   const totalAmount = totals.reduce((sum, row) => sum + row.amount, 0);
-  const passes = totals.find((row) => row.product === 'EXAM_PASS')?.count ?? 0;
-  const months = totals.find((row) => row.product === 'PRO_MONTH')?.count ?? 0;
+  const count = (product: PlanProduct) => totals.find((row) => row.product === product)?.count ?? 0;
+  // 90-day sales include Exam Season Passes sold before they were retired.
+  const longPlans = count('PRO_3M') + count('EXAM_PASS');
+  const months = count('PRO_MONTH');
 
   return (
     <section
@@ -51,7 +56,7 @@ export default function PlanSalesCard() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 id="plan-sales-heading" className="flex items-center gap-2 font-display text-lg font-bold text-gray-950 dark:text-foreground">
-            <Crown className="h-5 w-5 text-accent2-600" aria-hidden /> Pro and Exam Season Passes
+            <Crown className="h-5 w-5 text-accent2-600" aria-hidden /> Pro plans
           </h2>
           <p className="mt-0.5 text-sm text-gray-500 dark:text-muted-foreground">
             Paystack payments appear here on their own. Record bank transfers and lesson-centre sales yourself.
@@ -69,9 +74,9 @@ export default function PlanSalesCard() {
       ) : (
         <>
           <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Figure label="Plan revenue" value={naira(totalAmount)} />
-            <Figure label="Passes sold" value={numberFormat.format(passes)} />
-            <Figure label="Pro months sold" value={numberFormat.format(months)} />
+            <Figure label="Plan revenue, after refunds" value={naira(totalAmount)} />
+            <Figure label="90-day plans sold" value={numberFormat.format(longPlans)} />
+            <Figure label="30-day plans sold" value={numberFormat.format(months)} />
             <Figure label="Learners on Pro now" value={numberFormat.format(query.data.activeProLearners)} />
           </dl>
 
@@ -88,14 +93,43 @@ export default function PlanSalesCard() {
                       {purchase.learner.name}{' '}
                       <span className="font-normal text-gray-500 dark:text-muted-foreground">{purchase.learner.email}</span>
                     </p>
-                    <p className="truncate text-xs text-gray-500 dark:text-muted-foreground">
-                      {PRODUCT_NAMES[purchase.product]} · {purchase.gateway === 'PAYSTACK' ? `Paystack${purchase.channel ? `, ${purchase.channel.replace('_', ' ')}` : ''}` : 'Recorded by admin'} ·{' '}
-                      {shortDate(purchase.paidAt)} · Pro to {shortDate(purchase.endsAt)}
-                      {purchase.note ? ` · ${purchase.note}` : ''}
+                    <p className="text-xs leading-5 text-gray-500 dark:text-muted-foreground">
+                      {purchase.status === 'REVERSAL' ? (
+                        <>
+                          Refund of {PRODUCT_NAMES[purchase.product]} · {shortDate(purchase.paidAt)}
+                          {purchase.recordedBy ? ` · recorded by ${purchase.recordedBy}` : ''}
+                          {purchase.note ? ` · ${purchase.note}` : ''}
+                        </>
+                      ) : (
+                        <>
+                          {PRODUCT_NAMES[purchase.product]} ·{' '}
+                          {purchase.gateway === 'PAYSTACK'
+                            ? `Paystack${purchase.channel ? `, ${purchase.channel.replace('_', ' ')}` : ''}`
+                            : `Recorded by ${purchase.recordedBy ?? 'admin'}${purchase.bankReference ? `, bank ref ${purchase.bankReference}` : ''}`}{' '}
+                          · {shortDate(purchase.paidAt)} ·{' '}
+                          {purchase.refundedAt ? `Refunded ${shortDate(purchase.refundedAt)}` : `Pro to ${shortDate(purchase.endsAt)}`}
+                          {purchase.note ? ` · ${purchase.note}` : ''}
+                        </>
+                      )}
                     </p>
+                    {purchase.status === 'PAID' && !purchase.refundedAt && purchase.amount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setRefunding(purchase)}
+                        className="-ml-2 mt-0.5 min-h-9 rounded-full px-2 text-xs font-semibold text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10"
+                      >
+                        Record a refund
+                      </button>
+                    )}
                   </div>
-                  <span className="shrink-0 font-display text-sm font-bold tabular-nums text-gray-950 dark:text-foreground">
-                    {naira(purchase.amount)}
+                  <span
+                    className={cn(
+                      'shrink-0 font-display text-sm font-bold tabular-nums',
+                      purchase.amount < 0 ? 'text-red-700 dark:text-red-300' : 'text-gray-950 dark:text-foreground',
+                      purchase.refundedAt && 'line-through decoration-1',
+                    )}
+                  >
+                    {purchase.amount < 0 ? `−${naira(-purchase.amount)}` : naira(purchase.amount)}
                   </span>
                 </li>
               ))}
@@ -105,6 +139,7 @@ export default function PlanSalesCard() {
       )}
 
       {recording && <RecordPlanDialog onClose={() => setRecording(false)} />}
+      {refunding && <RefundDialog purchase={refunding} onClose={() => setRefunding(null)} />}
     </section>
   );
 }
@@ -119,20 +154,87 @@ function Figure({ label, value }: { label: string; value: string }) {
 }
 
 function defaultAmount(product: PlanProduct) {
-  return product === 'EXAM_PASS' ? examPassPrice().price : PRICING.proMonth;
+  return product === 'PRO_3M' ? PRICING.pro3m : PRICING.proMonth;
+}
+
+/** Records a refund. The money itself is sent back through the bank or Paystack. */
+function RefundDialog({ purchase, onClose }: { purchase: AdminPlanPurchase; onClose: () => void }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [reason, setReason] = useState('');
+  const refund = useMutation({
+    mutationFn: () => refundPlanPurchase(purchase.id, reason.trim()),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: billingKeys.adminPurchases });
+      toast({ title: 'Refund recorded', description: `${purchase.learner.name} is back on the free plan for this payment.` });
+      onClose();
+    },
+    onError: (error) => {
+      toast({
+        title: 'Could not record the refund',
+        description: error instanceof Error ? error.message : 'Please try again.',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className={cn('max-w-md', sheetContent)}>
+        <DialogHeader>
+          <DialogTitle>Record a refund of {naira(purchase.amount)}</DialogTitle>
+          <DialogDescription>
+            For {purchase.learner.name}. This only records it: send the money back through the bank or Paystack yourself. The
+            payment stays in the list, a matching minus entry is added, and the Pro time from this payment ends now. It cannot
+            be undone.
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            refund.mutate();
+          }}
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="refund-reason">Why is it being refunded?</Label>
+            <Input
+              id="refund-reason"
+              required
+              minLength={3}
+              maxLength={300}
+              placeholder="e.g. Paid twice by mistake"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              className="h-12 rounded-2xl"
+            />
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-2xl">
+              Cancel
+            </Button>
+            <Button type="submit" variant="destructive" disabled={refund.isPending || reason.trim().length < 3} className="h-12 rounded-2xl">
+              {refund.isPending ? 'Recording…' : 'Record refund'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 function RecordPlanDialog({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
-  const [product, setProduct] = useState<PlanProduct>('EXAM_PASS');
-  const [amount, setAmount] = useState(String(defaultAmount('EXAM_PASS')));
+  const [product, setProduct] = useState<PlanProduct>('PRO_MONTH');
+  const [amount, setAmount] = useState(String(defaultAmount('PRO_MONTH')));
+  const [bankReference, setBankReference] = useState('');
   const [note, setNote] = useState('');
 
   const record = useMutation({
     mutationFn: () =>
-      recordOfflinePlanPurchase({ email, product, amount: Number(amount), note: note.trim() || undefined }),
+      recordOfflinePlanPurchase({ email, product, bankReference: bankReference.trim(), amount: Number(amount), note: note.trim() || undefined }),
     onSuccess: (purchase) => {
       void queryClient.invalidateQueries({ queryKey: billingKeys.adminPurchases });
       toast({
@@ -158,8 +260,8 @@ function RecordPlanDialog({ onClose }: { onClose: () => void }) {
         <DialogHeader>
           <DialogTitle>Record a plan payment</DialogTitle>
           <DialogDescription>
-            For a bank transfer you have seen arrive, or a pass sold by a lesson centre. Pro switches on straight away for the
-            learner with this email.
+            For a bank transfer you have seen arrive, or a plan sold by a lesson centre. Pro switches on straight away for the
+            learner with this email. Each bank reference can only be recorded once.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -184,7 +286,7 @@ function RecordPlanDialog({ onClose }: { onClose: () => void }) {
           <fieldset>
             <legend className="mb-1.5 text-sm font-medium text-gray-900 dark:text-foreground">Plan</legend>
             <div className="grid grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1 dark:bg-white/5" role="radiogroup" aria-label="Plan">
-              {(['EXAM_PASS', 'PRO_MONTH'] as const).map((value) => (
+              {(['PRO_MONTH', 'PRO_3M'] as const).map((value) => (
                 <button
                   key={value}
                   type="button"
@@ -216,6 +318,20 @@ function RecordPlanDialog({ onClose }: { onClose: () => void }) {
             />
           </div>
           <div className="space-y-1.5">
+            <Label htmlFor="plan-bank-ref">Bank reference</Label>
+            <Input
+              id="plan-bank-ref"
+              required
+              minLength={4}
+              maxLength={60}
+              autoComplete="off"
+              placeholder="The reference on the transfer or receipt"
+              value={bankReference}
+              onChange={(event) => setBankReference(event.target.value)}
+              className="h-12 rounded-2xl"
+            />
+          </div>
+          <div className="space-y-1.5">
             <Label htmlFor="plan-note">Note (optional)</Label>
             <Input
               id="plan-note"
@@ -230,7 +346,7 @@ function RecordPlanDialog({ onClose }: { onClose: () => void }) {
             <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-2xl">
               Cancel
             </Button>
-            <Button type="submit" disabled={record.isPending || !email || !amountValid} className="h-12 rounded-2xl">
+            <Button type="submit" disabled={record.isPending || !email || !amountValid || bankReference.trim().length < 4} className="h-12 rounded-2xl">
               {record.isPending ? 'Recording…' : 'Record and switch Pro on'}
             </Button>
           </DialogFooter>

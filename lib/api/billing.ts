@@ -1,10 +1,15 @@
 import { apiFetch, ApiError } from '@/lib/api/client';
 
-export type PlanProduct = 'PRO_MONTH' | 'EXAM_PASS';
+export type PlanProduct = 'PRO_MONTH' | 'PRO_3M' | 'EXAM_PASS';
+
+// ACTIVE: paid up. GRACE: ran out a few days ago, still Pro. EXPIRED: back on
+// Free. CANCELLED: the last payment was refunded. NONE: never paid.
+export type SubscriptionStatus = 'NONE' | 'ACTIVE' | 'GRACE' | 'EXPIRED' | 'CANCELLED';
 
 export interface PlanOffer {
   product: PlanProduct;
   name: string;
+  days: number;
   months: number;
   price: number;
   // The usual price; higher than `price` while the founding offer runs.
@@ -22,12 +27,17 @@ export interface PlanPurchase {
   paidAt: string | null;
   startsAt: string | null;
   endsAt: string | null;
+  refundedAt?: string | null;
 }
 
 export interface MyBilling {
   plan: 'FREE' | 'PRO';
+  status: SubscriptionStatus;
   product: PlanProduct | null;
   proUntil: string | null;
+  // During grace: when Pro switches off unless the learner renews.
+  graceUntil: string | null;
+  graceDays: number;
   // True for a free learner account (the limits below apply).
   limited: boolean;
   limits: { quizzesPerDay: number; utmePapersPerMonth: number };
@@ -47,6 +57,12 @@ export interface AdminPlanPurchase extends Omit<PlanPurchase, 'reference'> {
   reference: string;
   learner: { name: string; email: string };
   note: string | null;
+  // PAID, or REVERSAL for the negative entry a refund adds.
+  status: 'PAID' | 'REVERSAL';
+  bankReference: string | null;
+  recordedBy: string | null;
+  refundedAt: string | null;
+  refundReason: string | null;
 }
 
 export interface AdminPlanReport {
@@ -62,7 +78,8 @@ export const billingKeys = {
 };
 
 export const PRODUCT_NAMES: Record<PlanProduct, string> = {
-  PRO_MONTH: 'Pro, 1 month',
+  PRO_MONTH: 'Pro, 30 days',
+  PRO_3M: 'Pro, 90 days',
   EXAM_PASS: 'Exam Season Pass',
 };
 
@@ -96,6 +113,7 @@ export function getAdminPlanPurchases() {
 export function recordOfflinePlanPurchase(input: {
   email: string;
   product: PlanProduct;
+  bankReference: string;
   amount?: number;
   note?: string;
 }) {
@@ -103,4 +121,41 @@ export function recordOfflinePlanPurchase(input: {
     method: 'POST',
     body: JSON.stringify(input),
   });
+}
+
+/** Records a refund: the payment is kept, a reversal entry is added, Pro time from it ends. */
+export function refundPlanPurchase(purchaseId: string, reason: string) {
+  return apiFetch<{ refunded: boolean; reversalId: string }>(`/admin/plans/purchases/${encodeURIComponent(purchaseId)}/refund`, {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
+  });
+}
+
+// The plan a visitor picked on the pricing page (/register?plan=pro_monthly),
+// remembered through sign-up and onboarding until they reach the Plan page.
+const PLAN_INTENT_KEY = 'dolearn.plan.intent';
+const PLAN_CODES: Record<string, PlanProduct> = { pro_monthly: 'PRO_MONTH', pro_3m: 'PRO_3M' };
+
+export function planFromCode(code: string | null | undefined): PlanProduct | null {
+  return (code && PLAN_CODES[code.toLowerCase()]) || null;
+}
+
+export function rememberPlanIntent(code: string | null | undefined) {
+  const product = planFromCode(code);
+  if (!product) return;
+  try {
+    window.sessionStorage.setItem(PLAN_INTENT_KEY, product);
+  } catch {
+    // Storage unavailable: the learner simply chooses again on the Plan page.
+  }
+}
+
+export function readPlanIntent(clear = false): PlanProduct | null {
+  try {
+    const value = window.sessionStorage.getItem(PLAN_INTENT_KEY);
+    if (clear) window.sessionStorage.removeItem(PLAN_INTENT_KEY);
+    return value === 'PRO_MONTH' || value === 'PRO_3M' ? value : null;
+  } catch {
+    return null;
+  }
 }

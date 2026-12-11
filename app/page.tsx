@@ -18,7 +18,7 @@ import { Logo } from '@/components/brand/Logo';
 import { LandingNav, NewsletterForm } from '@/components/landing/LandingNav';
 import { FORMS } from '@/lib/links';
 import { naira } from '@/lib/money';
-import { BANK_FACTS, examPassPrice, FREE_LIMITS, PRICING, roundedDown } from '@/lib/pricing';
+import { BANK_FACTS, FREE_LIMITS, PRICING, roundedDown } from '@/lib/pricing';
 
 export const metadata: Metadata = {
   title: 'DoLearnn: Know what to fix. Prove you fixed it.',
@@ -67,7 +67,7 @@ const faqs = [
   },
   {
     q: 'Is it free?',
-    a: `Yes. The free plan has ${FREE_LIMITS.quizzesPerDay} topic quizzes a day, one full UTME paper a month, the Daily quiz and Arena battles. Pro (${naira(PRICING.proMonth)} a month, or the Exam Season Pass at ${naira(PRICING.examPass)} for ${PRICING.examPassMonths} months) removes the limits and adds the weekly parent report. For one-to-one tutoring, request a tutor and tell us your budget. We agree the price with you before you pay anything.`,
+    a: `Yes. The free plan has ${FREE_LIMITS.quizzesPerDay} topic quizzes a day, one full UTME paper a month, the Daily quiz and Arena battles. Pro (${naira(PRICING.proMonth)} for ${PRICING.proMonthDays} days, or ${naira(PRICING.pro3m)} for ${PRICING.pro3mDays} days) removes the limits and adds the weekly parent report. For one-to-one tutoring, request a tutor and tell us your budget. We agree the price with you before you pay anything.`,
   },
   {
     q: 'How can a parent follow progress?',
@@ -97,7 +97,6 @@ async function questionCount() {
 }
 
 export default async function Home() {
-  const pass = examPassPrice();
   const questions = await questionCount();
   return (
     <div className="min-h-screen overflow-x-clip bg-white text-gray-800">
@@ -251,21 +250,20 @@ export default async function Home() {
               <PriceCard
                 featured
                 icon={Crown}
-                name="Exam Season Pass"
+                name="Pro, 90 days"
                 badge="Best value"
-                price={naira(pass.price)}
-                was={pass.was ? naira(pass.was) : undefined}
-                unit={`for ${PRICING.examPassMonths} months of Pro`}
+                price={naira(PRICING.pro3m)}
+                unit={`for ${PRICING.pro3mDays} days of Pro`}
                 points={['Unlimited topic quizzes', 'Unlimited full UTME papers in the CBT layout', 'Weekly progress report for a parent', 'One payment: card, bank transfer or USSD']}
-                cta={{ label: 'Get the pass', href: '/register' }}
+                cta={{ label: 'Get 90 days of Pro', href: '/register?plan=pro_3m' }}
               />
               <PriceCard
                 icon={Zap}
                 name="Pro monthly"
                 price={naira(PRICING.proMonth)}
-                unit="per month"
-                points={['Everything in the Exam Season Pass', 'Pay one month at a time', 'Good for trying Pro first']}
-                cta={{ label: 'Try Pro for a month', href: '/register' }}
+                unit={`for ${PRICING.proMonthDays} days`}
+                points={['Everything in the 90-day plan', 'Pay 30 days at a time, no automatic renewal', 'Good for trying Pro first']}
+                cta={{ label: 'Try Pro for 30 days', href: '/register?plan=pro_monthly' }}
               />
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
