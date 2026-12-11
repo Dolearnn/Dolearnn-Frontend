@@ -104,8 +104,43 @@ async function questionCount() {
   }
 }
 
+type PublicClass = { kind: string; department: string | null; subjectName: string; topic: string | null; startsAt: string };
+
+// The next two weeks of published live classes (no links), for the strip under
+// the price cards. Empty until a timetable is published; the class copy waits for it.
+async function upcomingClasses(): Promise<PublicClass[]> {
+  try {
+    const response = await fetch(`${API_URL}/classes/public`, { next: { revalidate: 900 }, signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return [];
+    const { classes } = (await response.json()) as { classes?: PublicClass[] };
+    return Array.isArray(classes) ? classes : [];
+  } catch {
+    return [];
+  }
+}
+
+const CLASS_FAQS = [
+  {
+    q: 'What if I miss a class?',
+    a: 'The recording and the notes are up the same evening, on your Classes page. We send you a message with the link.',
+  },
+  {
+    q: 'When do I start?',
+    a: 'At the next class on the timetable after you pay. Classes run all year like a school term, so you never wait for a new course to begin, and this month\'s earlier recordings are there to catch up.',
+  },
+];
+
+function classDay(iso: string) {
+  const date = new Date(iso);
+  const day = date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' });
+  const time = date.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }).replace(':00', '');
+  return `${day}, ${time}`;
+}
+
 export default async function Home() {
-  const questions = await questionCount();
+  const [questions, classes] = await Promise.all([questionCount(), upcomingClasses()]);
+  const hasClasses = classes.length > 0;
+  const faqList = hasClasses ? [...faqs.slice(0, 5), ...CLASS_FAQS, ...faqs.slice(5)] : faqs;
   return (
     <div className="min-h-screen overflow-x-clip bg-white text-gray-800">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
@@ -238,7 +273,11 @@ export default async function Home() {
         <section id="pricing" className="scroll-mt-20 bg-gray-50 py-16 lg:py-24" aria-labelledby="pricing-title">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHead
-              title={<span id="pricing-title">Practice every day. Pro for {naira(PRICING.proMonth)} a month.</span>}
+              title={
+                <span id="pricing-title">
+                  {hasClasses ? 'Live classes every week. ' : ''}Practice every day. {hasClasses ? `${naira(PRICING.proMonth)} a month.` : `Pro for ${naira(PRICING.proMonth)} a month.`}
+                </span>
+              }
               text="One price for every family, online or through your lesson centre. No automatic renewal."
             />
             <div className="mt-10 grid gap-4 lg:grid-cols-3">
@@ -271,10 +310,22 @@ export default async function Home() {
                 price={naira(PRICING.proMonth)}
                 unit="a month"
                 note="No automatic renewal. Pay by card, transfer or USSD."
-                points={['Unlimited quizzes and full UTME papers', 'Weekly progress report to your parent on WhatsApp', 'Your weak topics and progress, with no daily limit']}
+                points={
+                  hasClasses
+                    ? [
+                        '2 live online classes every week, taught by a teacher, for your department (Science, Arts or Commercial) and Maths or English',
+                        '3 a week in exam season (Saturday mock review)',
+                        'Recordings and notes if you miss a class',
+                        'Unlimited quizzes and full UTME papers',
+                        'Weekly progress report to your parent on WhatsApp',
+                        'Join any time: you start with the next class on the timetable',
+                      ]
+                    : ['Unlimited quizzes and full UTME papers', 'Weekly progress report to your parent on WhatsApp', 'Your weak topics and progress, with no daily limit']
+                }
                 cta={{ label: `Get Pro for ${naira(PRICING.proMonth)}`, href: '/register?plan=pro_monthly' }}
               />
             </div>
+            {hasClasses && <TimetableStrip classes={classes} />}
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <ExtraOffer
                 icon={MessageCircle}
@@ -298,7 +349,7 @@ export default async function Home() {
         <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-16 sm:px-6 lg:py-24" aria-labelledby="faq-title">
           <SectionHead title={<span id="faq-title">Questions, answered</span>} />
           <div className="mt-8 divide-y divide-gray-100 rounded-3xl border border-gray-200/80 bg-white">
-            {faqs.map((item) => (
+            {faqList.map((item) => (
               <details key={item.q} className="group px-5 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-gray-950">
                   {item.q}
@@ -418,6 +469,35 @@ function Feature({
       </div>
       <div className={reverse ? 'lg:order-1' : ''}>{children}</div>
     </div>
+  );
+}
+
+/** The next live classes, straight from the published timetable, so visitors see they are real. */
+function TimetableStrip({ classes }: { classes: PublicClass[] }) {
+  const shown = classes.filter((row) => row.kind !== 'DEPARTMENT' || row.department === 'SCIENCE').slice(0, 6);
+  return (
+    <section aria-labelledby="timetable-title" className="mt-4 rounded-3xl border border-gray-200/80 bg-white p-5">
+      <h3 id="timetable-title" className="font-display text-base font-bold text-gray-950">
+        Next live classes on Google Meet
+      </h3>
+      <p className="mt-0.5 text-sm text-gray-500">The next one starts {classDay(classes[0].startsAt)}. Pay today and you join it.</p>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {shown.map((row) => (
+          <li key={`${row.kind}-${row.department}-${row.startsAt}`} className="rounded-2xl bg-gray-50 px-3 py-2.5">
+            <p className="text-xs font-medium text-gray-500">{classDay(row.startsAt)}</p>
+            <p className="text-sm font-semibold text-gray-900">
+              {row.kind === 'DEPARTMENT'
+                ? `Department class: ${classes
+                    .filter((item) => item.kind === 'DEPARTMENT' && item.startsAt.slice(0, 10) === row.startsAt.slice(0, 10))
+                    .map((item) => item.subjectName)
+                    .join(', ')}`
+                : row.subjectName}
+            </p>
+            {row.topic && row.kind !== 'DEPARTMENT' && <p className="truncate text-xs text-gray-600">{row.topic}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

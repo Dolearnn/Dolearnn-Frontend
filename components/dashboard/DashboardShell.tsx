@@ -29,6 +29,7 @@ import {
   Target,
   TrendingUp,
   Users,
+  Video,
   Wallet,
   Zap,
   X,
@@ -87,7 +88,7 @@ const studentNav: NavItem[] = [
   { label: 'Practice', href: '/student/practice', icon: ListChecks },
   { label: 'Arena', href: '/student/arena', icon: Swords },
   { label: 'Progress', href: '/student/progress', icon: TrendingUp },
-  { label: 'Tutor', href: '/student/tutor', icon: GraduationCap, also: TUTOR_TABS.map((tab) => tab.href) },
+  { label: 'Classes', href: '/student/classes', icon: GraduationCap, also: TUTOR_TABS.map((tab) => tab.href) },
   { label: 'Notifications', href: '/student/notifications', icon: Bell },
   // On phones the header's "Go Pro" button opens it.
   { label: 'Plan', href: '/student/plan', icon: Crown, noTab: true },
@@ -98,6 +99,7 @@ const studentNav: NavItem[] = [
 const teacherNav: NavItem[] = [
   { label: 'Home', href: '/teacher', icon: Home },
   { label: 'Schedule', href: '/teacher/schedule', icon: Calendar },
+  { label: 'Live classes', href: '/teacher/classes', icon: Video, short: 'Classes' },
   { label: 'Students', href: '/teacher/students', icon: Users },
   { label: 'Session Notes', href: '/teacher/notes', icon: ClipboardList, short: 'Notes' },
   { label: 'Notifications', href: '/teacher/notifications', icon: Bell },
@@ -109,7 +111,8 @@ const teacherNav: NavItem[] = [
 const adminNav: NavItem[] = [
   { label: 'Overview', href: '/admin', icon: Home },
   { label: 'Notifications', href: '/admin/notifications', icon: Bell },
-  { label: 'Tutor requests', href: '/admin/intakes', icon: ClipboardList, section: 'Tutoring', short: 'Requests' },
+  { label: 'Tutor requests', href: '/admin/intakes', icon: ClipboardList, section: 'Teaching', short: 'Requests' },
+  { label: 'Live classes', href: '/admin/classes', icon: Video, short: 'Classes' },
   { label: 'Teachers', href: '/admin/teachers', icon: GraduationCap },
   { label: 'Sessions', href: '/admin/sessions', icon: Calendar },
   { label: 'Payments', href: '/admin/payments', icon: CreditCard },
