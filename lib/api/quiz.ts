@@ -1,7 +1,8 @@
 import { apiFetch } from '@/lib/api/client';
 
 export type QuizMode = 'PRACTICE' | 'MOCK';
-export type QuizAttemptStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'EXPIRED';
+// INCOMPLETE: handed in with almost nothing answered, so it was not graded.
+export type QuizAttemptStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'EXPIRED' | 'INCOMPLETE';
 export type ApiCurrentLevel = 'STRUGGLING' | 'AVERAGE' | 'ABOVE_AVERAGE';
 
 export interface QuizCatalogTopic {
@@ -74,6 +75,8 @@ export interface QuizAttemptSummary {
   totalQuestions: number;
   timeLimitSecs: number | null;
   startedAt: string;
+  // Exam mode: when the learner pressed "Start exam". The clock runs from here.
+  begunAt?: string | null;
   expiresAt: string | null;
   submittedAt: string | null;
   // Set when this attempt re-tests the weak topics of an earlier attempt.
@@ -115,6 +118,10 @@ export interface QuizComparison {
   previousScorePercent: number;
   previousSubmittedAt: string | null;
   changePoints: number;
+  // Only questions that were new to the learner count towards the change.
+  freshQuestions?: number;
+  freshScorePercent?: number;
+  repeatedQuestions?: number;
 }
 
 export interface QuizResult {
@@ -124,7 +131,8 @@ export interface QuizResult {
   timedOut: boolean;
   topics: QuizTopicResult[];
   tutoring: QuizTutoringSuggestion | null;
-  // Versus the learner's previous attempt in this subject; null on a first attempt.
+  // Versus the learner's previous attempt of the same kind (same subject, exam,
+  // mode and topics); null when there is none or too few new questions.
   comparison: QuizComparison | null;
   // Only on a retake: the like-for-like comparison with the original attempt.
   retake?: QuizRetakeComparison | null;
@@ -143,6 +151,19 @@ export interface QuizSubjectScore {
 export interface QuizInProgressView {
   attempt: QuizAttemptSummary;
   questions: QuizQuestion[];
+  // Set when fewer questions were available than the learner asked for.
+  shortened?: { requested: number; available: number } | null;
+}
+
+// A quiz handed in with almost nothing answered: not graded, nothing counted.
+export interface QuizIncompleteView {
+  attempt: QuizAttemptSummary;
+  incomplete: {
+    answered: number;
+    totalQuestions: number;
+    topicIds: string[];
+    isUtme: boolean;
+  };
 }
 
 export interface QuizSubmittedView {
@@ -151,10 +172,14 @@ export interface QuizSubmittedView {
   review: QuizReviewQuestion[];
 }
 
-export type QuizAttemptView = QuizInProgressView | QuizSubmittedView;
+export type QuizAttemptView = QuizInProgressView | QuizSubmittedView | QuizIncompleteView;
 
 export function isSubmittedView(view: QuizAttemptView): view is QuizSubmittedView {
   return 'result' in view;
+}
+
+export function isIncompleteView(view: QuizAttemptView): view is QuizIncompleteView {
+  return 'incomplete' in view;
 }
 
 export interface QuizHistoryItem {
@@ -402,9 +427,16 @@ export function submitQuizAttempt(
   attemptId: string,
   answers: Record<string, string>,
 ) {
-  return apiFetch<QuizSubmittedView>(`/quiz/attempts/${attemptId}/submit`, {
+  return apiFetch<QuizSubmittedView | QuizIncompleteView>(`/quiz/attempts/${attemptId}/submit`, {
     method: 'POST',
     body: JSON.stringify({ answers }),
+  });
+}
+
+/** "Start exam": the server starts the clock now and returns the new deadline. */
+export function beginQuizAttempt(attemptId: string) {
+  return apiFetch<{ attempt: QuizAttemptSummary }>(`/quiz/attempts/${attemptId}/begin`, {
+    method: 'POST',
   });
 }
 

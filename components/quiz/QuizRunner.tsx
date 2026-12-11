@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Calculator, ChevronLeft, ChevronRight, Clock, LayoutGrid, Send, X } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
-import { ExamGate, ExamWarning, MAX_WARNINGS, exitFullscreen, useExamLockdown } from './ExamLockdown';
+import { ExamGate, ExamWarning, MAX_WARNINGS, enterFullscreen, exitFullscreen, useExamLockdown } from './ExamLockdown';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,7 +17,9 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { billingKeys } from '@/lib/api/billing';
 import {
+  beginQuizAttempt,
   getQuizCatalog,
   quizKeys,
   submitQuizAttempt,
@@ -103,6 +105,8 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
         // ignore
       }
       queryClient.setQueryData(quizKeys.attempt(attempt.id), data);
+      // An uncounted quiz is handed back to the free plan.
+      void queryClient.invalidateQueries({ queryKey: billingKeys.me });
       void queryClient.invalidateQueries({ queryKey: quizKeys.history });
       void queryClient.invalidateQueries({ queryKey: ['quiz', 'weak-topics'] });
       void queryClient.invalidateQueries({ queryKey: ['quiz', 'overview'] });
@@ -138,14 +142,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
     return () => window.clearInterval(timer);
   }, [deadline]);
 
-  useEffect(() => {
-    if (remaining !== 0 || !restored || autoSubmitted.current) return;
-    autoSubmitted.current = true;
-    toast({ title: "Time's up", description: 'Submitting your answers now.' });
-    submit.mutate();
-  }, [remaining, restored, submit, toast]);
-
-  // Exam mode: timed mocks run full screen with anti-cheating measures.
+  // Exam mode: timed mocks cover the whole app, with anti-cheating measures.
   const exam = attempt.mode === 'MOCK';
   // The attempt carries only the exam id; the (cached) catalog gives its name, e.g. "JAMB UTME".
   const catalogQuery = useQuery({
@@ -185,6 +182,33 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
     active: exam && !submit.isSuccess,
     onLimitReached,
   });
+
+  // An exam's clock only matters once the learner has pressed "Start exam".
+  const clockRunning = !exam || lockdown.record.started;
+  useEffect(() => {
+    if (remaining !== 0 || !restored || !clockRunning || autoSubmitted.current) return;
+    autoSubmitted.current = true;
+    toast({ title: "Time's up", description: 'Submitting your answers now.' });
+    submit.mutate();
+  }, [remaining, restored, clockRunning, submit, toast]);
+
+  // "Start exam": the server starts the clock now, so time spent reading the
+  // rules is not taken from the exam. Full screen is asked for in the same tap
+  // (browsers only allow it from one) and is never required.
+  const [starting, setStarting] = useState(false);
+  const startExam = async () => {
+    if (starting) return;
+    setStarting(true);
+    const begun = Promise.race([
+      beginQuizAttempt(attempt.id).then((data) => {
+        queryClient.setQueryData(quizKeys.attempt(attempt.id), { ...view, attempt: { ...attempt, ...data.attempt } });
+      }),
+      new Promise((resolve) => setTimeout(resolve, 5000)),
+    ]).catch(() => undefined); // Offline or slow: the original deadline stands.
+    await Promise.all([enterFullscreen(), begun]);
+    lockdown.start();
+    setStarting(false);
+  };
 
   const select = (optionId: string) => {
     setAnswers((current) => ({ ...current, [question.id]: optionId }));
@@ -226,7 +250,8 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
         subject={attempt.subject.name}
         questions={total}
         minutes={attempt.timeLimitSecs ? Math.round(attempt.timeLimitSecs / 60) : null}
-        onStart={() => void lockdown.start()}
+        onStart={() => void startExam()}
+        starting={starting}
       />
     );
   }
@@ -525,12 +550,12 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
         </div>
         <span
           className={cn(
-            'hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold sm:inline-flex',
+            'inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold tabular-nums sm:px-2.5 sm:text-xs',
             lockdown.record.warnings > 0 ? 'bg-amber-400 text-gray-950' : 'bg-white/10 text-white/80',
           )}
         >
-          <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
-          {lockdown.record.warnings}/{MAX_WARNINGS}
+          <AlertTriangle className="hidden h-3.5 w-3.5 sm:block" aria-hidden />
+          Warnings: {lockdown.record.warnings} of {MAX_WARNINGS}
         </span>
         <button
           type="button"
@@ -738,7 +763,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
         <ExamWarning
           kind={lockdown.notice}
           warnings={lockdown.record.warnings}
-          onResume={() => void lockdown.resume()}
+          onResume={lockdown.resume}
         />
       )}
     </div>

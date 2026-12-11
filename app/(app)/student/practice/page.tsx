@@ -47,6 +47,10 @@ function AttemptRow({ attempt, practicePath }: { attempt: QuizHistoryItem; pract
         <span className="shrink-0 rounded-full bg-accent2-100 px-3 py-1 text-xs font-semibold text-brand dark:bg-accent2-500/20 dark:text-accent2-400">
           Resume
         </span>
+      ) : attempt.status === 'INCOMPLETE' ? (
+        <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600 dark:bg-white/10 dark:text-muted-foreground">
+          Not counted
+        </span>
       ) : (
         <span className={cn('min-w-[3.25rem] shrink-0 rounded-full px-2.5 py-1 text-center font-display text-sm font-bold tabular-nums', tone?.soft)}>
           {attempt.scorePercent ?? 0}%

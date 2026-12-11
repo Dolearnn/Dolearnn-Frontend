@@ -19,6 +19,13 @@ export function useStartQuiz() {
       queryClient.setQueryData(quizKeys.attempt(view.attempt.id), view);
       // The free plan's "quizzes left today" has changed.
       void queryClient.invalidateQueries({ queryKey: billingKeys.me });
+      // Never padded with repeats: a thin topic gives a shorter quiz, and says so.
+      if (view.shortened) {
+        toast({
+          title: `Only ${view.shortened.available} questions available`,
+          description: `You asked for ${view.shortened.requested}. This is every question we have for this choice right now, so the quiz is shorter. Nothing is repeated.`,
+        });
+      }
       router.push(`/student/practice/attempt/${view.attempt.id}`);
     },
     onError: (error, input) => {

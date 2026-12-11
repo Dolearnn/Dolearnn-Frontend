@@ -27,7 +27,7 @@ import {
 } from '@/lib/api/arena';
 import { ApiError } from '@/lib/api/client';
 import { familyKeys, listFamilyStudents } from '@/lib/api/family';
-import { getQuizAttempt, isSubmittedView, quizKeys } from '@/lib/api/quiz';
+import { getQuizAttempt, isIncompleteView, isSubmittedView, quizKeys } from '@/lib/api/quiz';
 import { formatClock, scoreTone, toneClasses } from '@/lib/quiz';
 import { attemptReviewPath, useLearnerBase, type LearnerBase } from '@/lib/learner-paths';
 import { cn } from '@/lib/utils';
@@ -240,7 +240,7 @@ function PlayEntry({ code, attemptId }: { code: string; attemptId: string }) {
     );
   }
 
-  if (!data || isSubmittedView(data)) {
+  if (!data || isSubmittedView(data) || isIncompleteView(data)) {
     return <Skeleton className="h-64 max-w-3xl mx-auto rounded-[28px]" />;
   }
 

@@ -60,6 +60,7 @@ function ExamIntegrity({ attemptId }: { attemptId: string }) {
   }, {});
   const labels: Record<string, string> = {
     'left-tab': 'left the exam',
+    reminder: 'reminded once',
     'left-fullscreen': 'left full screen',
     reloaded: 'reloaded the page',
   };
@@ -154,6 +155,13 @@ export default function QuizResults({ view }: { view: QuizSubmittedView }) {
                 {result.comparison.changePoints === 0
                   ? `Same as last time (${result.comparison.previousScorePercent}%)`
                   : `${result.comparison.changePoints > 0 ? '+' : ''}${result.comparison.changePoints} points vs last time (${result.comparison.previousScorePercent}%)`}
+              </p>
+            )}
+            {result.comparison && (result.comparison.repeatedQuestions ?? 0) > 0 && (
+              <p className="mt-1.5 text-xs leading-5 text-white/65">
+                Compared on the {result.comparison.freshQuestions} questions that were new to you
+                {typeof result.comparison.freshScorePercent === 'number' ? ` (${result.comparison.freshScorePercent}%)` : ''}. Ones you
+                had seen in the last 2 weeks are left out.
               </p>
             )}
             {result.timedOut && (

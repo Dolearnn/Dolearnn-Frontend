@@ -3,12 +3,13 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
+import QuizIncomplete from '@/components/quiz/QuizIncomplete';
 import QuizResults from '@/components/quiz/QuizResults';
 import QuizRunner from '@/components/quiz/QuizRunner';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ApiError } from '@/lib/api/client';
-import { getQuizAttempt, isSubmittedView, quizKeys } from '@/lib/api/quiz';
+import { getQuizAttempt, isIncompleteView, isSubmittedView, quizKeys } from '@/lib/api/quiz';
 
 export default function QuizAttemptPage() {
   const params = useParams<{ id: string }>();
@@ -50,6 +51,8 @@ export default function QuizAttemptPage() {
       </div>
     );
   }
+
+  if (isIncompleteView(data)) return <QuizIncomplete view={data} />;
 
   return isSubmittedView(data) ? (
     <QuizResults view={data} />
