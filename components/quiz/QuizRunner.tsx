@@ -27,6 +27,7 @@ import { formatClock } from '@/lib/quiz';
 import { cn } from '@/lib/utils';
 import ReportQuestion from './ReportQuestion';
 import CbtCalculator from './CbtCalculator';
+import { MathText, PastQuestionYear, QuestionDiagram } from './MathText';
 
 interface SavedProgress {
   answers?: Record<string, string>;
@@ -347,18 +348,12 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
           <span className="font-display text-2xl font-extrabold tabular-nums text-brand dark:text-accent2-400">{index + 1}</span>
           <span className="text-sm tabular-nums">of {total}</span>
           {currentSection && <span className="ml-1 truncate text-sm">in {currentSection.name}</span>}
+          <span className="ml-auto self-center"><PastQuestionYear year={question.year} /></span>
         </p>
         <p className="mt-3 whitespace-pre-line text-[17px] font-medium leading-relaxed text-gray-950 dark:text-foreground sm:text-lg">
-          {question.text}
+          <MathText text={question.text} />
         </p>
-        {question.imageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={question.imageUrl}
-            alt="Diagram for this question"
-            className="mt-4 max-h-64 rounded-xl border border-gray-200 dark:border-border"
-          />
-        )}
+        <QuestionDiagram src={question.imageUrl} />
 
         <div role="radiogroup" aria-label="Answer options" className="mt-5 space-y-2.5">
           {question.options.map((option) => {
@@ -387,7 +382,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                 >
                   {option.id}
                 </span>
-                <span className="text-[15px] leading-snug text-gray-900 dark:text-foreground sm:text-base">{option.text}</span>
+                <span className="text-[15px] leading-snug text-gray-900 dark:text-foreground sm:text-base"><MathText text={option.text} /></span>
               </button>
             );
           })}
@@ -602,18 +597,12 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
               <span className="font-display text-2xl font-extrabold tabular-nums text-brand dark:text-accent2-400">{sectionNumber}</span>
               <span className="text-sm tabular-nums">of {sectionSize}</span>
               {currentSection && <span className="ml-1 truncate text-sm">in {currentSection.name}</span>}
+              <span className="ml-auto self-center"><PastQuestionYear year={question.year} /></span>
             </p>
             <p className="mt-3 whitespace-pre-line text-[17px] font-medium leading-relaxed text-gray-950 dark:text-foreground sm:text-lg">
-              {question.text}
+              <MathText text={question.text} />
             </p>
-            {question.imageUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={question.imageUrl}
-                alt="Diagram for this question"
-                className="mt-4 max-h-64 rounded-xl border border-gray-200 dark:border-border"
-              />
-            )}
+            <QuestionDiagram src={question.imageUrl} />
             <div role="radiogroup" aria-label="Answer options" className="mt-5 space-y-2.5">
               {question.options.map((option) => {
                 const selected = answers[question.id] === option.id;
@@ -641,7 +630,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                     >
                       {option.id}
                     </span>
-                    <span className="text-[15px] leading-snug text-gray-900 dark:text-foreground sm:text-base">{option.text}</span>
+                    <span className="text-[15px] leading-snug text-gray-900 dark:text-foreground sm:text-base"><MathText text={option.text} /></span>
                   </button>
                 );
               })}

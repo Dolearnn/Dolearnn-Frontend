@@ -7,6 +7,7 @@ import { getQuizCatalog, quizKeys, type QuizReviewQuestion } from '@/lib/api/qui
 import { cn } from '@/lib/utils';
 import ExplainWithAI from './ExplainWithAI';
 import ReportQuestion from './ReportQuestion';
+import { MathText, PastQuestionYear, QuestionDiagram } from './MathText';
 
 export default function QuizReview({
   attemptId,
@@ -60,9 +61,15 @@ export default function QuizReview({
               )}
               <p className="whitespace-pre-line text-[15px] font-medium leading-relaxed text-gray-950 dark:text-foreground sm:text-base">
                 <span className="mr-1 font-display font-bold tabular-nums text-gray-400 dark:text-muted-foreground">{number}.</span>
-                {question.text}
+                <MathText text={question.text} />
               </p>
             </div>
+            {(question.imageUrl || question.year) && (
+              <div className="ml-7">
+                <QuestionDiagram src={question.imageUrl} className="mt-3" />
+                <div className="mt-2"><PastQuestionYear year={question.year} /></div>
+              </div>
+            )}
 
             <ul className="mt-3 space-y-2">
               {question.options.map((option) => {
@@ -81,7 +88,7 @@ export default function QuizReview({
                     )}
                   >
                     <span className="w-5 shrink-0 font-display font-bold">{option.id}</span>
-                    <span className="min-w-0 flex-1">{option.text}</span>
+                    <span className="min-w-0 flex-1"><MathText text={option.text} /></span>
                     {isCorrect && <span className="shrink-0 text-xs font-semibold">{isYours ? 'Your answer, correct' : 'Correct'}</span>}
                     {isYours && !isCorrect && <span className="shrink-0 text-xs font-semibold">Your answer</span>}
                   </li>
@@ -100,7 +107,7 @@ export default function QuizReview({
             {question.explanation && (
               <p className="mt-3 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-sm leading-6 text-gray-700 dark:bg-white/5 dark:text-foreground/80">
                 <span className="font-semibold">Why: </span>
-                {question.explanation}
+                <MathText text={question.explanation} />
               </p>
             )}
             <ReportQuestion kind="bank" questionId={question.id} />

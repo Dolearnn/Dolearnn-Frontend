@@ -43,6 +43,7 @@ export interface AdminQuestion {
   id: string;
   sourceKey: string | null;
   year: number | null;
+  imageUrl?: string | null;
   text: string;
   options: Array<{ id: string; text: string }>;
   correctOptionId: string;

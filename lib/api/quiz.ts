@@ -47,6 +47,8 @@ export interface QuizOption {
 export interface QuizQuestion {
   id: string;
   topicId: string;
+  // Set on real past questions only.
+  year?: number | null;
   text: string;
   imageUrl: string | null;
   options: QuizOption[];

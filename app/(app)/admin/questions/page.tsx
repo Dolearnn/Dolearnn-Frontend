@@ -45,6 +45,7 @@ import {
   type AdminQuizOverview,
 } from '@/lib/api/admin-quiz';
 import { cn } from '@/lib/utils';
+import { MathText, QuestionDiagram } from '@/components/quiz/MathText';
 
 const ALL = 'all';
 const PAGE_SIZE = 50;
@@ -369,7 +370,7 @@ function QuestionRow({
       <div className="flex items-start gap-3">
         <Checkbox checked={selected} onCheckedChange={onSelect} className="mt-1" aria-label="Select question" />
         <button type="button" onClick={onExpand} className="min-w-0 flex-1 text-left">
-          <p className="text-sm text-gray-900 dark:text-foreground">{question.text}</p>
+          <p className="whitespace-pre-line text-sm text-gray-900 dark:text-foreground"><MathText text={question.text} /></p>
           <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-muted-foreground">
             <span className={cn('rounded-full border px-2 py-0.5 font-medium', STATUS_STYLES[question.status])}>
               {STATUS_LABEL[question.status]}
@@ -402,6 +403,7 @@ function QuestionRow({
 
       {expanded && (
         <div className="ml-7 mt-3 space-y-3">
+          <QuestionDiagram src={question.imageUrl} className="mt-0" />
           <ul className="grid gap-2 sm:grid-cols-2">
             {question.options.map((option) => {
               const correct = option.id === question.correctOptionId;
@@ -416,7 +418,7 @@ function QuestionRow({
                   )}
                 >
                   <span className="mr-2 font-semibold">{option.id}.</span>
-                  {option.text}
+                  <MathText text={option.text} />
                   {correct && <span className="ml-2 text-xs font-medium">(correct)</span>}
                 </li>
               );
