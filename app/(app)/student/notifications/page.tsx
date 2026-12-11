@@ -12,6 +12,14 @@ import {
   notificationKeys,
   setNotificationRead,
 } from '@/lib/api/notifications';
+import { trackEvent } from '@/lib/api/activity';
+
+function actionLabel(link: string) {
+  if (link.startsWith('/student/practice?mission=')) return 'Start my mission';
+  if (link.startsWith('/student/classes')) return 'Open the class';
+  if (link.startsWith('/student/plan')) return 'See my plan';
+  return 'Open';
+}
 
 export default function FamilyNotificationsPage() {
   const queryClient = useQueryClient();
@@ -58,13 +66,15 @@ export default function FamilyNotificationsPage() {
         initialItems={notificationsQuery.data ?? []}
         emptyDescription="Session updates and feedback will appear here."
         renderAction={(notification) =>
-          // "Today's mission" carries the link that starts its five questions.
-          notification.link?.startsWith('/student/practice?mission=') ? (
+          // A message with somewhere to go: the mission, the class, the plan.
+          // Opening it is what the Messages report counts as acting on it.
+          notification.link?.startsWith('/') ? (
             <Link
               href={notification.link}
+              onClick={() => trackEvent({ event: 'message_acted', notificationId: notification.id })}
               className="mt-2 inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 dark:bg-accent2-500 dark:text-brand"
             >
-              Start my mission
+              {actionLabel(notification.link)}
             </Link>
           ) : null
         }

@@ -5,6 +5,7 @@ import {
   type AuthSession,
   type AuthUser,
 } from '@/lib/api/auth-storage';
+import { signupSource } from '@/lib/signup-source';
 
 interface LoginInput {
   email: string;
@@ -60,7 +61,7 @@ export async function login(input: LoginInput) {
 export async function register(input: RegisterInput) {
   const response = await apiFetch<AuthResponse>('/auth/register', {
     method: 'POST',
-    body: JSON.stringify(input),
+    body: JSON.stringify({ ...input, source: signupSource() }),
   });
   return storeSession(response);
 }
@@ -71,7 +72,8 @@ export async function loginWithGoogle(input: {
 }) {
   const response = await apiFetch<AuthResponse>('/auth/google', {
     method: 'POST',
-    body: JSON.stringify(input),
+    // Only used if this Google sign-in creates the account.
+    body: JSON.stringify({ ...input, source: signupSource() }),
   });
   return storeSession(response);
 }

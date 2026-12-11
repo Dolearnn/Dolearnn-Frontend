@@ -20,6 +20,7 @@ import {
 import { cn } from '@/lib/utils';
 import ReportQuestion from '@/components/quiz/ReportQuestion';
 import DailyLeaderboard from './DailyLeaderboard';
+import { trackEvent } from '@/lib/api/activity';
 
 const CATEGORY: Record<string, string> = { english: 'English', maths: 'Maths', history: 'History' };
 
@@ -147,7 +148,12 @@ function Share({ number, result }: { number: number; result: DailyResult }) {
   return (
     <div className="grid gap-2 sm:flex sm:justify-center">
       <Button asChild className="h-12 rounded-2xl bg-[#25D366] px-6 text-[15px] text-white hover:bg-[#1fb857]">
-        <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(text)}`}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => trackEvent({ event: 'share_sent', what: 'daily_result', channel: 'whatsapp' })}
+        >
           Share on WhatsApp
         </a>
       </Button>

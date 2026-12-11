@@ -97,6 +97,22 @@ export default function FunnelCard() {
               );
             })}
           </ol>
+          {query.data.bySource.length > 0 && (
+            <div className="mt-5">
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-foreground">Where they came from</h3>
+              <ul className="mt-2 divide-y divide-gray-100 text-sm dark:divide-border">
+                {query.data.bySource.slice(0, 6).map((row) => (
+                  <li key={row.source} className="flex items-baseline justify-between gap-3 py-2">
+                    <span className="min-w-0 truncate text-gray-800 dark:text-foreground">{sourceName(row.source)}</span>
+                    <span className="shrink-0 tabular-nums text-gray-500 dark:text-muted-foreground">
+                      <strong className="font-semibold text-gray-950 dark:text-foreground">{numberFormat.format(row.signups)}</strong> signed up ·{' '}
+                      {row.signups > 0 ? Math.round((row.activated / row.signups) * 100) : 0}% activated
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p className="mt-5 flex items-center gap-2 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-sm text-gray-700 dark:bg-white/5 dark:text-foreground/90">
             <Zap className="h-4 w-4 shrink-0 text-accent2-600" aria-hidden />
             <span>
@@ -108,4 +124,11 @@ export default function FunnelCard() {
       )}
     </section>
   );
+}
+
+// Accounts from before sources were recorded show as "unknown".
+function sourceName(source: string) {
+  if (source === 'unknown') return 'Not recorded (older accounts)';
+  if (source === 'direct') return 'Direct or typed in';
+  return source.charAt(0).toUpperCase() + source.slice(1).replace(/_/g, ' ');
 }

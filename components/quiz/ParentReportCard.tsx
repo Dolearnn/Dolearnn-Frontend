@@ -14,6 +14,7 @@ import {
   quizKeys,
 } from '@/lib/api/quiz';
 import { getLearnerProfile, studentKeys } from '@/lib/api/student';
+import { trackEvent } from '@/lib/api/activity';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.dolearnn.com';
 const WEEK_MS = 7 * 86_400_000;
@@ -150,7 +151,12 @@ export default function ParentReportCard() {
       </pre>
       <div className="mt-4 grid gap-2 sm:flex">
         <Button asChild className="h-12 rounded-2xl bg-[#25D366] px-6 text-[15px] text-white hover:bg-[#1fb857]">
-          <a href={`https://wa.me/?text=${encodeURIComponent(report.text)}`} target="_blank" rel="noreferrer">
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(report.text)}`}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => trackEvent({ event: 'share_sent', what: 'parent_report', channel: 'whatsapp' })}
+          >
             <Send className="mr-2 h-4 w-4" /> Send on WhatsApp
           </a>
         </Button>

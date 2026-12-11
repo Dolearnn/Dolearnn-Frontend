@@ -23,6 +23,7 @@ import {
 } from '@/lib/api/billing';
 import { naira } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { trackEvent } from '@/lib/api/activity';
 
 const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '2349057638887').replace(/\D/g, '');
 
@@ -57,6 +58,19 @@ function PlanContent() {
   const reference = search.get('reference');
   const reason = search.get('reason');
   const query = useQuery({ queryKey: billingKeys.me, queryFn: getMyBilling, staleTime: 30_000 });
+  const offeredPlan = search.get('plan');
+  const onFree = query.data?.plan === 'FREE';
+
+  // The upgrade offer was seen: from a free-limit stop, a renewal reminder's
+  // link, or the plan page itself. Not when coming back from Paystack.
+  useEffect(() => {
+    if (reference || !query.data || (!onFree && !offeredPlan)) return;
+    trackEvent({
+      event: 'upgrade_viewed',
+      where: reason ? `limit_${reason}` : offeredPlan ? 'renewal_link' : 'plan_page',
+      ...(offeredPlan ? { plan: offeredPlan } : {}),
+    });
+  }, [reference, reason, offeredPlan, onFree, query.data]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">

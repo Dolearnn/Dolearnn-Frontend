@@ -15,6 +15,8 @@ import StatTile from '@/components/dashboard/StatTile';
 import FunnelCard from '@/components/admin/FunnelCard';
 import { getImpactReport, impactKeys } from '@/lib/api/reports';
 import { naira } from '@/lib/money';
+import SharedMetrics from '@/components/admin/SharedMetrics';
+import TestAccountsCard from '@/components/admin/TestAccountsCard';
 
 const numberFormat = new Intl.NumberFormat();
 const n = (value: number) => numberFormat.format(value);
@@ -77,12 +79,16 @@ export default function AdminImpactPage() {
         ).toLocaleTimeString()}. Nothing here is estimated or projected.`}
       />
 
+      <SharedMetrics
+        title="This week so far"
+        keys={['learners', 'newSignups', 'activated', 'cameBack', 'weeklyActive', 'freeToPro', 'proRevenue', 'classAttendance', 'renewal', 'scoreChange', 'retakeChange', 'failedActions']}
+      />
+
       <FunnelCard />
 
-      <Section title="Reach">
-        <StatTile icon={Users} label="Accounts registered" value={n(people.families)} />
-        <StatTile icon={Users} label="Learner profiles" value={n(people.learnerProfiles)} />
+      <Section title="Reach" note="All time. Learner counts follow the shared definition above.">
         <StatTile icon={GraduationCap} label="Active teachers" value={n(people.activeTeachers)} />
+        <StatTile icon={Users} label="Tutoring profiles" value={n(people.learnerProfiles)} sub="older tutoring records" />
         <StatTile
           icon={BookOpenCheck}
           label="Published questions"
@@ -92,7 +98,7 @@ export default function AdminImpactPage() {
 
       <Section
         title="Engagement"
-        note="Each learner counts once."
+        note="All time. Each learner counts once; staff, teachers and test accounts are left out."
       >
         <StatTile
           icon={BookOpenCheck}
@@ -114,7 +120,7 @@ export default function AdminImpactPage() {
         />
         <StatTile
           icon={Repeat}
-          label="Came back on another day"
+          label="Practised on 2 or more days"
           value={`${practice.repeatRatePercent}%`}
           sub={`${n(practice.repeatLearners)} of ${n(practice.learnersWhoPractised)} learners`}
         />
@@ -220,10 +226,10 @@ export default function AdminImpactPage() {
         />
       </Section>
 
-      <Section title="Revenue">
+      <Section title="Tutoring money" note="One-to-one lessons only. Pro revenue is in the numbers at the top and on Payments, never mixed with this.">
         <StatTile
           icon={Banknote}
-          label="Total payments recorded"
+          label="Tutoring payments recorded"
           value={naira(revenue.totalRevenue)}
           sub={`${n(revenue.paymentCount)} payments`}
           accent
@@ -234,6 +240,8 @@ export default function AdminImpactPage() {
           value={naira(revenue.teacherPayoutsPaid)}
         />
       </Section>
+
+      <TestAccountsCard />
     </div>
   );
 }

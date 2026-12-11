@@ -12,7 +12,6 @@ import {
   ClipboardList,
   Flag,
   GraduationCap,
-  Users,
   Wallet,
   Zap,
   type LucideIcon,
@@ -34,6 +33,7 @@ import { dailyKeys, getDailyStats, listDailyPool } from '@/lib/api/daily';
 import { displayGrade, displaySubject, type Child, type Session, type Teacher } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { naira } from '@/lib/money';
+import SharedMetrics from '@/components/admin/SharedMetrics';
 
 const EMPTY_STUDENTS: Child[] = [];
 const EMPTY_SESSIONS: Session[] = [];
@@ -241,9 +241,10 @@ export default function AdminHome() {
         )}
       </section>
 
-      <section aria-label="Key numbers" className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <SharedMetrics keys={['learners', 'weeklyActive', 'cameBack', 'proRevenue']} />
+
+      <section aria-label="Tutoring and content" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile icon={Zap} label="Daily quiz" value={dailyToday} sub="played today" />
-        <StatTile icon={Users} label="Learners" value={students.length} sub={`${pending.length} waiting for a teacher`} />
         <StatTile
           icon={GraduationCap}
           label="Teachers"

@@ -107,7 +107,7 @@ export async function getImpactReport() {
 export type FunnelPeriod = 7 | 30 | 90;
 
 export interface FunnelStep {
-  key: 'signedUp' | 'onboarded' | 'firstQuiz' | 'cameBack' | 'tutorRequested';
+  key: 'signedUp' | 'onboarded' | 'activated' | 'cameBack' | 'paid' | 'tutorRequested';
   label: string;
   count: number;
   percentOfSignups: number;
@@ -117,6 +117,8 @@ export interface FunnelReport {
   days: FunnelPeriod;
   since: string;
   steps: FunnelStep[];
+  // The same sign-ups grouped by where they came from (UTM source or referring site).
+  bySource: Array<{ source: string; signups: number; activated: number; cameBack: number; paid: number }>;
   // Guests who played the Daily without an account (yet) in the same period.
   guestDailyPlayers: number;
 }

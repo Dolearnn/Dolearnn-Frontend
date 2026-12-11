@@ -1,8 +1,9 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Toaster } from '@/components/ui/toaster';
+import { rememberSignupSource } from '@/lib/signup-source';
 
 export default function AppProviders({
   children,
@@ -24,6 +25,9 @@ export default function AppProviders({
         },
       }),
   );
+
+  // Remember where a first-time visitor came from, for the sign-up.
+  useEffect(() => rememberSignupSource(), []);
 
   return (
     <QueryClientProvider client={queryClient}>

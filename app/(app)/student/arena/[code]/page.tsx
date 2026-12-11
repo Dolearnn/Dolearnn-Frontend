@@ -31,6 +31,7 @@ import { getQuizAttempt, isIncompleteView, isSubmittedView, quizKeys } from '@/l
 import { formatClock, scoreTone, toneClasses } from '@/lib/quiz';
 import { attemptReviewPath, useLearnerBase, type LearnerBase } from '@/lib/learner-paths';
 import { cn } from '@/lib/utils';
+import { trackEvent } from '@/lib/api/activity';
 
 const SELF = 'self';
 // While waiting for the rival, check every so often. Paused when the tab is hidden.
@@ -67,6 +68,7 @@ function CodeCard({ code, subject }: { code: string; subject: string }) {
             href={`https://wa.me/?text=${encodeURIComponent(shareMessage(code, subject, base))}`}
             target="_blank"
             rel="noreferrer"
+            onClick={() => trackEvent({ event: 'share_sent', what: 'arena_invite', channel: 'whatsapp' })}
           >
             <Share2 className="mr-2 h-4 w-4" /> Send on WhatsApp
           </a>

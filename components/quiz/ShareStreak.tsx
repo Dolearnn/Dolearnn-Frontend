@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { getAuthUser } from '@/lib/api/auth-storage';
 import { getLearnerProfile, studentKeys } from '@/lib/api/student';
+import { trackEvent } from '@/lib/api/activity';
 
 /*
  * "Share your streak", Duolingo-style: draws a branded card (deep navy and
@@ -172,6 +173,7 @@ export default function ShareStreak({
     if (!file) return;
     try {
       await navigator.share({ files: [file], text: message });
+      trackEvent({ event: 'share_sent', what: 'streak_card', channel: 'native' });
     } catch {
       // Cancelled by the learner, or not supported: nothing to do.
     }
@@ -236,7 +238,12 @@ export default function ShareStreak({
             </Button>
           )}
           <Button asChild variant="outline">
-            <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => trackEvent({ event: 'share_sent', what: 'streak_card', channel: 'whatsapp' })}
+            >
               <MessageCircle className="mr-2 h-4 w-4" /> WhatsApp
             </a>
           </Button>

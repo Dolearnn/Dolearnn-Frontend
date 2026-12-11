@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarClock } from 'lucide-react';
 import { ClassRow, JoinButton, classLabel } from '@/components/classes/ClassCards';
@@ -8,6 +9,7 @@ import PageHeader from '@/components/dashboard/PageHeader';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DEPARTMENT_NAMES } from '@/lib/api/billing';
 import { classKeys, classTime, getMyClasses, type MyClasses } from '@/lib/api/classes';
+import { trackEvent } from '@/lib/api/activity';
 
 export default function ClassesPage() {
   const query = useQuery({ queryKey: classKeys.mine, queryFn: getMyClasses, refetchInterval: 60_000 });
@@ -34,6 +36,11 @@ export default function ClassesPage() {
 
 function ClassesContent({ data }: { data: MyClasses }) {
   const { next, upcoming, earlier, isPro, placement } = data;
+
+  // A free learner sees the classes as part of the Pro offer.
+  useEffect(() => {
+    if (!isPro) trackEvent({ event: 'upgrade_viewed', where: 'class_teaser' });
+  }, [isPro]);
   const coreName = placement.core === 'MATHS' ? 'Mathematics' : 'English';
 
   return (
