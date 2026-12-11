@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 175" width="420" height="245" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="300" height="175" fill="#fff" stroke="none"/>
+<text x="150" y="101.5" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<path d="M62,152 V8 M57,16 L62,6 L67,16 M62,150 H285 M275,145 L285,150 L275,155" stroke-width="1.6"/>
+<path d="M62,150 C85,147 105,142 118,133 C140,118 160,103 183,83 C200,68 215,58 240,57 L272,57" stroke-width="1.8"/>
+<path d="M62,57 H240 M62,83 H183 M62,133 H118 M118,133 V150 M183,83 V150 M240,57 V150" stroke-width="1.2" stroke-dasharray="5 3.5"/>
+<text x="3" y="14" fill="#111" stroke="none">growth</text><text x="255" y="166" fill="#111" stroke="none">Time</text>
+<text x="245" y="50" fill="#111" stroke="none">K</text><text x="200" y="83" fill="#111" stroke="none">L</text><text x="148" y="124" fill="#111" stroke="none">M</text><text x="84" y="142" font-size="12" fill="#111" stroke="none">N</text>
+</svg>

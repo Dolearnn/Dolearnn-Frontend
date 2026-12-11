@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 192" width="567" height="268.8" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="405" height="192" fill="#fff" stroke="none"/>
+<text x="202.5" y="110" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<defs><pattern id="dts" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#111" stroke="none"/><circle cx="9" cy="9" r="1.5" fill="#111" stroke="none"/></pattern><pattern id="dsh" width="30" height="22" patternUnits="userSpaceOnUse"><path d="M6 8h12" stroke="#111" stroke-width="2.2"/></pattern></defs>
+<g transform="scale(0.45)" stroke-width="3.556" font-size="28.889">
+<path d="M385 22 C255 80 215 230 345 285"/>
+<path d="M425 22 C555 80 595 230 465 285"/>
+<path d="M384 40 C267 93 232 230 346 283"/>
+<path d="M426 40 C543 93 578 230 464 283"/>
+<path d="M383 59 C279 106 249 230 348 281"/>
+<path d="M427 59 C531 106 561 230 462 281"/>
+<path d="M382 77 C291 119 266 230 349 279"/>
+<path d="M428 77 C519 119 544 230 461 279"/>
+<path d="M381 95 C304 131 284 230 351 276"/>
+<path d="M429 95 C506 131 526 230 459 276"/>
+<path d="M380 113 C316 144 301 230 352 274"/>
+<path d="M430 113 C494 144 509 230 458 274"/>
+<path d="M379 132 C328 157 318 230 354 272"/>
+<path d="M431 132 C482 157 492 230 456 272"/>
+<path d="M378 150 C340 170 335 230 355 270"/>
+<path d="M432 150 C470 170 475 230 455 270"/>
+<path d="M378 152 C345 190 335 245 360 270 L415 270 C430 235 415 195 378 152 Z" fill="#fff"/>
+<path d="M372 195 C365 220 368 245 378 252 C392 247 392 220 372 195 Z"/>
+<path d="M405 252 C402 235 412 225 420 222 C428 232 424 248 414 256 Z" fill="#ddd"/>
+<path d="M335 278 C340 262 400 255 415 272 L412 292 H338 Z" fill="#eee"/>
+<path d="M345 292 C342 310 347 328 345 345"/>
+<path d="M358 292 C355 310 360 328 358 345"/>
+<path d="M372 292 C369 310 374 328 372 345"/>
+<path d="M385 292 C382 310 387 328 385 345"/>
+<path d="M398 292 C395 310 400 328 398 345"/>
+<path d="M408 292 C405 310 410 328 408 345"/>
+<path d="M150 160 L378 155" stroke-width="2.22"/>
+<text x="118" y="168" text-anchor="start" fill="#111" stroke="none" >1</text>
+<path d="M625 125 L535 128" stroke-width="2.22"/>
+<text x="635" y="134" text-anchor="start" fill="#111" stroke="none" >2</text>
+<path d="M645 220 L421 216" stroke-width="2.22"/>
+<text x="655" y="228" text-anchor="start" fill="#111" stroke="none" >3</text>
+<path d="M625 322 L408 314" stroke-width="2.22"/>
+<text x="632" y="330" text-anchor="start" fill="#111" stroke="none" >4</text>
+<path d="M165 285 L335 279" stroke-width="2.22"/>
+<text x="140" y="293" text-anchor="start" fill="#111" stroke="none" >5</text>
+<text x="105" y="395" text-anchor="start" fill="#111" stroke="none" font-size="29">Fig. 2:  Vertical section of onion bulb</text>
+</g>
+</svg>

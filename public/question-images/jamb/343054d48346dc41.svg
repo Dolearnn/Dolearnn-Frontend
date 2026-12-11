@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="560" height="588" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="400" height="420" fill="#fff" stroke="none"/>
+<text x="200" y="224" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111" stroke="none"/></marker><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.8" fill="#555" stroke="none"/><circle cx="4.5" cy="4.5" r="0.8" fill="#555" stroke="none"/></pattern><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#555" stroke-width="1"/></pattern></defs>
+<text x="8" y="28" text-anchor="start" fill="#111" stroke="none" font-weight="700">A</text>
+<line x1="30" y1="28" x2="246" y2="28" stroke-width="1.2" />
+<line x1="30" y1="50" x2="246" y2="50" stroke-width="1.2" />
+<text x="82" y="24" text-anchor="start" fill="#111" stroke="none" font-size="9">Light rays</text>
+<text x="82" y="63" text-anchor="start" fill="#111" stroke="none" font-size="9">from object</text>
+<path d="M92,28 l-7,-3 v6 z M88,50 l7,-3 v6 z" fill="#111" stroke-width="0.5"/>
+<path d="M181,12 Q190,39 181,66 L199,66 Q190,39 199,12 Z" fill="#fff" stroke-width="1.4"/>
+<text x="190" y="82" text-anchor="middle" fill="#111" stroke="none" font-size="9">Lens</text>
+<path d="M232,39 C232,14 262,4 300,4 C350,4 384,22 384,39 C384,58 350,72 300,72 C262,72 232,62 232,39 Z" fill="#fff" stroke-width="1.4"/>
+<ellipse cx="246" cy="39" rx="5" ry="14" fill="#fff" stroke-width="1.2"/>
+<line x1="246" y1="28" x2="252" y2="28" stroke-width="1.2" />
+<line x1="246" y1="50" x2="252" y2="50" stroke-width="1.2" />
+<line x1="252" y1="28" x2="380" y2="34.5" stroke-width="1" stroke-dasharray="5 3"/>
+<line x1="252" y1="50" x2="380" y2="43.5" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="8" y="104" text-anchor="start" fill="#111" stroke="none" font-weight="700">B</text>
+<line x1="30" y1="104" x2="246" y2="104" stroke-width="1.2" />
+<line x1="30" y1="126" x2="246" y2="126" stroke-width="1.2" />
+<text x="82" y="100" text-anchor="start" fill="#111" stroke="none" font-size="9">Light rays</text>
+<text x="82" y="139" text-anchor="start" fill="#111" stroke="none" font-size="9">from object</text>
+<path d="M92,104 l-7,-3 v6 z M88,126 l7,-3 v6 z" fill="#111" stroke-width="0.5"/>
+<path d="M190,88 Q202,115 190,142 Q178,115 190,88 Z" fill="#fff" stroke-width="1.4"/>
+<text x="190" y="158" text-anchor="middle" fill="#111" stroke="none" font-size="9">Lens</text>
+<path d="M232,115 C232,90 262,80 300,80 C350,80 384,98 384,115 C384,134 350,148 300,148 C262,148 232,138 232,115 Z" fill="#fff" stroke-width="1.4"/>
+<ellipse cx="246" cy="115" rx="5" ry="14" fill="#fff" stroke-width="1.2"/>
+<line x1="246" y1="104" x2="252" y2="104" stroke-width="1.2" />
+<line x1="246" y1="126" x2="252" y2="126" stroke-width="1.2" />
+<line x1="252" y1="104" x2="380" y2="124.1" stroke-width="1" stroke-dasharray="5 3"/>
+<line x1="252" y1="126" x2="380" y2="105.9" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="8" y="180" text-anchor="start" fill="#111" stroke="none" font-weight="700">C</text>
+<line x1="30" y1="180" x2="246" y2="180" stroke-width="1.2" />
+<line x1="30" y1="202" x2="246" y2="202" stroke-width="1.2" />
+<text x="82" y="176" text-anchor="start" fill="#111" stroke="none" font-size="9">Light rays</text>
+<text x="82" y="215" text-anchor="start" fill="#111" stroke="none" font-size="9">from object</text>
+<path d="M92,180 l-7,-3 v6 z M88,202 l7,-3 v6 z" fill="#111" stroke-width="0.5"/>
+<path d="M190,164 Q202,191 190,218 Q178,191 190,164 Z" fill="#fff" stroke-width="1.4"/>
+<text x="190" y="234" text-anchor="middle" fill="#111" stroke="none" font-size="9">Lens</text>
+<path d="M232,191 C232,166 262,156 300,156 C350,156 384,174 384,191 C384,210 350,224 300,224 C262,224 232,214 232,191 Z" fill="#fff" stroke-width="1.4"/>
+<ellipse cx="246" cy="191" rx="5" ry="14" fill="#fff" stroke-width="1.2"/>
+<line x1="246" y1="180" x2="252" y2="180" stroke-width="1.2" />
+<line x1="246" y1="202" x2="252" y2="202" stroke-width="1.2" />
+<line x1="252" y1="180" x2="380" y2="191.0" stroke-width="1" stroke-dasharray="5 3"/>
+<line x1="252" y1="202" x2="380" y2="191.0" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="8" y="256" text-anchor="start" fill="#111" stroke="none" font-weight="700">D</text>
+<line x1="30" y1="256" x2="246" y2="256" stroke-width="1.2" />
+<line x1="30" y1="278" x2="246" y2="278" stroke-width="1.2" />
+<text x="82" y="252" text-anchor="start" fill="#111" stroke="none" font-size="9">Light rays</text>
+<text x="82" y="291" text-anchor="start" fill="#111" stroke="none" font-size="9">from object</text>
+<path d="M92,256 l-7,-3 v6 z M88,278 l7,-3 v6 z" fill="#111" stroke-width="0.5"/>
+<path d="M181,240 Q190,267 181,294 L199,294 Q190,267 199,240 Z" fill="#fff" stroke-width="1.4"/>
+<text x="190" y="310" text-anchor="middle" fill="#111" stroke="none" font-size="9">Lens</text>
+<path d="M232,267 C232,242 262,232 300,232 C350,232 384,250 384,267 C384,286 350,300 300,300 C262,300 232,290 232,267 Z" fill="#fff" stroke-width="1.4"/>
+<ellipse cx="246" cy="267" rx="5" ry="14" fill="#fff" stroke-width="1.2"/>
+<line x1="246" y1="256" x2="252" y2="256" stroke-width="1.2" />
+<line x1="246" y1="278" x2="252" y2="278" stroke-width="1.2" />
+<line x1="252" y1="256" x2="380" y2="267.0" stroke-width="1" stroke-dasharray="5 3"/>
+<line x1="252" y1="278" x2="380" y2="267.0" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="8" y="332" text-anchor="start" fill="#111" stroke="none" font-weight="700">E</text>
+<line x1="30" y1="332" x2="246" y2="332" stroke-width="1.2" />
+<line x1="30" y1="354" x2="246" y2="354" stroke-width="1.2" />
+<text x="82" y="328" text-anchor="start" fill="#111" stroke="none" font-size="9">Light rays</text>
+<text x="82" y="367" text-anchor="start" fill="#111" stroke="none" font-size="9">from object</text>
+<path d="M92,332 l-7,-3 v6 z M88,354 l7,-3 v6 z" fill="#111" stroke-width="0.5"/>
+<path d="M181,316 Q190,343 181,370 L199,370 Q190,343 199,316 Z" fill="#fff" stroke-width="1.4"/>
+<text x="190" y="386" text-anchor="middle" fill="#111" stroke="none" font-size="9">Lens</text>
+<path d="M232,343 C232,318 262,308 300,308 C350,308 384,326 384,343 C384,362 350,376 300,376 C262,376 232,366 232,343 Z" fill="#fff" stroke-width="1.4"/>
+<ellipse cx="246" cy="343" rx="5" ry="14" fill="#fff" stroke-width="1.2"/>
+<line x1="246" y1="332" x2="252" y2="332" stroke-width="1.2" />
+<line x1="246" y1="354" x2="252" y2="354" stroke-width="1.2" />
+<line x1="252" y1="332" x2="380" y2="352.1" stroke-width="1" stroke-dasharray="5 3"/>
+<line x1="252" y1="354" x2="380" y2="333.9" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="200" y="414" text-anchor="middle" fill="#111" stroke="none" font-size="14">Fig. 4: Correction of Short Sight</text>
+</svg>

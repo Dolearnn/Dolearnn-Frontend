@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 194" width="567" height="271.6" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="405" height="194" fill="#fff" stroke="none"/>
+<text x="202.5" y="111" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<defs><pattern id="dts" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#111" stroke="none"/><circle cx="9" cy="9" r="1.5" fill="#111" stroke="none"/></pattern><pattern id="dsh" width="30" height="22" patternUnits="userSpaceOnUse"><path d="M6 8h12" stroke="#111" stroke-width="2.2"/></pattern></defs>
+<g transform="scale(0.45)" stroke-width="3.556" font-size="28.889">
+<path d="M133 45 C140 22 185 10 205 30 C215 40 218 55 215 70 L352 248 C362 262 345 276 330 270 L300 262 L160 100 C140 85 125 65 133 45 Z" fill="#fff"/>
+<path d="M357 258 C400 248 560 236 625 230 C640 232 638 248 622 252 C560 262 420 270 362 276 Z" fill="#fff"/>
+<path d="M292 290 C292 272 318 262 332 270 L365 290 H628 L618 308 H300 C292 306 290 298 292 290 Z" fill="#fff"/>
+<path d="M232 118 L500 106" stroke-width="2.22"/>
+<text x="512" y="112" text-anchor="start" fill="#111" stroke="none" font-size="30">X</text>
+<path d="M142 292 L300 274" stroke-width="2.22"/>
+<text x="116" y="302" text-anchor="start" fill="#111" stroke="none" font-size="30">Y</text>
+<text x="42" y="368" text-anchor="start" fill="#111" stroke="none" font-size="30">Fig. 4:  Human arm--- part of skeleton of</text>
+<text x="325" y="412" text-anchor="start" fill="#111" stroke="none" font-size="30">human arm</text>
+</g>
+</svg>

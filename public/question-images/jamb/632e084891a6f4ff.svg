@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 346" width="504" height="484.4" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="360" height="346" fill="#fff" stroke="none"/>
+<text x="180" y="187" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<defs><pattern id="dts" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#111" stroke="none"/><circle cx="9" cy="9" r="1.5" fill="#111" stroke="none"/></pattern><pattern id="dsh" width="30" height="22" patternUnits="userSpaceOnUse"><path d="M6 8h12" stroke="#111" stroke-width="2.2"/></pattern></defs>
+<g transform="scale(0.4)" stroke-width="4" font-size="32.5">
+<path d="M205 40 C190 100 215 150 200 250 C190 350 215 450 200 560 C190 640 215 700 205 750"/>
+<path d="M545 40 C560 100 540 150 565 250 C570 350 545 450 565 560 C570 640 545 700 570 750"/>
+<path d="M235 95 H515 Q530 95 530 110 V690 Q530 705 515 705 H235 Q222 705 222 690 V110 Q222 95 235 95 Z"/>
+<path d="M248 108 H505 Q518 108 518 120 V680 Q518 692 505 692 H248 Q236 692 236 680 V120 Q236 108 248 108 Z"/>
+<path d="M222 95 V50 M530 95 V50 M222 705 V750 M530 705 V750"/>
+<path d="M236 60 H300 M455 60 H518 M236 740 H300 M455 740 H518" stroke-width="1.6"/>
+<ellipse cx="285" cy="75" rx="30" ry="12" fill="#ddd"/><ellipse cx="470" cy="75" rx="30" ry="12" fill="#ddd"/>
+<ellipse cx="285" cy="728" rx="30" ry="12" fill="#ddd"/><ellipse cx="470" cy="728" rx="30" ry="12" fill="#ddd"/>
+<path d="M262 125 L498 185 L498 215 L262 155 Z" fill="#ddd"/>
+<circle cx="300" cy="149" r="9" fill="#fff"/>
+<circle cx="380" cy="169" r="9" fill="#fff"/>
+<circle cx="460" cy="190" r="9" fill="#fff"/>
+<path d="M262 245 L498 305 L498 335 L262 275 Z" fill="#ddd"/>
+<circle cx="300" cy="269" r="9" fill="#fff"/>
+<circle cx="380" cy="289" r="9" fill="#fff"/>
+<circle cx="460" cy="310" r="9" fill="#fff"/>
+<path d="M262 365 L498 425 L498 455 L262 395 Z" fill="#ddd"/>
+<circle cx="300" cy="389" r="9" fill="#fff"/>
+<circle cx="380" cy="409" r="9" fill="#fff"/>
+<circle cx="460" cy="430" r="9" fill="#fff"/>
+<path d="M262 485 L498 545 L498 575 L262 515 Z" fill="#ddd"/>
+<circle cx="300" cy="509" r="9" fill="#fff"/>
+<circle cx="380" cy="529" r="9" fill="#fff"/>
+<circle cx="460" cy="550" r="9" fill="#fff"/>
+<path d="M262 595 L498 655 L498 685 L262 625 Z" fill="#ddd"/>
+<circle cx="300" cy="619" r="9" fill="#fff"/>
+<circle cx="380" cy="639" r="9" fill="#fff"/>
+<circle cx="460" cy="660" r="9" fill="#fff"/>
+<path d="M365 335 L272 300 M365 335 L478 300 M365 335 L275 400 M365 335 L470 410" stroke-width="1.4"/>
+<circle cx="365" cy="335" r="20" fill="#fff"/><circle cx="365" cy="335" r="11" fill="#333"/>
+<path d="M640 140 L566 140" stroke-width="2.50"/>
+<text x="655" y="150" text-anchor="start" fill="#111" stroke="none" font-size="34">X</text>
+<text x="510" y="832" text-anchor="middle" fill="#111" stroke="none" font-size="38" font-weight="700">Fig. 1</text>
+</g>
+</svg>

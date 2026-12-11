@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="420" height="280" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="300" height="200" fill="#fff" stroke="none"/>
+<text x="150" y="114" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<circle cx="135" cy="74" r="54" stroke-width="1.8"/>
+<path d="M189.0 72.0 L195.1 80.2" stroke-width="1.2"/>
+<path d="M185.1 94.1 L187.2 103.9" stroke-width="1.2"/>
+<path d="M176.1 109.0 L175.5 119.7" stroke-width="1.2"/>
+<path d="M166.2 118.1 L163.2 128.7" stroke-width="1.2"/>
+<path d="M149.5 126.0 L143.1 134.8" stroke-width="1.2"/>
+<path d="M130.4 127.8 L121.6 132.8" stroke-width="1.2"/>
+<path d="M108.7 121.2 L97.3 123.8" stroke-width="1.2"/>
+<path d="M96.5 111.9 L86.2 110.1" stroke-width="1.2"/>
+<path d="M83.8 91.1 L73.2 85.4" stroke-width="1.2"/>
+<path d="M81.0 73.1 L74.6 64.5" stroke-width="1.2"/>
+<path d="M86.3 50.6 L85.0 40.6" stroke-width="1.2"/>
+<path d="M96.4 36.3 L97.8 25.8" stroke-width="1.2"/>
+<path d="M104.6 29.4 L108.3 19.9" stroke-width="1.2"/>
+<path d="M123.5 21.2 L130.3 11.7" stroke-width="1.2"/>
+<path d="M140.8 20.3 L150.1 14.1" stroke-width="1.2"/>
+<path d="M163.3 28.0 L174.0 27.0" stroke-width="1.2"/>
+<path d="M176.7 39.7 L186.4 42.6" stroke-width="1.2"/>
+<path d="M183.8 50.9 L192.9 56.0" stroke-width="1.2"/>
+<ellipse cx="137" cy="76" rx="18" ry="21" stroke-width="1.5"/>
+<path d="M126 66 L148 86 M148 66 L126 86" stroke-width="3"/>
+<circle cx="137" cy="76" r="3" fill="#bbb" stroke-width="1"/>
+<circle cx="137" cy="62" r="3.6" fill="#ddd" stroke-width="1"/>
+<circle cx="146" cy="76" r="3.6" fill="#ddd" stroke-width="1"/>
+<circle cx="137" cy="90" r="3.6" fill="#ddd" stroke-width="1"/>
+<circle cx="128" cy="76" r="3.6" fill="#ddd" stroke-width="1"/>
+<path d="M225 55 L140 55" stroke-width="1"/>
+<text x="228" y="59" fill="#111" stroke="none" font-size="13" text-anchor="start" >I</text>
+<path d="M189 67 L197 63" stroke-width="1.2"/>
+<path d="M225 67 L197 67" stroke-width="1"/>
+<text x="228" y="71" fill="#111" stroke="none" font-size="13" text-anchor="start" >II</text>
+<path d="M225 83 L147 83" stroke-width="1"/>
+<text x="228" y="87" fill="#111" stroke="none" font-size="13" text-anchor="start" >III</text>
+<path d="M131 86 L131 146" stroke-width="1"/>
+<path d="M131 146 L225 146" stroke-width="1"/>
+<text x="228" y="150" fill="#111" stroke="none" font-size="13" text-anchor="start" >IV</text>
+
+</svg>

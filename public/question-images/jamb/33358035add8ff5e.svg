@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="420" height="280" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="300" height="200" fill="#fff" stroke="none"/>
+<text x="150" y="114" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<path d="M78 52 C58 62 64 102 90 120 C102 130 112 132 117 127 C125 132 142 126 152 113 C172 92 168 62 150 46 C140 40 130 42 124 46 L110 46 C102 41 90 42 78 52 Z" fill="#eee"/>
+<path d="M108 46 C106 36 100 28 90 24 C100 20 114 22 122 28 C126 34 126 40 124 46" />
+<path d="M86 58 C74 68 78 98 96 113 C106 121 114 123 117 119 C124 123 136 117 144 107 C158 91 156 68 144 56 C136 50 130 52 124 54 L110 54 C102 50 94 50 86 58 Z" fill="#fff" stroke-width="1.2"/>
+<path d="M92 66 C86 80 90 98 102 108" stroke-width="0.8"/>
+<path d="M100 62 C92 78 94 96 104 110" stroke-width="0.8"/>
+<path d="M142 62 C150 76 150 92 140 106" stroke-width="0.8"/>
+<path d="M136 60 C146 72 146 90 136 108" stroke-width="0.8"/>
+<path d="M96 100 C100 110 108 116 114 116" stroke-width="0.8"/>
+<path d="M138 100 C134 110 126 116 120 116" stroke-width="0.8"/>
+<circle cx="117" cy="85" r="28" stroke-width="2.6" fill="#fff"/>
+<circle cx="117" cy="85" r="23" fill="#e2e2e2" stroke-width="1"/>
+<circle cx="117" cy="85" r="15" fill="#fff" stroke-width="1.2"/>
+<path d="M240 60 L160 60" stroke-width="1"/>
+<text x="243" y="64" fill="#111" stroke="none" font-size="13" text-anchor="start" >I</text>
+<path d="M240 71 L152 71" stroke-width="1"/>
+<text x="243" y="75" fill="#111" stroke="none" font-size="13" text-anchor="start" >II</text>
+<path d="M240 93 L143 93" stroke-width="1"/>
+<text x="243" y="97" fill="#111" stroke="none" font-size="13" text-anchor="start" >III</text>
+<path d="M117 85 L117 140" stroke-width="1"/>
+<path d="M117 140 L240 140" stroke-width="1"/>
+<text x="243" y="144" fill="#111" stroke="none" font-size="13" text-anchor="start" >IV</text>
+
+</svg>

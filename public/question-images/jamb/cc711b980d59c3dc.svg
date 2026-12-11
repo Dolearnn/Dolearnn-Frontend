@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 414 243" width="579.6" height="340.2" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="414" height="243" fill="#fff" stroke="none"/>
+<text x="207" y="135.5" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<defs><pattern id="dts" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#111" stroke="none"/><circle cx="9" cy="9" r="1.5" fill="#111" stroke="none"/></pattern><pattern id="dsh" width="30" height="22" patternUnits="userSpaceOnUse"><path d="M6 8h12" stroke="#111" stroke-width="2.2"/></pattern></defs>
+<g transform="scale(0.46)" stroke-width="3.478" font-size="28.261">
+<rect x="235" y="200" width="260" height="205" fill="url(#dsh)" stroke="none"/>
+<path d="M228 150 H238 M492 150 H502 M235 150 V405 H495 V150"/>
+<path d="M235 200 H335 M380 200 H495" stroke-width="2"/>
+<path d="M335 0 V230 M380 0 V230" fill="none"/>
+<rect x="337" y="0" width="42" height="232" fill="#fff" stroke="none"/>
+<circle cx="357" cy="280" r="55" fill="#fff" stroke="none"/>
+<rect x="337" y="148" width="42" height="84" fill="url(#dts)" stroke="none"/>
+<circle cx="357" cy="280" r="54" fill="url(#dts)" stroke="none"/>
+<circle cx="357" cy="283" r="30" fill="#fff" stroke="none"/>
+<path d="M335 0 V230 M380 0 V230"/>
+<path d="M335 230 A55 55 0 1 0 380 230"/>
+<path d="M337 148 H378" stroke-width="2"/>
+<path d="M330 332 L316 346 H402 L388 332"/><path d="M324 338 H394" stroke-width="5"/>
+<text x="357" y="292" text-anchor="middle" fill="#111" stroke="none" font-size="30">X</text>
+<rect x="335" y="356" width="44" height="40" fill="#fff" stroke="none"/>
+<text x="357" y="386" text-anchor="middle" fill="#111" stroke="none" font-size="30">Y</text>
+<text x="525" y="298" text-anchor="start" fill="#111" stroke="none" font-size="28">Semi permeable</text>
+<text x="525" y="340" text-anchor="start" fill="#111" stroke="none" font-size="28">membrane</text>
+<path d="M520 324 L394 338" stroke-width="2.17"/>
+<text x="40" y="492" text-anchor="start" fill="#111" stroke="none" font-size="30">Fig. 2:  Experiment to demonstrate osmosis</text>
+</g>
+</svg>

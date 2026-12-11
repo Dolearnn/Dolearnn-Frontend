@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 175" width="406" height="245" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="290" height="175" fill="#fff" stroke="none"/>
+<text x="145" y="101.5" text-anchor="middle" font-size="28" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<path d="M165,35 C155,55 148,75 150,95 C152,110 158,120 163,130 L170,130 C166,122 162,110 160,95 C158,75 162,55 170,38 Z" fill="#ddd" stroke-width="1.4"/>
+<path d="M212,35 C222,55 228,75 226,95 C224,110 218,120 213,130 L206,130 C210,122 214,110 216,95 C218,75 214,55 206,38 Z" fill="#ddd" stroke-width="1.4"/>
+<path d="M156,64 l2,2 M153,82 l2,2 M157,102 l2,2 M222,64 l-2,2 M224,82 l-2,2 M219,104 l-2,2" stroke-width="1.2"/>
+<path d="M158,68 C158,62 162,60 168,66 C176,76 190,80 198,78 C206,76 210,68 213,62 C220,70 222,90 217,98 C212,104 200,100 188,100 C176,100 166,104 160,98 C155,90 155,76 158,68 Z" fill="#111" stroke-width="1"/>
+<path d="M168,74 C180,84 200,84 210,74" stroke="#fff" stroke-width="1.5"/>
+<path d="M168,92 C180,98 200,98 208,92" stroke="#fff" stroke-width="1.3"/>
+<path d="M168,104 C180,108 200,108 210,104" stroke-width="1.2"/>
+<text x="78" y="53" font-size="13" fill="#111" stroke="none">1</text><path d="M88,48 L159,48" stroke-width="1"/>
+<text x="78" y="66" font-size="13" fill="#111" stroke="none">2</text><path d="M88,62 L183,62" stroke-width="1"/><path d="M183,62 L183,80" stroke-width="1"/>
+<text x="78" y="91" font-size="13" fill="#111" stroke="none">3</text><path d="M88,85 L158,85" stroke-width="1"/>
+<text x="78" y="120" font-size="13" fill="#111" stroke="none">4</text><path d="M88,116 L182,116" stroke-width="1"/>
+</svg>

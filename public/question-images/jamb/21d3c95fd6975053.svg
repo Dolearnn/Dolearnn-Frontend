@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 190" width="602" height="266" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="430" height="190" fill="#fff" stroke="none"/>
+<text x="215" y="109" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#111" stroke="none"/></marker></defs>
+<g transform="translate(-30,-12) scale(0.4)" stroke-width="4.0"><g id="rs">
+<path d="M925 262 C900 238 840 170 772 128 C730 100 680 82 642 80 C626 92 616 120 612 150" stroke-width="4.0"/>
+<ellipse cx="765" cy="124" rx="12" ry="9" fill="#111" stroke="none"/>
+<path d="M612 135 C598 160 598 200 612 232" stroke-width="4.0"/>
+<ellipse cx="612" cy="130" rx="9" ry="12" fill="#111" stroke="none"/>
+<path d="M612 234 C700 254 800 268 880 288 C878 320 862 340 850 358" stroke-width="4.0"/>
+<ellipse cx="612" cy="236" rx="10" ry="9" fill="#111" stroke="none"/>
+<path d="M915 190 L985 172 L1000 300 L925 335 Z" fill="#fff" stroke-width="3.5"/>
+<path d="M928 215 L990 200 M930 245 L992 232 M932 275 L995 262 M935 305 L997 292 M945 195 L952 328 M965 190 L972 318 M985 180 L990 300" stroke-width="2.2"/>
+<path d="M770 370 L860 350 L868 395 L778 412 Z" fill="#fff" stroke-width="3.5"/>
+<path d="M790 372 L796 410 M815 366 L820 406 M840 358 L845 400 M772 388 L864 370" stroke-width="2.2"/>
+</g><use href="#rs" transform="translate(1070,0) scale(-1,1)"/><path d="M440 70 C470 40 515 50 535 80 C555 50 600 40 625 70 C660 100 680 180 665 240 C655 300 620 335 590 325 C570 320 556 300 548 262 C540 300 520 322 495 325 C460 330 440 290 432 240 C425 180 430 100 440 70 Z" fill="#fff" stroke-width="4.0"/><path d="M520 110 C540 90 560 100 565 110 C590 80 640 100 640 150 C640 200 610 250 560 245 C545 250 530 250 515 245 C470 250 430 200 430 150 C430 100 480 80 505 110 Z" fill="#eee" stroke-width="2.5" transform="translate(0,0) scale(1)" opacity="0"/><ellipse cx="535" cy="165" rx="9" ry="12" fill="#fff" stroke-width="3.2"/><use href="#rs"/><use href="#rs" transform="translate(1070,0) scale(-1,1)"/><line x1="700" y1="92" x2="1020" y2="92" stroke-width="2.5"/><text x="1040" y="98" text-anchor="middle" font-size="32.5" fill="#111" stroke="none">1</text><line x1="612" y1="176" x2="1020" y2="152" stroke-width="2.5"/><text x="1040" y="158" text-anchor="middle" font-size="32.5" fill="#111" stroke="none">2</text><line x1="535" y1="214" x2="1020" y2="214" stroke-width="2.5"/><text x="1040" y="220" text-anchor="middle" font-size="32.5" fill="#111" stroke="none">3</text><line x1="830" y1="300" x2="1020" y2="360" stroke-width="2.5"/><text x="1040" y="366" text-anchor="middle" font-size="32.5" fill="#111" stroke="none">4</text><text x="535" y="425" text-anchor="middle" font-size="32.5" fill="#111" stroke="none">A reflex arc.</text></g>
+</svg>

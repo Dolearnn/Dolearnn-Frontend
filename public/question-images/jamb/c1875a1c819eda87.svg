@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 215" width="546" height="301" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="390" height="215" fill="#fff" stroke="none"/>
+<text x="195" y="121.5" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<path d="M4,66 C60,76 120,70 200,70 C260,70 300,72 340,66 L385,60 M4,78 C60,86 140,82 200,81 C260,82 300,82 340,78 L385,72"/>
+<path d="M4,86 C80,92 140,89 200,89 C260,89 300,90 330,87 L385,82" stroke-width="1.2"/>
+<path d="M4,184 C80,186 140,184 200,185 C260,185 320,186 385,182 M4,190 C80,192 200,192 385,188 M4,197 C80,199 200,198 385,194"/>
+<path d="M48,86 V186 M54,86 V186 M321,86 V186 M327,86 V186"/>
+<rect x="56" y="97" width="264" height="78" rx="4" stroke-width="1.2"/>
+<path d="M112,171 C112,140 118,112 128,100 C140,100 140,125 134,150 C130,165 122,172 112,171 Z" stroke-width="1.2"/><path d="M142,172 C146,150 154,128 166,112 C176,114 172,140 166,160 C160,172 152,176 142,172 Z" stroke-width="1.2"/><path d="M205,175 C210,155 214,130 224,114 C236,116 236,140 230,160 C224,174 214,178 205,175 Z" stroke-width="1.2"/><path d="M268,172 C270,150 276,128 286,110 C298,112 298,138 292,158 C288,170 278,176 268,172 Z" stroke-width="1.2"/><path d="M190,141 L150,112" stroke-width="0.9"/><path d="M190,141 L170,108" stroke-width="0.9"/><path d="M190,141 L215,110" stroke-width="0.9"/><path d="M190,141 L240,118" stroke-width="0.9"/><path d="M190,141 L250,160" stroke-width="0.9"/><path d="M190,141 L215,168" stroke-width="0.9"/><path d="M190,141 L165,165" stroke-width="0.9"/><path d="M190,141 L135,140" stroke-width="0.9"/><path d="M190,141 L262,135" stroke-width="0.9"/>
+<ellipse cx="190" cy="141" rx="9" ry="5" fill="#111" transform="rotate(-15 190 141)"/>
+<g fill="#111" stroke="none"><circle cx="122" cy="112" r="1.8"/><circle cx="121" cy="135" r="1.8"/><circle cx="125" cy="150" r="1.8"/><circle cx="152" cy="122" r="1.8"/><circle cx="160" cy="142" r="1.8"/><circle cx="215" cy="128" r="1.8"/><circle cx="220" cy="150" r="1.8"/><circle cx="222" cy="165" r="1.8"/><circle cx="280" cy="130" r="1.8"/><circle cx="284" cy="150" r="1.8"/><circle cx="276" cy="160" r="1.8"/><circle cx="290" cy="122" r="1.8"/></g>
+<path d="M8,97 C22,98 28,110 22,125 C28,140 22,160 10,172" stroke-width="1.2"/>
+<path d="M334,100 C350,100 362,104 372,110 C376,125 368,140 350,145 C340,150 335,160 340,170" stroke-width="1.2"/>
+<path d="M346,124 C356,118 366,122 368,128 M346,160 C356,154 366,158 368,166" stroke-width="1.1"/>
+<path stroke-width="1" d="M56,54 L56,78"/><path stroke-width="1" d="M126,50 L126,100"/><path stroke-width="1" d="M182,48 L182,89"/><path stroke-width="1" d="M247,45 L247,130"/><path stroke-width="1" d="M277,45 L277,143 L196,143"/>
+<g fill="#111" stroke="none"><text x="52" y="46">I</text><text x="120" y="42">II</text><text x="175" y="40">III</text><text x="239" y="38">IV</text><text x="273" y="38">V</text></g>
+</svg>

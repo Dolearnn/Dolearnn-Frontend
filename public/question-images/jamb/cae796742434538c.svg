@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 158" width="567" height="221.2" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="405" height="158" fill="#fff" stroke="none"/>
+<text x="202.5" y="93" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<defs><pattern id="dts" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#111" stroke="none"/><circle cx="9" cy="9" r="1.5" fill="#111" stroke="none"/></pattern><pattern id="dsh" width="30" height="22" patternUnits="userSpaceOnUse"><path d="M6 8h12" stroke="#111" stroke-width="2.2"/></pattern></defs>
+<g transform="scale(0.45)" stroke-width="3.556" font-size="28.889">
+<path d="M330 55 C360 10 440 8 480 35 C495 80 490 140 450 210 C430 250 410 270 385 285 C360 285 345 270 345 250 C335 200 320 100 330 55 Z"/>
+<path d="M330 55 C360 10 440 8 480 35 C485 50 480 65 470 75 L360 225 C350 190 322 100 330 55 Z" fill="url(#dts)"/>
+<path d="M470 75 L360 225 M480 90 L372 237"/>
+<path d="M440 135 C455 145 460 190 448 215 C440 235 410 240 405 220 C400 195 425 140 440 135 Z" fill="#fff"/>
+<path d="M437 160 C445 175 440 205 432 215 M428 175 C426 195 425 210 424 220"/>
+<path d="M395 215 C392 240 410 252 425 240 C430 232 428 225 425 222" fill="#fff"/>
+<path d="M372 281 V293 H408 V282 M380 281 V293 M390 281 V293 M400 281 V293"/>
+<path d="M265 52 L326 52" stroke-width="2.22"/>
+<text x="240" y="58" text-anchor="start" fill="#111" stroke="none" >1</text>
+<path d="M268 95 L375 92" stroke-width="2.22"/>
+<text x="240" y="102" text-anchor="start" fill="#111" stroke="none" >2</text>
+<path d="M540 203 L432 205" stroke-width="2.22"/>
+<text x="548" y="210" text-anchor="start" fill="#111" stroke="none" >3</text>
+<path d="M270 222 L362 222" stroke-width="2.22"/>
+<text x="255" y="230" text-anchor="start" fill="#111" stroke="none" >4</text>
+<path d="M280 282 L372 283" stroke-width="2.22"/>
+<text x="260" y="290" text-anchor="start" fill="#111" stroke="none" >5</text>
+<text x="140" y="330" text-anchor="start" fill="#111" stroke="none" font-size="30">Vertical section of a maize grain</text>
+</g>
+</svg>

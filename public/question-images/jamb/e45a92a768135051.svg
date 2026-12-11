@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 215" width="490" height="301" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="350" height="215" fill="#fff" stroke="none"/>
+<text x="175" y="121.5" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<path d="M177,28 C173,31 171,50 169,72 C167,100 160,116 143,120 L84,126 C82,128 83,129 87,129 L130,139 C138,150 148,160 160,164 L182,169 C196,167 206,160 212,147 L216,139 L283,138 C285,136 283,134 280,133 L222,122 C203,115 195,105 191,85 C188,60 184,32 177,28 Z"/>
+<ellipse cx="178" cy="129" rx="23" ry="7" stroke-width="1.3"/>
+<path d="M177,32 V116" stroke-width="1"/>
+<path d="M171,120 L189,120 L180,110 Z" fill="#111"/>
+<ellipse cx="177" cy="29" rx="4" ry="3.5" fill="#111"/>
+<ellipse cx="134" cy="136" rx="5" ry="3" fill="#111"/><ellipse cx="223" cy="138" rx="5" ry="3" fill="#111"/>
+<ellipse cx="180" cy="160" rx="11" ry="3" stroke-width="1.2"/>
+<path stroke-width="1" d="M181,30 L240,30"/><path stroke-width="1" d="M201,97 L201,128"/><path stroke-width="1" d="M201,97 L279,97"/><path stroke-width="1" d="M284,138 L316,138"/><path stroke-width="1" d="M181,158 L181,184"/><path stroke-width="1" d="M181,184 L284,184"/>
+<g fill="#111" stroke="none"><text x="244" y="34">I</text><text x="283" y="101">II</text><text x="320" y="142">III</text><text x="288" y="188">IV</text></g>
+</svg>

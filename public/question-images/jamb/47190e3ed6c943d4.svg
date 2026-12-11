@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 185" width="420" height="259" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="300" height="185" fill="#fff" stroke="none"/>
+<text x="150" y="106.5" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<path d="M93,74 C88,50 100,30 122,24 C132,21 140,25 143,31 C146,25 156,21 168,24 C190,30 202,50 201,72" stroke-width="1.6"/>
+<path d="M99,72 C97,54 107,40 123,33 C131,31 137,33 140,38 M147,38 C150,33 158,31 166,33 C182,40 195,54 195,72" stroke-width="1.4"/>
+<path d="M138,32 C134,42 146,46 150,40 C152,35 147,33 145,37" stroke-width="1.4"/>
+<path d="M110,57 C110,66 118,70 124,66 C128,62 124,58 120,60 M108,57 C106,50 110,52 112,57" stroke-width="1.4"/>
+<path d="M180,56 C182,64 178,70 170,68 C166,64 168,58 172,60 M182,56 C185,50 180,50 180,55" stroke-width="1.4"/>
+<path d="M93,74 C100,78 112,80 130,83 L160,83 C178,80 192,78 201,72" stroke-width="1.5"/>
+<path d="M108,70 C125,84 160,86 182,72" stroke-width="1.4" fill="none"/>
+<path d="M93,74 C94,95 110,115 125,128 C132,134 135,136 143,136 C152,136 158,132 164,126 C182,112 200,92 201,72" stroke-width="1.6"/>
+<path d="M108,76 C112,98 120,115 127,128 M180,76 C178,98 174,115 163,127" stroke-width="1.3"/>
+<path d="M66,77 L111,71" stroke-width="1"/><text x="20" y="82" font-size="13" fill="#111" stroke="none">Placenta</text>
+<text x="83" y="155" font-size="13" fill="#111" stroke="none">Transverse section of an</text><text x="83" y="171" font-size="13" fill="#111" stroke="none">ovary</text>
+</svg>

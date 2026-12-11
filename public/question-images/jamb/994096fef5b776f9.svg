@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 190" width="392" height="266" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="280" height="190" fill="#fff" stroke="none"/>
+<text x="140" y="109" text-anchor="middle" font-size="28" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<ellipse cx="140" cy="92" rx="58" ry="78" stroke-width="1.6"/>
+<path d="M140,24 C100,70 100,115 140,160" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>
+<path d="M140,24 C122,70 124,115 140,160" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>
+<path d="M140,24 C158,70 156,115 140,160" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>
+<path d="M140,24 C180,70 180,115 140,160" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>
+<path d="M109,64 L113,58 L117,64" stroke-width="1.4"/>
+<path d="M121,62 L125,56 L129,62" stroke-width="1.4"/>
+<path d="M151,62 L155,56 L159,62" stroke-width="1.4"/>
+<path d="M163,64 L167,58 L171,64" stroke-width="1.4"/>
+<path d="M109,120 L113,126 L117,120" stroke-width="1.4"/>
+<path d="M121,122 L125,128 L129,122" stroke-width="1.4"/>
+<path d="M151,122 L155,128 L159,122" stroke-width="1.4"/>
+<path d="M163,120 L167,126 L171,120" stroke-width="1.4"/>
+<text x="140" y="180" text-anchor="middle" font-size="13" fill="#111" stroke="none">Cell division</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="420" height="280" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="300" height="200" fill="#fff" stroke="none"/>
+<text x="150" y="114" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<rect x="108" y="16" width="14" height="11" fill="#ddd" stroke-width="1.4"/>
+<path d="M115 4 L115 60" stroke-width="1.6"/>
+<path d="M110 28 L110 33 L80 47 L80 113 M120 28 L120 33 L150 47 L150 113" />
+<path d="M79 113 Q115 121 151 113 M79 119 Q115 127 151 119" stroke-width="1.2"/>
+<path d="M79 119 L113 137 M151 119 L120 137" />
+<path d="M113 137 L113 140 M120 137 L120 140" stroke-width="1"/>
+<path d="M116 140 L116 156 L121 164 L117 170" stroke-width="1.2"/>
+<rect x="111" y="42" width="8" height="12" fill="#111" stroke="none"/>
+<path d="M115 60 C113 66 108 68 106 72 M115 60 C117 66 122 68 124 72" />
+<path d="M106 70 C98 72 96 84 100 92 C106 94 110 82 106 70 Z" fill="#ddd" stroke-width="1.2"/>
+<path d="M124 70 C132 72 134 82 130 92 C124 94 120 82 124 70 Z" fill="#ddd" stroke-width="1.2"/>
+<path d="M187 8 L116 8" stroke-width="1"/>
+<text x="190" y="12" fill="#111" stroke="none" font-size="11" text-anchor="start" >Glass tubing</text>
+<path d="M195 50 L119 50" stroke-width="1"/>
+<text x="198" y="54" fill="#111" stroke="none" font-size="11" text-anchor="start" >Rubber tubing</text>
+<path d="M198 88 L150 88" stroke-width="1"/>
+<text x="201" y="92" fill="#111" stroke="none" font-size="11" text-anchor="start" >Bell jar</text>
+<path d="M208 126 L134 126" stroke-width="1"/>
+<text x="211" y="130" fill="#111" stroke="none" font-size="11" text-anchor="start" >Rubber sheet</text>
+<path d="M205 150 L117 150" stroke-width="1"/>
+<text x="208" y="154" fill="#111" stroke="none" font-size="11" text-anchor="start" >thread</text>
+
+</svg>
