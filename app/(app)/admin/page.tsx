@@ -32,9 +32,11 @@ import { cn } from '@/lib/utils';
 import { naira } from '@/lib/money';
 import FunnelCard from '@/components/admin/FunnelCard';
 import SharedMetrics from '@/components/admin/SharedMetrics';
+import StudentsToWatch from '@/components/admin/StudentsToWatch';
 import WeekComparison from '@/components/admin/WeekComparison';
 import WeeklyChart from '@/components/admin/WeeklyChart';
 import { getMetrics, metricKeys } from '@/lib/api/metrics';
+import { getWatchList, watchKeys } from '@/lib/api/watch';
 
 const EMPTY_STUDENTS: Child[] = [];
 const EMPTY_SESSIONS: Session[] = [];
@@ -67,6 +69,8 @@ export default function AdminHome() {
     staleTime: 60_000,
   });
   const month = new Date().toISOString().slice(0, 7);
+
+  const watchQuery = useQuery({ queryKey: watchKeys.list, queryFn: getWatchList, staleTime: 60_000 });
 
   const studentsQuery = useQuery({ queryKey: adminKeys.students, queryFn: listAdminStudents });
   const sessionsQuery = useQuery({ queryKey: adminKeys.sessions, queryFn: listAdminSessions });
@@ -209,11 +213,13 @@ export default function AdminHome() {
   }
 
   const activeToday = metricsQuery.data?.activeToday;
+  const toWatch = watchQuery.data?.students.length ?? 0;
+  const watching = toWatch > 0 ? `${toWatch} to watch; ` : '';
   const waiting = tasks.length === 0 ? 'nothing is waiting for you' : `${plural(tasks.length, 'thing needs', 'things need')} you`;
   const summary =
     activeToday === undefined
       ? 'How students are doing, and what needs you.'
-      : `${plural(activeToday, 'student')} active today; ${waiting}.`;
+      : `${plural(activeToday, 'student')} active today; ${watching}${waiting}.`;
 
   // Tutoring stays one line; it has its own pages.
   const tutoring =
@@ -306,6 +312,8 @@ export default function AdminHome() {
         <FunnelCard />
         <WeeklyChart period={period} />
       </div>
+
+      <StudentsToWatch />
 
       <section
         aria-labelledby="money-line-title"
