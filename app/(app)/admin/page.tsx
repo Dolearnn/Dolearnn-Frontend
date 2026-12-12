@@ -1,23 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   CalendarClock,
-  CalendarDays,
   CalendarX2,
   CheckCircle2,
   ClipboardList,
   Flag,
-  GraduationCap,
   Wallet,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
 import PageHeader from '@/components/dashboard/PageHeader';
-import StatTile from '@/components/dashboard/StatTile';
 import { DashboardHomeSkeleton } from '@/components/dashboard/Skeletons';
 import {
   adminKeys,
@@ -33,7 +30,11 @@ import { dailyKeys, getDailyStats, listDailyPool } from '@/lib/api/daily';
 import { displayGrade, displaySubject, type Child, type Session, type Teacher } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { naira } from '@/lib/money';
+import FunnelCard from '@/components/admin/FunnelCard';
 import SharedMetrics from '@/components/admin/SharedMetrics';
+import WeekComparison from '@/components/admin/WeekComparison';
+import WeeklyChart from '@/components/admin/WeeklyChart';
+import { getMetrics, metricKeys } from '@/lib/api/metrics';
 
 const EMPTY_STUDENTS: Child[] = [];
 const EMPTY_SESSIONS: Session[] = [];
@@ -52,7 +53,19 @@ function plural(count: number, one: string, many = `${one}s`) {
   return `${count} ${count === 1 ? one : many}`;
 }
 
+// On a Monday there is too little of "this week" to read, so the page opens on
+// the last full week.
+function isMondayInLagos() {
+  return new Date().toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'Africa/Lagos' }) === 'Mon';
+}
+
 export default function AdminHome() {
+  const [period, setPeriod] = useState<'week' | 'last_week'>(() => (isMondayInLagos() ? 'last_week' : 'week'));
+  const metricsQuery = useQuery({
+    queryKey: metricKeys.report(period),
+    queryFn: () => getMetrics(period),
+    staleTime: 60_000,
+  });
   const month = new Date().toISOString().slice(0, 7);
 
   const studentsQuery = useQuery({ queryKey: adminKeys.students, queryFn: listAdminStudents });
@@ -195,9 +208,23 @@ export default function AdminHome() {
     });
   }
 
+  const activeToday = metricsQuery.data?.activeToday;
+  const waiting = tasks.length === 0 ? 'nothing is waiting for you' : `${plural(tasks.length, 'thing needs', 'things need')} you`;
+  const summary =
+    activeToday === undefined
+      ? 'How students are doing, and what needs you.'
+      : `${plural(activeToday, 'student')} active today; ${waiting}.`;
+
+  // Tutoring stays one line; it has its own pages.
+  const tutoring =
+    activeTeachers.length === 0 && sessions.length === 0
+      ? 'none yet.'
+      : `${plural(activeTeachers.length, 'teacher')}, ${plural(upcoming.length, 'session')} coming up, ${completed.length} completed worth ${naira(sessionValue)}.`;
+  const proRevenue = metricsQuery.data?.current.values.proRevenue.value;
+
   return (
     <div className="space-y-8">
-      <PageHeader title="Overview" description="What needs you first, then how things are going." />
+      <PageHeader title="Overview" description={summary} />
 
       <section aria-labelledby="todo-heading">
         <h2 id="todo-heading" className="mb-3 font-display text-lg font-bold text-gray-950 dark:text-foreground">
@@ -241,114 +268,67 @@ export default function AdminHome() {
         )}
       </section>
 
-      <SharedMetrics keys={['learners', 'weeklyActive', 'cameBack', 'proRevenue']} />
-
-      <section aria-label="Tutoring and content" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile icon={Zap} label="Daily quiz" value={dailyToday} sub="played today" />
-        <StatTile
-          icon={GraduationCap}
-          label="Teachers"
-          value={activeTeachers.length}
-          sub={`${teachers.length - activeTeachers.length} terminated`}
-        />
-        <StatTile
-          icon={CalendarDays}
-          label="Sessions"
-          value={sessions.length}
-          sub={`${completed.length} completed · ${upcoming.length} upcoming`}
-        />
-        <StatTile icon={Wallet} label="Session value" value={naira(sessionValue)} sub="completed classes" />
-      </section>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section>
-          <SectionHeading title="Next sessions" href="/admin/sessions" link="View all" />
-          <div className="space-y-3">
-            {upcoming.slice(0, 4).map((s) => (
-              <div
-                key={s.id}
-                className="rounded-3xl border border-gray-200/80 bg-white dark:border-border dark:bg-card p-4"
-              >
-                <p className="font-semibold text-gray-900 dark:text-foreground">
-                  {s.subject} · {s.teacherName ?? 'Teacher'}
-                </p>
-                <p className="mt-1 text-xs text-gray-500 dark:text-muted-foreground">
-                  {s.childName ?? 'Learner'} ·{' '}
-                  {new Date(s.startsAt).toLocaleString(undefined, {
-                    weekday: 'short',
-                    day: 'numeric',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}{' '}
-                  · {s.durationMins} min
-                </p>
-              </div>
-            ))}
-            {upcoming.length === 0 && <EmptyCard text="No sessions are booked yet." />}
-          </div>
-        </section>
-
-        <section>
-          <SectionHeading title="Teachers" href="/admin/teachers" link="Manage" />
-          <div className="space-y-3">
-            {[...activeTeachers]
-              .sort((a, b) => b.totalSessions - a.totalSessions)
-              .slice(0, 4)
-              .map((t) => (
-                <div
-                  key={t.id}
-                  className="flex items-center gap-3 rounded-3xl border border-gray-200/80 bg-white dark:border-border dark:bg-card p-4"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white">
-                    {t.name
-                      .split(' ')
-                      .map((p) => p[0])
-                      .join('')
-                      .slice(0, 2)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-gray-900 dark:text-foreground">{t.name}</p>
-                    <p className="truncate text-xs text-gray-500 dark:text-muted-foreground">
-                      {t.subjects.join(' · ')}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p
-                      className={cn(
-                        'text-sm font-semibold',
-                        t.totalSessions > 0 ? 'text-accent2-600' : 'text-gray-700 dark:text-foreground',
-                      )}
-                    >
-                      {t.totalSessions}
-                    </p>
-                    <p className="text-[11px] text-gray-500 dark:text-muted-foreground">sessions</p>
-                  </div>
-                </div>
-              ))}
-            {activeTeachers.length === 0 && <EmptyCard text="No active teachers yet." />}
-          </div>
-        </section>
+      <div className="space-y-4">
+        <div
+          className="grid grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1 dark:bg-white/5 sm:max-w-sm"
+          role="radiogroup"
+          aria-label="Week to show"
+        >
+          {(
+            [
+              ['week', 'This week so far'],
+              ['last_week', 'Last full week'],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={period === value}
+              onClick={() => setPeriod(value)}
+              className={cn(
+                'h-11 rounded-xl px-3 text-sm font-semibold transition-colors',
+                period === value
+                  ? 'bg-white text-gray-950 shadow-sm dark:bg-accent2-500 dark:text-brand'
+                  : 'text-gray-600 dark:text-muted-foreground',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <SharedMetrics keys={['newSignups', 'activated', 'cameBack', 'weeklyActive']} period={period} />
       </div>
-    </div>
-  );
-}
 
-function SectionHeading({ title, href, link }: { title: string; href: string; link: string }) {
-  return (
-    <div className="mb-3 flex items-center justify-between">
-      <h2 className="font-display text-lg font-bold text-gray-950 dark:text-foreground">{title}</h2>
-      <Link href={href} className="text-sm font-medium text-brand dark:text-accent2-400">
-        {link}
-      </Link>
-    </div>
-  );
-}
+      <WeekComparison period={period} />
 
-function EmptyCard({ text }: { text: string }) {
-  return (
-    <p className="rounded-3xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-border dark:text-muted-foreground">
-      {text}
-    </p>
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <FunnelCard />
+        <WeeklyChart period={period} />
+      </div>
+
+      <section
+        aria-labelledby="money-line-title"
+        className="rounded-3xl border border-gray-200/80 bg-white p-4 text-sm leading-6 text-gray-700 dark:border-border dark:bg-card dark:text-foreground/90 sm:px-6"
+      >
+        <h2 id="money-line-title" className="sr-only">
+          Tutoring and money
+        </h2>
+        <p className="tabular-nums">
+          {proRevenue !== undefined && proRevenue !== null && (
+            <>
+              <Link href="/admin/payments" className="font-semibold text-brand underline-offset-4 hover:underline dark:text-accent2-400">
+                Pro revenue
+              </Link>{' '}
+              {period === 'week' ? 'this week' : 'last week'}: {naira(proRevenue)}.{' '}
+            </>
+          )}
+          <Link href="/admin/sessions" className="font-semibold text-brand underline-offset-4 hover:underline dark:text-accent2-400">
+            Tutoring
+          </Link>
+          : {tutoring} Daily quiz: played {dailyToday} {dailyToday === 1 ? 'time' : 'times'} today.
+        </p>
+      </section>
+    </div>
   );
 }

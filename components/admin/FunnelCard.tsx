@@ -27,7 +27,7 @@ export default function FunnelCard() {
       aria-labelledby="funnel-heading"
       className="rounded-3xl border border-gray-200/80 bg-white p-4 dark:border-border dark:bg-card sm:p-6"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between xl:flex-col 2xl:flex-row">
         <div>
           <h2 id="funnel-heading" className="font-display text-lg font-bold text-gray-950 dark:text-foreground">
             Sign-up funnel
