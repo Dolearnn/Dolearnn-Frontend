@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 252" width="546" height="352.8" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="390" height="252" fill="#fff" stroke="none"/>
+<text x="195" y="140" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<defs><pattern id="ph" width="10" height="4" patternUnits="userSpaceOnUse"><line x1="0" y1="2.0" x2="10" y2="2.0" stroke-width="0.8"/></pattern><pattern id="pv" width="5" height="10" patternUnits="userSpaceOnUse"><line x1="2.5" y1="0" x2="2.5" y2="10" stroke-width="0.8"/></pattern><pattern id="pc" width="6" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="6" y2="6" stroke-width="0.7"/><line x1="6" y1="0" x2="0" y2="6" stroke-width="0.7"/><line x1="-1" y1="5" x2="1" y2="7" stroke-width="0.7"/><line x1="5" y1="-1" x2="7" y2="1" stroke-width="0.7"/></pattern></defs>
+<g transform="scale(1.3)" stroke-width="1.2">
+<circle cx="144" cy="83" r="79"/>
+<path d="M144,83 L144,25 A58,58 0 0 1 179.6,37.2 Z" fill="#fff" stroke="none"/>
+<path d="M144,83 L179.6,37.2 A58,58 0 0 1 200,98 Z" fill="url(#pv)" stroke="none"/>
+<path d="M144,83 L200,98 A58,58 0 0 1 142.5,141 Z" fill="url(#pc)" stroke="none"/>
+<path d="M144,83 L142.5,141 A58,58 0 0 1 144,25 Z" fill="url(#ph)" stroke="none"/>
+<circle cx="144" cy="83" r="58"/>
+<line x1="144" y1="83" x2="144" y2="4"/>
+<line x1="144" y1="83" x2="192.5" y2="20.6"/>
+<line x1="144" y1="83" x2="220.3" y2="103.4"/>
+<line x1="144" y1="83" x2="142" y2="162"/>
+<circle cx="155.7" cy="45.4" r="7" fill="#fff" stroke="none"/>
+<text x="155.7" y="48.9" font-size="11" text-anchor="middle" font-weight="700" fill="#111" stroke="none">X</text>
+<rect x="153.2" y="13.2" width="26" height="10" fill="#fff" stroke="none"/>
+<text x="166.2" y="21.2" font-size="8.5" text-anchor="middle" font-weight="700" fill="#111" stroke="none">10.5%</text>
+<circle cx="178.1" cy="68" r="7" fill="#fff" stroke="none"/>
+<text x="178.1" y="71.5" font-size="11" text-anchor="middle" font-weight="700" fill="#111" stroke="none">Y</text>
+<rect x="195.9" y="56.2" width="26" height="10" fill="#fff" stroke="none"/>
+<text x="208.9" y="64.2" font-size="8.5" text-anchor="middle" font-weight="700" fill="#111" stroke="none">18.6%</text>
+<circle cx="165.6" cy="108.3" r="7" fill="#fff" stroke="none"/>
+<text x="165.6" y="111.8" font-size="11" text-anchor="middle" font-weight="700" fill="#111" stroke="none">Z</text>
+<rect x="172" y="132.9" width="26" height="10" fill="#fff" stroke="none"/>
+<text x="185" y="140.9" font-size="8.5" text-anchor="middle" font-weight="700" fill="#111" stroke="none">21.2%</text>
+<circle cx="108" cy="79" r="7" fill="#fff" stroke="none"/>
+<text x="108" y="82.5" font-size="11" text-anchor="middle" font-weight="700" fill="#111" stroke="none">W</text>
+<rect x="62.5" y="77.1" width="26" height="10" fill="#fff" stroke="none"/>
+<text x="75.5" y="85.1" font-size="8.5" text-anchor="middle" font-weight="700" fill="#111" stroke="none">49.5%</text>
+<text x="7" y="177" font-size="9.5" text-anchor="start" font-weight="700" fill="#111" stroke="none">Production of agricultural commodities in four Local</text>
+<text x="7" y="188" font-size="9.5" text-anchor="start" font-weight="700" fill="#111" stroke="none">Government Area of a given state</text>
+</g>
+</svg>

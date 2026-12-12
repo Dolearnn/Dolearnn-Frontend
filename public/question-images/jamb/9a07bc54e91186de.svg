@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 238" width="546" height="333.2" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="390" height="238" fill="#fff" stroke="none"/>
+<text x="195" y="133" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<defs><pattern id="pcas" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.6" fill="#111" stroke="none"/><circle cx="4" cy="3" r="0.6" fill="#111" stroke="none"/><circle cx="2" cy="5" r="0.6" fill="#111" stroke="none"/></pattern><pattern id="pcoc" width="5" height="5" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="5" y2="5" stroke-width="0.9"/><line x1="-1" y1="4" x2="1" y2="6" stroke-width="0.9"/><line x1="4" y1="-1" x2="6" y2="1" stroke-width="0.9"/></pattern><pattern id="pgrid" width="5.5" height="5.5" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="5.5" y2="0" stroke-width="0.8"/><line x1="0" y1="0" x2="0" y2="5.5" stroke-width="0.8"/></pattern><pattern id="pyam" width="10" height="3.5" patternUnits="userSpaceOnUse"><line x1="0" y1="1.75" x2="10" y2="1.75" stroke-width="0.8"/></pattern></defs>
+<g transform="scale(1.3)" stroke-width="1.2">
+<circle cx="149" cy="71" r="59.3"/>
+<circle cx="149" cy="71" r="45.7"/>
+<path d="M149,71 L149,25.3 A45.7,45.7 0 0 1 160.4,26.7 Z" fill="url(#pcas)" stroke="none"/>
+<path d="M149,71 L160.4,26.7 A45.7,45.7 0 0 1 194.6,68.1 Z" fill="url(#pgrid)" stroke="none"/>
+<path d="M149,71 L194.6,68.1 A45.7,45.7 0 0 1 175.9,108 Z" fill="url(#pcoc)" stroke="none"/>
+<path d="M149,71 L175.9,108 A45.7,45.7 0 1 1 149,25.3 Z" fill="url(#pyam)" stroke="none"/>
+<line x1="149" y1="71" x2="149" y2="11.7"/>
+<line x1="149" y1="71" x2="163.7" y2="13.6"/>
+<line x1="149" y1="71" x2="208.2" y2="67.3"/>
+<line x1="149" y1="71" x2="183.9" y2="119"/>
+<circle cx="149" cy="71" r="45.7"/>
+<rect x="2" y="83" width="33" height="17.5" fill="#fff"/>
+<rect x="2" y="83" width="33" height="17.5" fill="url(#pcas)" stroke-width="1.2"/>
+<text x="40" y="95" font-size="10" text-anchor="start" font-weight="700" fill="#111" stroke="none">Cassava</text>
+<rect x="2" y="105" width="33" height="17.5" fill="#fff"/>
+<rect x="2" y="105" width="33" height="17.5" fill="url(#pcoc)" stroke-width="1.2"/>
+<text x="40" y="117" font-size="10" text-anchor="start" font-weight="700" fill="#111" stroke="none">Cocoa</text>
+<rect x="2" y="128" width="33" height="17.5" fill="#fff"/>
+<rect x="2" y="128" width="33" height="17.5" fill="url(#pgrid)" stroke-width="1.2"/>
+<text x="40" y="140" font-size="10" text-anchor="start" font-weight="700" fill="#111" stroke="none">Oil palm</text>
+<rect x="2" y="152" width="33" height="17.5" fill="#fff"/>
+<rect x="2" y="152" width="33" height="17.5" fill="url(#pyam)" stroke-width="1.2"/>
+<text x="40" y="164" font-size="10" text-anchor="start" font-weight="700" fill="#111" stroke="none">Yam</text>
+</g>
+</svg>

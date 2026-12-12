@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 414 265" width="579.6" height="371" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<rect width="414" height="265" fill="#fff" stroke="none"/>
+<text x="207" y="146.5" text-anchor="middle" font-size="36" font-weight="700" letter-spacing="1" fill="#0b4a7a" fill-opacity="0.11" stroke="none">dolearnn.com</text>
+<line x1="47.4" y1="32.2" x2="47.4" y2="208.4"/>
+<line x1="47.4" y1="208.4" x2="374.9" y2="208.4"/>
+<text x="13.8" y="39.1" font-weight="700" fill="#111" stroke="none">High</text>
+<text x="13.8" y="199.2" font-weight="700" fill="#111" stroke="none">Low</text>
+<text x="16.1" y="138" font-size="11" font-weight="700" transform="rotate(-90 16.1 138)" fill="#111" stroke="none">Birth Rate</text>
+<text x="27.6" y="138" font-size="11" font-weight="700" transform="rotate(-90 27.6 138)" fill="#111" stroke="none">and</text>
+<text x="39.1" y="138" font-size="11" font-weight="700" transform="rotate(-90 39.1 138)" fill="#111" stroke="none">Death Rate</text>
+<text x="39.1" y="221.7" text-anchor="middle" font-weight="700" fill="#111" stroke="none">0</text>
+<text x="129.7" y="221.7" text-anchor="middle" font-weight="700" fill="#111" stroke="none">1</text>
+<text x="216.2" y="221.7" text-anchor="middle" font-weight="700" fill="#111" stroke="none">2</text>
+<text x="298.1" y="221.7" text-anchor="middle" font-weight="700" fill="#111" stroke="none">3</text>
+<text x="154.1" y="248.4" font-weight="700" fill="#111" stroke="none">Time</text>
+<line x1="193.2" y1="244.3" x2="250.7" y2="244.3"/>
+<path d="M242.9 239.2 L250.7 244.3 L242.9 249.3"/>
+<path d="M47.4 35.0 C58.7 35.0 92.2 34.8 115.0 35.0 C137.8 35.1 157.2 35.0 184.0 35.9 C210.8 36.8 253.8 38.3 276.0 40.5 C298.2 42.6 306.3 45.2 317.4 48.8 C328.5 52.4 336.2 57.2 342.7 62.1 C349.2 67.0 353.2 70.2 356.5 78.2 C359.8 86.2 360.9 98.1 362.5 110.4 C364.0 122.7 364.4 140.7 365.7 151.8 C367.0 162.9 367.6 171.1 370.3 177.1 C373.0 183.1 377.6 185.0 381.8 187.7 C386.0 190.4 391.0 192.1 395.6 193.2 C400.2 194.4 407.1 194.4 409.4 194.6" stroke-dasharray="5 4"/>
+<path d="M47.4 51.5 C62.5 51.5 116.8 51.1 138.0 51.5 C159.2 52.0 164.1 52.3 174.8 54.3 C185.5 56.3 194.0 59.1 202.4 63.5 C210.8 67.9 217.7 73.4 225.4 80.5 C233.1 87.6 240.7 97.0 248.4 105.8 C256.1 114.6 264.5 123.8 271.4 133.4 C278.3 143.0 284.4 155.2 289.8 163.3 C295.2 171.4 298.2 176.9 303.6 181.7 C309.0 186.5 314.3 190.0 322.0 192.3 C329.7 194.6 335.0 195.1 349.6 195.5 C364.2 195.9 399.4 194.7 409.4 194.6"/>
+<text x="321.1" y="37.7" font-weight="700" fill="#111" stroke="none">Birth</text>
+<text x="359.7" y="54.3" font-weight="700" transform="rotate(72 359.7 54.3)" fill="#111" stroke="none">Rate</text>
+<text x="239.2" y="64.4" font-weight="700" transform="rotate(52 239.2 64.4)" fill="#111" stroke="none">Death Rate</text>
+</svg>
