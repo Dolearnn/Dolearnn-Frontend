@@ -47,8 +47,21 @@ function Underlines({ text }: { text: string }) {
   );
 }
 
+// Arabic runs right to left. Each line takes its direction from its own first
+// word, so an English instruction above an Arabic passage still reads normally.
+const ARABIC = /[\u0600-\u06ff]/;
+
 /** Question, option or explanation text, with any formulas typeset. */
 export function MathText({ text }: { text: string }) {
+  if (!ARABIC.test(text)) return <TypesetText text={text} />;
+  return (
+    <span className="block whitespace-pre-line text-start leading-loose" style={{ unicodeBidi: 'plaintext' }}>
+      <TypesetText text={text} />
+    </span>
+  );
+}
+
+function TypesetText({ text }: { text: string }) {
   const hasFormula = text.includes('\\(');
   const [katex, setKatex] = useState<Katex | null>(null);
 
