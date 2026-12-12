@@ -17,8 +17,8 @@
 <line x1="20" y1="200" x2="290" y2="200" stroke-width="1.6" />
 <text x="102" y="194" text-anchor="start" fill="#111" stroke="none" >Ground level</text>
 <path d="M290,200 L312,236 L312,285 L410,285 L410,236" stroke-width="1.6"/>
-<path d="M236,200 L280,200 L306,230" marker-end="url(#ah)" stroke-width="1.4"/>
-<rect x="236" y="160" width="34" height="26" fill="#fff" stroke-width="1.4"/><text x="253" y="179" text-anchor="middle" fill="#111" stroke="none" font-size="15">IV</text>
+<path d="M222,186 L300,186 L322,230" marker-end="url(#ah)" stroke-width="1.4"/>
+<rect x="248" y="173" width="34" height="24" fill="#fff" stroke-width="1.4"/><text x="265" y="190" text-anchor="middle" fill="#111" stroke="none" font-size="15">IV</text>
 <path d="M312,238 q8,-5 16,0 t16,0 t16,0 t16,0 t16,0 t16,0" stroke-width="1.2"/>
 <path d="M320,256 h10 M340,256 h10 M360,256 h10 M380,256 h10 M398,256 h6" stroke-width="1"/>
 <path d="M320,270 h10 M340,270 h10 M360,270 h10 M380,270 h10 M398,270 h6" stroke-width="1"/>
