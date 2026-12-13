@@ -59,7 +59,7 @@ const faqs = [
   },
   {
     q: 'Are these real past questions?',
-    a: 'No. They are original questions written to the syllabus and style of each exam, so you practise the same topics at the same level without copied papers.',
+    a: 'For JAMB, yes: you practise with real past questions, each marked with its year, plus original questions we wrote in the same style. For WAEC, NECO, Post-UTME, IGCSE / GCSE and SAT, the questions are original, written to the syllabus and style of each exam.',
   },
   {
     q: 'Is there a full JAMB mock?',
@@ -301,7 +301,7 @@ export default async function Home() {
                 badge={`Best for exam prep · Save ${naira(PRICING.proMonth * 3 - PRICING.pro3m)}`}
                 price={naira(PRICING.pro3m)}
                 unit={`for ${PRICING.pro3mDays} days`}
-                points={[`All Pro features for ${PRICING.pro3mDays} days`, 'Covers the run-up to WAEC and JAMB', 'One payment, no monthly reminders']}
+                points={[`All Pro features for ${PRICING.pro3mDays} days`, 'Renew early and your new days are added on', 'One payment, no monthly reminders']}
                 cta={{ label: `Get 3 months for ${naira(PRICING.pro3m)}`, href: '/register?plan=pro_3m' }}
               />
               <PriceCard
