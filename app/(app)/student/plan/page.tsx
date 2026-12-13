@@ -255,7 +255,7 @@ function UsageMeter({ label, used, limit, note }: { label: string; used: number;
           style={{ width: `${(shown / limit) * 100}%` }}
         />
       </div>
-      <p className="mt-1 text-xs text-white/55">{note}</p>
+      <p className="mt-1 text-xs text-white/65">{note}</p>
     </div>
   );
 }

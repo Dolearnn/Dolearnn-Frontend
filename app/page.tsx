@@ -562,7 +562,7 @@ function PriceCard({
       <h3 className={`mt-4 font-display text-lg font-bold ${featured ? 'text-white' : 'text-gray-950'}`}>{name}</h3>
       <p className="mt-1">
         <span className="font-display text-4xl font-extrabold tabular-nums">{price}</span>{' '}
-        {was && <s className={`mr-1 tabular-nums ${featured ? 'text-white/55' : 'text-gray-400'}`}>{was}</s>}
+        {was && <s className={`mr-1 tabular-nums ${featured ? 'text-white/65' : 'text-gray-400'}`}>{was}</s>}
         <span className={featured ? 'text-white/70' : 'text-gray-500'}>{unit}</span>
       </p>
       {note && <p className={`mt-2 text-sm font-medium ${featured ? 'text-accent2-300' : 'text-accent2-700'}`}>{note}</p>}

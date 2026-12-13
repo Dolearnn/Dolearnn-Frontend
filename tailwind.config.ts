@@ -14,6 +14,9 @@ const config: Config = {
         'gradient-conic':
           'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
       },
+      // Not built into Tailwind 3.3: without these, a class such as bg-white/15
+      // makes no CSS at all and the colour silently goes missing.
+      opacity: { 15: '0.15', 35: '0.35', 45: '0.45', 55: '0.55', 65: '0.65', 85: '0.85' },
       // Not built into Tailwind 3.3.
       minHeight: { 10: '2.5rem', 14: '3.5rem', 16: '4rem' },
       minWidth: { 14: '3.5rem' },
