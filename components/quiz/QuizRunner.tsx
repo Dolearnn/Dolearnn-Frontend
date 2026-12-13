@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Calculator, ChevronLeft, ChevronRight, Clock, LayoutGrid, Send, X } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, Calculator, ChevronLeft, ChevronRight, Clock, CloudOff, LayoutGrid, Send, X } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { ExamGate, ExamWarning, MAX_WARNINGS, enterFullscreen, exitFullscreen, useExamLockdown } from './ExamLockdown';
 import {
@@ -27,26 +27,42 @@ import {
   type QuizInProgressView,
 } from '@/lib/api/quiz';
 import { formatClock } from '@/lib/quiz';
+import {
+  QUIZ_CLOSED,
+  afterHandIn,
+  canRetry,
+  keepAnswers,
+  keepPageOffline,
+  keepPaper,
+  openQuizzes,
+  readAnswers,
+  readPaper,
+  within,
+} from '@/lib/quiz-device';
 import { cn } from '@/lib/utils';
 import ReportQuestion from './ReportQuestion';
 import CbtCalculator from './CbtCalculator';
+import HandingIn from './HandingIn';
 import { MathText, PastQuestionYear, QuestionDiagram } from './MathText';
 
-interface SavedProgress {
-  answers?: Record<string, string>;
-  index?: number;
-}
+// Waits between tries while the server cannot be reached: 2, 4, 8, 16, then every 30 seconds.
+const waitBeforeTry = (failures: number) => Math.min(30_000, 1000 * 2 ** failures);
 
 export default function QuizRunner({ view }: { view: QuizInProgressView }) {
   const { attempt, questions, savedAnswers } = view;
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const storageKey = `dolearn.quiz.${attempt.id}`;
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [index, setIndex] = useState(0);
   const [restored, setRestored] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // The last save did not get through: answers are only on this device for now.
+  const [unsaved, setUnsaved] = useState(false);
+  // Finished: from here the answers are fixed and only need to reach the server.
+  const [handIn, setHandIn] = useState(false);
+  const [handInWaiting, setHandInWaiting] = useState(false);
+  const [handInSending, setHandInSending] = useState(false);
   // Exam mode only: the calculator and, on phones, the question grid sheet.
   const [calculatorOpen, setCalculatorOpen] = useState(false);
   const [gridOpen, setGridOpen] = useState(false);
@@ -63,13 +79,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
   // a dead battery or a different phone does not either). The device copy is
   // the newer one where both have an answer.
   useEffect(() => {
-    let saved: SavedProgress = {};
-    try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (raw) saved = JSON.parse(raw) as SavedProgress;
-    } catch {
-      // Storage can be unavailable (private mode); the quiz still works.
-    }
+    const saved = readAnswers(attempt.id) ?? {};
     const valid: Record<string, string> = {};
     for (const item of questions) {
       const choice = saved.answers?.[item.id] ?? savedAnswers?.[item.id];
@@ -81,31 +91,62 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
     if (typeof saved.index === 'number' && saved.index >= 0 && saved.index < questions.length) {
       setIndex(saved.index);
     }
+    if (saved.handIn) {
+      submitted.current = true;
+      setHandIn(true);
+    }
     setRestored(true);
     // Restore once per attempt: later refetches must not move the learner.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storageKey]);
+  }, [attempt.id]);
+
+  // While this quiz is on screen it sends its own answers (SendKeptAnswers does the rest).
+  useEffect(() => {
+    openQuizzes.add(attempt.id);
+    keepPageOffline([...new Set(questions.flatMap((item) => (item.imageUrl ? [item.imageUrl] : [])))]);
+    return () => {
+      openQuizzes.delete(attempt.id);
+      window.dispatchEvent(new Event(QUIZ_CLOSED));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt.id]);
 
   // Autosave to the server a moment after each choice, and at once when the
-  // page is hidden or closed. A failed save is retried with the next one; the
-  // device copy covers the gap.
+  // page is hidden or closed. One save at a time, so an older one can never
+  // land last. A failed save is tried again by itself, and as soon as the
+  // network returns.
   const answersRef = useRef(answers);
   answersRef.current = answers;
   const lastSaved = useRef<string>(JSON.stringify(savedAnswers ?? {}));
   const submitted = useRef(false);
+  const saving = useRef(false);
+  const failures = useRef(0);
+  const retryTimer = useRef<number | undefined>(undefined);
   const saveNow = useCallback(
     (keepalive = false) => {
       const body = JSON.stringify(answersRef.current);
       if (submitted.current || body === lastSaved.current || body === '{}') return;
-      const before = lastSaved.current;
-      lastSaved.current = body;
-      saveQuizAnswers(attempt.id, answersRef.current, keepalive)
+      if (saving.current && !keepalive) return; // Sent when the current one ends.
+      window.clearTimeout(retryTimer.current);
+      saving.current = true;
+      const first = lastSaved.current === '{}';
+      within(15_000, (signal) => saveQuizAnswers(attempt.id, answersRef.current, { keepalive, signal }))
         .then(() => {
+          saving.current = false;
+          failures.current = 0;
+          lastSaved.current = body;
+          setUnsaved(false);
           // The first saved answer is what uses one of the free plan's quizzes.
-          if (before === '{}') void queryClient.invalidateQueries({ queryKey: billingKeys.me });
+          if (first) void queryClient.invalidateQueries({ queryKey: billingKeys.me });
+          if (submitted.current) return;
+          if (JSON.stringify(answersRef.current) === body) keepAnswers(attempt.id, { unsent: false });
+          else saveNow();
         })
         .catch(() => {
-          if (lastSaved.current === body) lastSaved.current = before;
+          saving.current = false;
+          failures.current += 1;
+          setUnsaved(true);
+          retryTimer.current = window.setTimeout(() => saveNow(), waitBeforeTry(failures.current));
         });
     },
     [attempt.id, queryClient],
@@ -119,60 +160,87 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
     const flush = () => {
       if (document.visibilityState === 'hidden') saveNow(true);
     };
+    const online = () => saveNow();
     document.addEventListener('visibilitychange', flush);
     window.addEventListener('pagehide', flush);
+    window.addEventListener('online', online);
     return () => {
+      window.clearTimeout(retryTimer.current);
       document.removeEventListener('visibilitychange', flush);
       window.removeEventListener('pagehide', flush);
+      window.removeEventListener('online', online);
     };
   }, [saveNow]);
 
   useEffect(() => {
-    if (!restored) return;
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ answers, index }));
-    } catch {
-      // ignore
-    }
-  }, [answers, index, restored, storageKey]);
+    if (!restored || submitted.current) return;
+    const body = JSON.stringify(answers);
+    keepAnswers(attempt.id, { answers, index, unsent: body !== '{}' && body !== lastSaved.current });
+  }, [answers, index, restored, attempt.id]);
 
-  const submit = useMutation({
-    mutationFn: () => {
-      // No autosave may land after the paper is handed in.
-      submitted.current = true;
-      return submitQuizAttempt(attempt.id, answers);
-    },
-    onSuccess: (data) => {
-      exitFullscreen();
+  // Hand the paper in. From this moment the answers are fixed, on this device
+  // too, and it is sent again and again until the server has it: now, when the
+  // network returns, or the next time the app opens. The server marks it once
+  // however many times it arrives.
+  const submitPaper = useCallback(() => {
+    if (submitted.current) return;
+    submitted.current = true; // No autosave may land after this.
+    keepAnswers(attempt.id, { answers: answersRef.current, handIn: true });
+    setConfirmOpen(false);
+    setHandIn(true);
+  }, [attempt.id]);
+
+  const sendPaper = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    if (!handIn) return;
+    exitFullscreen();
+    let closed = false;
+    let busy = false;
+    let tries = 0;
+    let timer: number | undefined;
+    const send = async () => {
+      if (busy || closed) return;
+      busy = true;
+      window.clearTimeout(timer);
+      setHandInSending(true);
       try {
-        window.localStorage.removeItem(storageKey);
-      } catch {
-        // ignore
+        const result = await within(45_000, (signal) => submitQuizAttempt(attempt.id, answersRef.current, signal));
+        afterHandIn(queryClient, attempt.id, result);
+        if (!closed) window.scrollTo({ top: 0 });
+      } catch (error) {
+        busy = false;
+        if (closed) return;
+        setHandInSending(false);
+        if (canRetry(error)) {
+          tries += 1;
+          setHandInWaiting(true);
+          timer = window.setTimeout(() => void send(), waitBeforeTry(tries));
+          return;
+        }
+        // The server answered and said no: trying again by itself will not help.
+        submitted.current = false;
+        keepAnswers(attempt.id, { handIn: false });
+        setHandIn(false);
+        setHandInWaiting(false);
+        toast({
+          title: 'Could not submit your quiz',
+          description: `${
+            error instanceof Error ? error.message : 'Something went wrong.'
+          } Your answers are saved on this device, so please try again.`,
+          variant: 'destructive',
+        });
       }
-      queryClient.setQueryData(quizKeys.attempt(attempt.id), data);
-      // An uncounted quiz is handed back to the free plan.
-      void queryClient.invalidateQueries({ queryKey: billingKeys.me });
-      void queryClient.invalidateQueries({ queryKey: quizKeys.history });
-      void queryClient.invalidateQueries({ queryKey: ['quiz', 'weak-topics'] });
-      void queryClient.invalidateQueries({ queryKey: ['quiz', 'overview'] });
-      void queryClient.invalidateQueries({ queryKey: ['quiz', 'progress'] });
-      void queryClient.invalidateQueries({ queryKey: ['quiz', 'next-actions'] });
-      void queryClient.invalidateQueries({ queryKey: ['quiz', 'rewards'] });
-      void queryClient.invalidateQueries({ queryKey: ['quiz', 'leaderboard'] });
-      void queryClient.invalidateQueries({ queryKey: ['quiz', 'achievements'] });
-      window.scrollTo({ top: 0 });
-    },
-    onError: (error) => {
-      submitted.current = false;
-      toast({
-        title: 'Could not submit your quiz',
-        description: `${
-          error instanceof Error ? error.message : 'Something went wrong.'
-        } Your answers are saved on this device, so please try again.`,
-        variant: 'destructive',
-      });
-    },
-  });
+    };
+    sendPaper.current = () => void send();
+    const online = () => void send();
+    window.addEventListener('online', online);
+    void send();
+    return () => {
+      closed = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('online', online);
+    };
+  }, [handIn, attempt.id, queryClient, toast]);
 
   // Countdown for timed mock exams.
   const deadline = attempt.expiresAt ? new Date(attempt.expiresAt).getTime() : null;
@@ -197,12 +265,15 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
     enabled: Boolean(attempt.examId) || (attempt.subjects?.length ?? 0) > 1,
     staleTime: 5 * 60_000,
   });
-  const examName = catalogQuery.data?.exams.find((item) => item.id === attempt.examId)?.name ?? null;
+  // With no network the catalog may not load; the copy of the paper remembers both.
+  const [keptPaper] = useState(() => readPaper(attempt.id));
+  const examName = catalogQuery.data?.exams.find((item) => item.id === attempt.examId)?.name ?? keptPaper?.examName ?? null;
 
   // A mixed exam is laid out in subject sections; tabs jump to each one.
   const sections = useMemo(() => {
     const subjects = attempt.subjects ?? [];
-    if (subjects.length <= 1 || !catalogQuery.data) return [];
+    if (subjects.length <= 1) return [];
+    if (!catalogQuery.data) return keptPaper?.sections ?? [];
     const subjectOfTopic = new Map(
       catalogQuery.data.subjects.flatMap((subject) => subject.topics.map((topic) => [topic.id, subject.id] as const)),
     );
@@ -212,7 +283,10 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
         return { ...subject, first: indexes[0] ?? -1, last: indexes[indexes.length - 1] ?? -1, count: indexes.length };
       })
       .filter((section) => section.count > 0);
-  }, [attempt.subjects, catalogQuery.data, questions]);
+  }, [attempt.subjects, catalogQuery.data, questions, keptPaper]);
+  useEffect(() => {
+    if (!submitted.current) keepPaper(view, sections, examName);
+  }, [view, sections, examName]);
   const currentSection = sections.find((section) => index >= section.first && index <= section.last);
   const onLimitReached = useCallback(() => {
     toast({
@@ -220,12 +294,11 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
       description: `You reached ${MAX_WARNINGS} warnings, so your answers were submitted.`,
       variant: 'destructive',
     });
-    submit.mutate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    submitPaper();
+  }, [submitPaper, toast]);
   const lockdown = useExamLockdown({
     attemptId: attempt.id,
-    active: exam && !submit.isSuccess,
+    active: exam && !handIn,
     onLimitReached,
   });
 
@@ -234,9 +307,10 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
   useEffect(() => {
     if (remaining !== 0 || !restored || !clockRunning || autoSubmitted.current) return;
     autoSubmitted.current = true;
+    if (submitted.current) return; // Already being handed in.
     toast({ title: "Time's up", description: 'Submitting your answers now.' });
-    submit.mutate();
-  }, [remaining, restored, clockRunning, submit, toast]);
+    submitPaper();
+  }, [remaining, restored, clockRunning, submitPaper, toast]);
 
   // "Start exam": the server starts the clock now, so time spent reading the
   // rules is not taken from the exam. Full screen is asked for in the same tap
@@ -263,7 +337,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (confirmOpen || submit.isPending) return;
+      if (confirmOpen || handIn) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
@@ -285,9 +359,22 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [confirmOpen, submit.isPending, question, total, exam]);
+  }, [confirmOpen, handIn, question, total, exam]);
 
   if (!question) return null;
+
+  if (handIn) {
+    return (
+      <HandingIn
+        exam={exam}
+        answered={answeredCount}
+        total={total}
+        waiting={handInWaiting}
+        sending={handInSending}
+        onTryNow={() => sendPaper.current()}
+      />
+    );
+  }
 
   if (exam && restored && !lockdown.record.started) {
     return (
@@ -307,6 +394,19 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
   const unansweredNumbers = questions.flatMap((item, i) => (answers[item.id] ? [] : [i + 1]));
   const UNANSWERED_SHOWN = 15;
   const lowTime = remaining !== null && remaining <= 60;
+
+  const savedHere = unsaved && (
+    <p
+      role="status"
+      className={cn(
+        'flex items-center justify-center gap-2 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200',
+        !exam && 'mb-4 rounded-2xl',
+      )}
+    >
+      <CloudOff className="h-4 w-4 shrink-0" aria-hidden />
+      No connection. Your answers are safe on this device. Keep going.
+    </p>
+  );
 
   const confirmDialog = (
     <>
@@ -336,7 +436,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                         setIndex(number - 1);
                         setConfirmOpen(false);
                       }}
-                      className="flex h-11 min-w-11 items-center justify-center rounded-xl border-2 border-amber-300 bg-amber-50 px-2 font-display text-sm font-bold tabular-nums text-amber-900 transition-colors hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+                      className="flex h-11 min-w-[44px] items-center justify-center rounded-xl border-2 border-amber-300 bg-amber-50 px-2 font-display text-sm font-bold tabular-nums text-amber-900 transition-colors hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
                     >
                       {number}
                     </button>
@@ -351,7 +451,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
             )}
             <AlertDialogFooter>
               <AlertDialogCancel>Keep going</AlertDialogCancel>
-              <AlertDialogAction onClick={() => submit.mutate()}>
+              <AlertDialogAction onClick={submitPaper}>
                 Submit now
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -389,6 +489,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
         )}
       </div>
 
+      {savedHere}
       <div className="mb-5 flex items-center gap-3">
         <div
           className="h-2 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"
@@ -427,7 +528,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                 aria-selected={active}
                 onClick={() => setIndex(section.first)}
                 className={cn(
-                  'min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'min-h-[40px] shrink-0 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   active
                     ? 'bg-brand text-white dark:bg-accent2-500 dark:text-brand'
                     : 'border border-gray-200 bg-white text-gray-700 hover:border-brand/50 dark:border-border dark:bg-card dark:text-foreground',
@@ -467,7 +568,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                 aria-label={`Option ${option.id}: ${option.text}`}
                 onClick={() => select(option.id)}
                 className={cn(
-                  'flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-[border-color,background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]',
+                  'flex min-h-[56px] w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-[border-color,background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]',
                   selected
                     ? 'border-brand bg-brand-50 dark:border-accent2-400 dark:bg-accent2-500/15'
                     : 'border-gray-200/80 hover:border-brand/40 hover:bg-gray-50 dark:border-border dark:hover:bg-white/5',
@@ -513,7 +614,6 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
             type="button"
             className="h-12 rounded-2xl bg-accent2-500 text-[15px] text-brand-700 hover:bg-accent2-400"
             onClick={() => setConfirmOpen(true)}
-            disabled={submit.isPending}
           >
             <Send className="mr-2 h-4 w-4" /> Finish
           </Button>
@@ -550,9 +650,8 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
           variant="outline"
           className="mt-4 h-11 w-full rounded-2xl"
           onClick={() => setConfirmOpen(true)}
-          disabled={submit.isPending}
         >
-          {submit.isPending ? 'Submitting…' : 'Submit quiz'}
+          Submit quiz
         </Button>
         <p className="mt-3 hidden text-xs text-gray-500 dark:text-muted-foreground sm:block">
           Tip: press A, B, C or D to answer, and the arrow keys to move between questions.
@@ -656,6 +755,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
           </span>
         )}
       </header>
+      {savedHere}
 
       {sections.length > 1 && (
         <nav
@@ -674,7 +774,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                 aria-current={active ? 'true' : undefined}
                 onClick={() => setIndex(section.first)}
                 className={cn(
-                  'flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-semibold transition-colors',
+                  'flex min-h-[48px] shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-semibold transition-colors',
                   active
                     ? 'border-brand text-brand dark:border-accent2-400 dark:text-accent2-400'
                     : 'border-transparent text-gray-500 hover:text-gray-900 dark:text-muted-foreground dark:hover:text-foreground',
@@ -716,7 +816,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                     aria-label={`Option ${option.id}: ${option.text}`}
                     onClick={() => select(option.id)}
                     className={cn(
-                      'flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-[border-color,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'flex min-h-[56px] w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition-[border-color,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       selected
                         ? 'border-brand bg-brand-50 dark:border-accent2-400 dark:bg-accent2-500/15'
                         : 'border-gray-200/80 hover:border-brand/40 hover:bg-gray-50 dark:border-border dark:hover:bg-white/5',
@@ -765,9 +865,8 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
               type="button"
               className="h-12 w-full rounded-2xl bg-accent2-500 text-[15px] text-brand-700 hover:bg-accent2-400"
               onClick={() => setConfirmOpen(true)}
-              disabled={submit.isPending}
             >
-              <Send className="mr-2 h-4 w-4" /> {submit.isPending ? 'Submitting…' : 'Submit exam'}
+              <Send className="mr-2 h-4 w-4" /> Submit exam
             </Button>
             <p className="text-center text-xs tabular-nums text-gray-500 dark:text-muted-foreground">
               {answeredCount} of {total} answered in all
@@ -777,13 +876,13 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
       </div>
 
       {/* Phones: navigation stays under the thumb. */}
-      <footer className="grid grid-cols-[auto_1fr_auto] items-center gap-2 border-t border-gray-200 bg-white px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 dark:border-border dark:bg-card lg:hidden">
+      <footer className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-t border-gray-200 bg-white px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 dark:border-border dark:bg-card lg:hidden">
         <Button type="button" variant="outline" className="h-12 w-12 rounded-2xl p-0" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous question">
           <ChevronLeft className="h-5 w-5" />
         </Button>
-        <Button type="button" variant="outline" className="h-12 rounded-2xl" onClick={() => setGridOpen(true)}>
-          <LayoutGrid className="mr-2 h-4 w-4" />
-          <span className="tabular-nums">{sectionDone}/{sectionSize} answered</span>
+        <Button type="button" variant="outline" className="h-12 min-w-0 rounded-2xl px-2" onClick={() => setGridOpen(true)}>
+          <LayoutGrid className="mr-2 hidden h-4 w-4 shrink-0 min-[360px]:block" />
+          <span className="truncate tabular-nums">{sectionDone}/{sectionSize} answered</span>
         </Button>
         {index < total - 1 ? (
           <Button type="button" className="h-12 rounded-2xl px-5" onClick={() => go(index + 1)}>
@@ -826,7 +925,6 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
                 setGridOpen(false);
                 setConfirmOpen(true);
               }}
-              disabled={submit.isPending}
             >
               <Send className="mr-2 h-4 w-4" /> Submit exam ({answeredCount} of {total} answered)
             </Button>
@@ -836,7 +934,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
 
       {calculatorOpen && <CbtCalculator onClose={() => setCalculatorOpen(false)} />}
       {confirmDialog}
-      {lockdown.notice && !submit.isPending && (
+      {lockdown.notice && (
         <ExamWarning
           kind={lockdown.notice}
           warnings={lockdown.record.warnings}

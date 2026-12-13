@@ -169,7 +169,7 @@ export default function QuizResults({ view }: { view: QuizSubmittedView }) {
             )}
             {result.timedOut && (
               <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-amber-200 sm:justify-start">
-                <Clock className="h-3.5 w-3.5" /> This was submitted after the time limit.
+                <Clock className="h-3.5 w-3.5" /> This reached us after the time limit.
               </p>
             )}
           </div>

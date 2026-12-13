@@ -27,7 +27,8 @@ import {
 } from '@/lib/api/arena';
 import { ApiError } from '@/lib/api/client';
 import { familyKeys, listFamilyStudents } from '@/lib/api/family';
-import { getQuizAttempt, isIncompleteView, isSubmittedView, quizKeys } from '@/lib/api/quiz';
+import { isIncompleteView, isSubmittedView, quizKeys } from '@/lib/api/quiz';
+import { loadQuizAttempt } from '@/lib/quiz-device';
 import { formatClock, scoreTone, toneClasses } from '@/lib/quiz';
 import { attemptReviewPath, useLearnerBase, type LearnerBase } from '@/lib/learner-paths';
 import { cn } from '@/lib/utils';
@@ -212,7 +213,8 @@ function PlayEntry({ code, attemptId }: { code: string; attemptId: string }) {
   const queryClient = useQueryClient();
   const attemptQuery = useQuery({
     queryKey: quizKeys.attempt(attemptId),
-    queryFn: () => getQuizAttempt(attemptId),
+    queryFn: () => loadQuizAttempt(attemptId),
+    networkMode: 'always',
     staleTime: Infinity,
   });
 

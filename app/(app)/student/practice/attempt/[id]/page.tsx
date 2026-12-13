@@ -9,16 +9,19 @@ import QuizRunner from '@/components/quiz/QuizRunner';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ApiError } from '@/lib/api/client';
-import { getQuizAttempt, isIncompleteView, isSubmittedView, quizKeys } from '@/lib/api/quiz';
+import { isIncompleteView, isSubmittedView, quizKeys } from '@/lib/api/quiz';
+import { canRetry, loadQuizAttempt } from '@/lib/quiz-device';
 
 export default function QuizAttemptPage() {
   const params = useParams<{ id: string }>();
   const pathname = usePathname();
   const practicePath = '/student/practice';
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: quizKeys.attempt(params.id),
-    queryFn: () => getQuizAttempt(params.id),
+    queryFn: () => loadQuizAttempt(params.id),
+    // Runs with no network too: the paper may be on this device.
+    networkMode: 'always',
     // The in-progress view is seeded by the start request and replaced by the
     // graded view on submit. Never refetch it underneath someone taking a quiz.
     staleTime: Infinity,
@@ -37,15 +40,25 @@ export default function QuizAttemptPage() {
 
   if (isError || !data) {
     const expired = error instanceof ApiError && error.status === 410;
+    const unreachable = isError && canRetry(error);
     return (
       <div className="max-w-md mx-auto rounded-2xl border border-gray-200 dark:border-border bg-white dark:bg-card p-8 text-center">
         <p className="text-base font-semibold text-gray-900 dark:text-foreground">
           {expired ? 'This quiz has expired' : 'We could not open this quiz'}
         </p>
         <p className="text-sm text-gray-500 dark:text-muted-foreground mt-1 mb-5">
-          {error instanceof Error ? error.message : 'Please try again.'}
+          {unreachable
+            ? 'We could not reach DoLearnn. Check your network and try again.'
+            : error instanceof Error
+              ? error.message
+              : 'Please try again.'}
         </p>
-        <Button asChild className="h-10 px-5 rounded-xl">
+        {unreachable && (
+          <Button onClick={() => void refetch()} className="mb-2 mr-2 h-11 rounded-xl px-5">
+            Try again
+          </Button>
+        )}
+        <Button asChild variant={unreachable ? 'outline' : 'default'} className="h-11 rounded-xl px-5">
           <Link href={practicePath}>Back to practice</Link>
         </Button>
       </div>

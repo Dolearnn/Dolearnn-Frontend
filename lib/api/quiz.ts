@@ -424,25 +424,31 @@ export function startQuizAttempt(input: StartQuizInput) {
 }
 
 /** Autosave: the answers chosen so far. `keepalive` lets it finish as the page closes. */
-export function saveQuizAnswers(attemptId: string, answers: Record<string, string>, keepalive = false) {
+export function saveQuizAnswers(
+  attemptId: string,
+  answers: Record<string, string>,
+  options: { keepalive?: boolean; signal?: AbortSignal } = {},
+) {
   return apiFetch<{ saved: boolean }>(`/quiz/attempts/${attemptId}/answers`, {
     method: 'PUT',
     body: JSON.stringify({ answers }),
-    keepalive,
+    ...options,
   });
 }
 
-export function getQuizAttempt(attemptId: string) {
-  return apiFetch<QuizAttemptView>(`/quiz/attempts/${attemptId}`);
+export function getQuizAttempt(attemptId: string, signal?: AbortSignal) {
+  return apiFetch<QuizAttemptView>(`/quiz/attempts/${attemptId}`, { signal });
 }
 
 export function submitQuizAttempt(
   attemptId: string,
   answers: Record<string, string>,
+  signal?: AbortSignal,
 ) {
   return apiFetch<QuizSubmittedView | QuizIncompleteView>(`/quiz/attempts/${attemptId}/submit`, {
     method: 'POST',
     body: JSON.stringify({ answers }),
+    signal,
   });
 }
 

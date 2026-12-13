@@ -39,6 +39,37 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/*
+ * An open quiz must survive a reload with no network, even when it was reached
+ * by a link inside the app, which never loads the page itself. Keeps the page,
+ * the scripts and styles it names, and the paper's diagrams.
+ */
+async function keepQuiz(page, files) {
+  const url = new URL(page, self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  const response = await fetch(url, { credentials: 'same-origin' });
+  if (!response.ok || response.type !== 'basic') return;
+  const pages = await caches.open(PAGE_CACHE);
+  await pages.put(url.href, response.clone());
+  await trimPages(pages);
+  const named = (await response.text()).match(/\/_next\/static\/[^"'\\\s<>)]+/g) || [];
+  const assets = await caches.open(STATIC_CACHE);
+  await Promise.allSettled(
+    [...new Set([...named, ...files])].map(async (file) => {
+      const asset = new URL(file, self.location.origin);
+      if (asset.origin !== self.location.origin || !isStaticAsset(asset) || (await assets.match(asset.href))) return;
+      const copy = await fetch(asset);
+      if (copy.ok) await assets.put(asset.href, copy);
+    }),
+  );
+}
+
+self.addEventListener('message', (event) => {
+  const { type, page, files } = event.data || {};
+  if (type !== 'keep-quiz' || typeof page !== 'string') return;
+  event.waitUntil(keepQuiz(page, Array.isArray(files) ? files : []).catch(() => undefined));
+});
+
 function isStaticAsset(url) {
   return (
     url.pathname.startsWith('/_next/static/') ||
