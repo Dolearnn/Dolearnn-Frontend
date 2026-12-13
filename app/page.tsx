@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { LandingNav, NewsletterForm } from '@/components/landing/LandingNav';
+import { TryQuestion } from '@/components/landing/TryQuestion';
 import { FORMS } from '@/lib/links';
 import { naira } from '@/lib/money';
 import { BANK_FACTS, FREE_LIMITS, PRICING, roundedDown } from '@/lib/pricing';
@@ -193,6 +194,22 @@ export default async function Home() {
             <Fact value={String(BANK_FACTS.exams)} label="exams, JAMB to SAT" />
             <Fact value={String(BANK_FACTS.utmeQuestions)} label="questions in the full UTME paper" />
           </dl>
+        </section>
+
+        {/* ---------- TRY A QUESTION ---------- */}
+        <section id="try" className="relative scroll-mt-16 overflow-hidden bg-brand text-white" aria-labelledby="try-title">
+          <div aria-hidden className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-accent2-400/20 blur-3xl" />
+          <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-start lg:gap-16 lg:py-20">
+            <div className="lg:pt-16">
+              <h2 id="try-title" className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                Try a real JAMB question
+              </h2>
+              <p className="mt-3 max-w-md text-lg leading-relaxed text-white/80">
+                Tap an answer. You see straight away if you are right, and why. No account needed.
+              </p>
+            </div>
+            <TryQuestion />
+          </div>
         </section>
 
         {/* ---------- HOW IT WORKS ---------- */}

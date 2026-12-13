@@ -39,7 +39,7 @@ export function LandingNav() {
     <header
       className={cn(
         'sticky top-0 z-40 transition-colors',
-        scrolled || open ? 'border-b border-slate-200/80 bg-white/85 backdrop-blur-md' : 'bg-transparent',
+        scrolled || open ? 'border-b border-slate-200/80 bg-white/95 backdrop-blur-md' : 'bg-transparent',
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:gap-6">
