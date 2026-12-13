@@ -59,6 +59,7 @@ import { claimGuestDaily } from '@/lib/api/daily';
 import { trackPageView } from '@/lib/api/activity';
 import TutorTabs, { TUTOR_TABS } from '@/components/dashboard/TutorTabs';
 import BottomNav from '@/components/dashboard/BottomNav';
+import AdminBell from '@/components/admin/AdminBell';
 import PlanPill from '@/components/billing/PlanPill';
 
 function initialsOf(name: string) {
@@ -112,7 +113,6 @@ const teacherNav: NavItem[] = [
 
 const adminNav: NavItem[] = [
   { label: 'Overview', href: '/admin', icon: Home },
-  { label: 'Notifications', href: '/admin/notifications', icon: Bell },
   { label: 'Tutor requests', href: '/admin/intakes', icon: ClipboardList, section: 'Teaching', short: 'Requests' },
   { label: 'Live classes', href: '/admin/classes', icon: Video, short: 'Classes' },
   { label: 'Teachers', href: '/admin/teachers', icon: GraduationCap },
@@ -255,7 +255,8 @@ export default function DashboardShell({
   const notificationsQuery = useQuery({
     queryKey: notificationKeys.all,
     queryFn: listNotifications,
-    enabled: authChecked && !!authUser && !isWrongWorkspace,
+    // Admins have their own bell (AdminBell).
+    enabled: authChecked && !!authUser && !isWrongWorkspace && role !== 'admin',
     // Avoid a permanent 30-second polling storm as the user base grows.
     // The notifications page still invalidates this query after user actions.
     refetchInterval: 5 * 60_000,
@@ -282,7 +283,8 @@ export default function DashboardShell({
   }
 
   // Every role gets a bottom tab bar on phones; notifications move to the
-  // header bell. Teachers and admins have more pages than fit, so the rest sit
+  // header bell (on every screen size for admins). Teachers and admins have
+  // more pages than fit, so the rest sit
   // behind "More", which opens the full menu.
   const tabSource = nav.filter((item) => item.label !== 'Notifications' && !item.noTab);
   const tabPicks: Record<Role, NavItem[]> = {
@@ -366,20 +368,24 @@ export default function DashboardShell({
           </div>
           <div className="flex items-center gap-1.5">
             {role === 'student' && <PlanPill />}
-            <Link
-              href={`/${role}/notifications`}
-              aria-label={
-                unreadNotificationCount > 0
-                  ? `Notifications, ${unreadNotificationCount} unread`
-                  : 'Notifications'
-              }
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 dark:text-white/80 dark:hover:bg-white/10 lg:hidden"
-            >
-              <Bell className="h-5 w-5" />
-              {unreadNotificationCount > 0 && (
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-card" />
-              )}
-            </Link>
+            {role === 'admin' ? (
+              <AdminBell />
+            ) : (
+              <Link
+                href={`/${role}/notifications`}
+                aria-label={
+                  unreadNotificationCount > 0
+                    ? `Notifications, ${unreadNotificationCount} unread`
+                    : 'Notifications'
+                }
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 dark:text-white/80 dark:hover:bg-white/10 lg:hidden"
+              >
+                <Bell className="h-5 w-5" />
+                {unreadNotificationCount > 0 && (
+                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-card" />
+                )}
+              </Link>
+            )}
             {/* On phones the learner header also holds "Go Pro", so the theme
                 switch moves into the account menu there. */}
             <ThemeToggle className={role === 'student' ? 'max-sm:hidden' : undefined} />

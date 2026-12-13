@@ -15,7 +15,11 @@ import {
 import { trackEvent } from '@/lib/api/activity';
 
 function actionLabel(link: string) {
+  if (link.startsWith('/student/practice?mission=retake:')) return 'Retake';
   if (link.startsWith('/student/practice?mission=')) return 'Start my mission';
+  if (link === '/student/practice') return 'See them';
+  if (link === '/student/week') return 'Open my week';
+  if (link === '/student') return 'Start';
   if (link.startsWith('/student/classes')) return 'Open the class';
   if (link.startsWith('/student/plan')) return 'See my plan';
   return 'Open';

@@ -140,6 +140,13 @@ export default function QuizHubPage() {
     if (missionStarted.current) return;
     const mission = new URLSearchParams(window.location.search).get('mission');
     const [kind, id] = mission?.split(':') ?? [];
+    // "Prove it" links retest the weak topics of one quiz: the server picks the questions.
+    if (id && kind === 'retake') {
+      missionStarted.current = true;
+      window.history.replaceState(null, '', practicePath);
+      start.mutate({ count: 10, mode: 'PRACTICE', retakeOfAttemptId: id });
+      return;
+    }
     if (!id || (kind !== 'topic' && kind !== 'subject')) return;
     const all = overviewQuery.data?.catalog.subjects ?? fullCatalogQuery.data?.subjects;
     if (!all) return;
