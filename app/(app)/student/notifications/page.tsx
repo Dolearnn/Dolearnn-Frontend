@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import NotificationList from '@/components/dashboard/NotificationList';
@@ -9,6 +10,7 @@ import { PageShellSkeleton } from '@/components/dashboard/Skeletons';
 import {
   listNotifications,
   markAllNotificationsRead,
+  markNotificationsSeen,
   notificationKeys,
   setNotificationRead,
 } from '@/lib/api/notifications';
@@ -40,6 +42,11 @@ export default function FamilyNotificationsPage() {
       setNotificationRead(id, read),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: notificationKeys.all }),
   });
+
+  const loaded = notificationsQuery.isSuccess;
+  useEffect(() => {
+    if (loaded) markNotificationsSeen();
+  }, [loaded]);
 
   if (notificationsQuery.isLoading) {
     return <PageShellSkeleton />;
@@ -78,7 +85,7 @@ export default function FamilyNotificationsPage() {
               onClick={() => trackEvent({ event: 'message_acted', notificationId: notification.id })}
               className="mt-2 inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 dark:bg-accent2-500 dark:text-brand"
             >
-              {actionLabel(notification.link)}
+              {notification.cta ?? actionLabel(notification.link)}
             </Link>
           ) : null
         }

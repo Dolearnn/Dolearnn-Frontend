@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { inter, montserrat } from '@/lib/fonts';
 import AppProviders from '@/components/providers/AppProviders';
 import { ThemeProvider } from '@/components/theme-provider';
+import MessageTap from '@/components/providers/MessageTap';
 import RegisterServiceWorker from '@/components/providers/RegisterServiceWorker';
 
 
@@ -64,6 +65,7 @@ export default function RootLayout({
         >
           <AppProviders>{children}</AppProviders>
           <RegisterServiceWorker />
+          <MessageTap />
         </ThemeProvider>
       </body>
     </html>

@@ -372,6 +372,8 @@ export interface Notification {
   teacherId?: string;
   /** An in-app path the notification points to, e.g. /admin/unlock/:userId. */
   link?: string;
+  /** The words on its button, when the message has its own. */
+  cta?: string;
 }
 
 export type LeadSource = 'Waitlist' | 'Newsletter';

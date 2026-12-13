@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -116,7 +117,7 @@ export default function StudentsBehindDialog({ target, onClose }: { target: Stud
                           .join(' · ')}
                       </p>
                     </div>
-                    {student.whatsapp && (
+                    {student.whatsapp ? (
                       <a
                         href={`https://wa.me/${student.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
                           `Hi ${student.name.split(' ')[0]}, this is DoLearnn. `,
@@ -127,6 +128,13 @@ export default function StudentsBehindDialog({ target, onClose }: { target: Stud
                       >
                         WhatsApp<span className="sr-only"> {student.name}</span>
                       </a>
+                    ) : (
+                      <Link
+                        href={`/admin/messages?to=${student.id}`}
+                        className="inline-flex h-11 shrink-0 items-center rounded-2xl border border-gray-200 px-3 text-sm font-semibold text-gray-900 hover:bg-gray-50 dark:border-border dark:text-foreground dark:hover:bg-white/5"
+                      >
+                        Message<span className="sr-only"> {student.name}</span>
+                      </Link>
                     )}
                   </li>
                 ))}

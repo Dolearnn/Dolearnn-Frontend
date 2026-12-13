@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -250,18 +251,23 @@ export default function StudentsToWatch() {
   );
 }
 
-/** WhatsApp when the student gave a number, otherwise an email from the admin's own mail app. */
+/** WhatsApp when the student gave a number, otherwise the Messages page. */
 function MessageLink({ student, flag }: { student: WatchedStudent; flag: WatchFlag }) {
-  const text = encodeURIComponent(greeting(student, flag));
-  const href = student.whatsapp
-    ? `https://wa.me/${student.whatsapp.replace(/\D/g, '')}?text=${text}`
-    : `mailto:${encodeURIComponent(student.email)}?subject=${encodeURIComponent('From DoLearnn')}&body=${text}`;
   return (
     <Button asChild variant="outline" className="h-11 rounded-2xl px-4 max-sm:flex-1">
-      <a href={href} {...(student.whatsapp ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-        {student.whatsapp ? 'WhatsApp' : 'Email'}
-        <span className="sr-only"> {student.name}</span>
-      </a>
+      {student.whatsapp ? (
+        <a
+          href={`https://wa.me/${student.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(greeting(student, flag))}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          WhatsApp<span className="sr-only"> {student.name}</span>
+        </a>
+      ) : (
+        <Link href={`/admin/messages?to=${student.id}`}>
+          Message<span className="sr-only"> {student.name}</span>
+        </Link>
+      )}
     </Button>
   );
 }

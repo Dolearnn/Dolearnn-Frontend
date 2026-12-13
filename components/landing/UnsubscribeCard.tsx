@@ -9,6 +9,8 @@ import { turnOffReminders } from '@/lib/api/public';
 export default function UnsubscribeCard({ userId, code }: { userId: string; code: string }) {
   const [status, setStatus] = useState<'idle' | 'pending' | 'done' | 'error'>('idle');
   const validLink = Boolean(userId && code);
+  // From the waitlist or newsletter: there is no account to log in to.
+  const hasAccount = !userId.startsWith('lead:');
 
   const stop = async () => {
     setStatus('pending');
@@ -23,12 +25,12 @@ export default function UnsubscribeCard({ userId, code }: { userId: string; code
   if (status === 'done') {
     return (
       <>
-        <h1 className="text-2xl font-bold text-brand">Reminders are off</h1>
+        <h1 className="text-2xl font-bold text-brand">Emails are off</h1>
         <p className="mt-2 text-gray-600">
-          We won&apos;t send you any more reminder emails. You can turn them back on under Notifications.
+          We won&apos;t send you any more of these emails.{hasAccount && ' You can turn them back on under Notifications.'}
         </p>
         <Button asChild className="mt-6 rounded-full">
-          <Link href="/student">Go to DoLearnn</Link>
+          <Link href={hasAccount ? '/student' : '/'}>Go to DoLearnn</Link>
         </Button>
       </>
     );
@@ -50,12 +52,14 @@ export default function UnsubscribeCard({ userId, code }: { userId: string; code
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-brand">Stop reminder emails?</h1>
+      <h1 className="text-2xl font-bold text-brand">Stop these emails?</h1>
       <p className="mt-2 text-gray-600">
-        You will stop getting emails about your streak and questions to try again. Your account and progress stay the same.
+        {hasAccount
+          ? 'You will stop getting reminders and messages by email. Your account and progress stay the same.'
+          : 'We will not email you about DoLearnn again.'}
       </p>
       <Button className="mt-6 rounded-full" disabled={status === 'pending'} onClick={stop}>
-        {status === 'pending' ? 'Saving…' : 'Stop reminders'}
+        {status === 'pending' ? 'Saving…' : 'Stop emails'}
       </Button>
     </>
   );

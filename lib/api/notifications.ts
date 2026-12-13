@@ -11,6 +11,7 @@ interface ApiNotification {
   studentId?: string | null;
   teacherId?: string | null;
   link?: string | null;
+  cta?: string | null;
   createdAt: string;
 }
 
@@ -36,6 +37,7 @@ function mapNotification(notification: ApiNotification): Notification {
     childId: notification.studentId ?? undefined,
     teacherId: notification.teacherId ?? undefined,
     link: notification.link ?? undefined,
+    cta: notification.cta ?? undefined,
     createdAt: notification.createdAt,
   };
 }
@@ -56,6 +58,11 @@ export async function setNotificationRead(id: string, read: boolean) {
     },
   );
   return mapNotification(response.notification);
+}
+
+/** The learner is looking at their notifications. Counted as opening our messages. */
+export function markNotificationsSeen() {
+  apiFetch('/notifications/seen', { method: 'POST' }).catch(() => undefined);
 }
 
 export async function markAllNotificationsRead() {
