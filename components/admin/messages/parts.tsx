@@ -134,7 +134,7 @@ export function Segments<T extends string>({
           aria-checked={value === key}
           onClick={() => onChange(key)}
           className={cn(
-            'h-11 rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'h-11 rounded-xl px-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             value === key ? 'bg-white text-gray-950 shadow-sm dark:bg-accent2-500 dark:text-brand' : 'text-gray-600 dark:text-muted-foreground',
           )}
         >

@@ -19,7 +19,7 @@ interface ApiAuditLog {
   studentId?: string | null;
   teacherId?: string | null;
   createdAt: string;
-  actor?: { id: string; name: string; email: string; role: ApiRole } | null;
+  actor?: { id: string; name: string; email: string | null; role: ApiRole } | null;
   student?: { id: string; fullName: string } | null;
   teacher?: { id: string; user: { name: string } } | null;
 }
@@ -31,23 +31,27 @@ export interface AuditPagination {
   totalPages: number;
 }
 
+/** Counted over the same dates as the list. */
 export interface AuditStats {
-  eventsToday: number;
-  failedToday: number;
-  activeUsersToday: number;
-  categoriesToday: Record<string, number>;
+  events: number;
+  failed: number;
+  people: number;
+  categories: Record<string, number>;
 }
 
 export interface AuditActorProfile {
   id: string;
   name: string;
-  email: string;
+  /** Super admins only. */
+  email: string | null;
   role: Role;
   status: string;
   createdAt: string;
 }
 
 interface ListAdminAuditResponse {
+  /** Whether this admin is sent emails and IP addresses. */
+  showContact: boolean;
   logs: ApiAuditLog[];
   pagination: AuditPagination;
   stats: AuditStats;
@@ -64,7 +68,9 @@ export interface ListAdminAuditParams {
   actorRole?: ApiRole | 'ALL';
   actorUserId?: string;
   outcome?: 'SUCCESS' | 'FAILED' | 'ALL';
-  /** yyyy-mm-dd, inclusive, in the viewer's time zone. */
+  /** Instead of dates: the hours up to now. */
+  lastHours?: number;
+  /** yyyy-mm-dd, inclusive, Lagos time. */
   from?: string;
   to?: string;
   hidePageViews?: boolean;
@@ -89,11 +95,11 @@ function mapRole(role: ApiRole | null | undefined): Role | undefined {
 }
 
 function dayStart(day: string) {
-  return new Date(`${day}T00:00:00`).toISOString();
+  return new Date(`${day}T00:00:00+01:00`).toISOString();
 }
 
 function dayEnd(day: string) {
-  return new Date(`${day}T23:59:59.999`).toISOString();
+  return new Date(`${day}T23:59:59.999+01:00`).toISOString();
 }
 
 function buildQuery(params: ListAdminAuditParams) {
@@ -110,6 +116,7 @@ function buildQuery(params: ListAdminAuditParams) {
   set('actorRole', params.actorRole);
   set('actorUserId', params.actorUserId);
   set('outcome', params.outcome);
+  if (params.lastHours) query.set('lastHours', String(params.lastHours));
   if (params.from) query.set('from', dayStart(params.from));
   if (params.to) query.set('to', dayEnd(params.to));
   if (params.hidePageViews) query.set('hidePageViews', 'true');
@@ -146,6 +153,7 @@ export async function listAdminAuditLogs(params: ListAdminAuditParams = {}) {
   const response = await apiFetch<ListAdminAuditResponse>(`/admin/audit${buildQuery(params)}`);
 
   return {
+    showContact: response.showContact,
     logs: response.logs.map(mapAuditLog),
     pagination: response.pagination,
     stats: response.stats,

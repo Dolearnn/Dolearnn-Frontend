@@ -30,7 +30,7 @@ import { cn } from '@/lib/utils';
 const FIRST_SHOWN = 6;
 
 // What each flag is called, what staff should do, and how the message starts.
-const FLAGS: Record<FlagType, { label: string; action: string; message: string }> = {
+export const FLAGS: Record<FlagType, { label: string; action: string; message: string }> = {
   LOCKED_OUT: {
     label: 'Locked out',
     action: 'Send a reset link',
