@@ -13,6 +13,7 @@ import AchievementsPanel from '@/components/quiz/AchievementsPanel';
 import DailyCard from '@/components/daily/DailyCard';
 import InstallAppCard from '@/components/dashboard/InstallAppCard';
 import { Skeleton } from '@/components/ui/skeleton';
+import MyWeekCard from '@/components/week/MyWeekCard';
 import FreePlanStrip from '@/components/billing/FreePlanStrip';
 import { getAuthUser } from '@/lib/api/auth-storage';
 import { getQuizPracticeOverview, quizKeys } from '@/lib/api/quiz';
@@ -120,6 +121,7 @@ export default function StudentDashboardPage() {
             )}
             <div className="space-y-4">
               <RewardsStrip studentId={null} />
+              <MyWeekCard />
               {biggestGain && (
                 <p className="flex items-start gap-3 rounded-3xl bg-accent2-50 p-4 text-sm leading-6 text-gray-800 dark:bg-accent2-500/10 dark:text-foreground/90">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent2-400 text-brand-700">

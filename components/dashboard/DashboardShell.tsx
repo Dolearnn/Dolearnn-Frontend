@@ -87,6 +87,8 @@ const studentNav: NavItem[] = [
   { label: 'Today', href: '/student', icon: Home },
   { label: 'Practice', href: '/student/practice', icon: ListChecks },
   { label: 'Arena', href: '/student/arena', icon: Swords },
+  // On phones the My week card on Today opens it.
+  { label: 'My week', href: '/student/week', icon: Target, noTab: true },
   { label: 'Progress', href: '/student/progress', icon: TrendingUp },
   { label: 'Classes', href: '/student/classes', icon: GraduationCap, also: TUTOR_TABS.map((tab) => tab.href) },
   { label: 'Notifications', href: '/student/notifications', icon: Bell },

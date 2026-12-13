@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
 import ClassRegisterDialog, { adminClassLabel } from '@/components/classes/ClassRegisterDialog';
+import ClassSelfChecks from '@/components/week/ClassSelfChecks';
 import PageHeader from '@/components/dashboard/PageHeader';
 import { Skeleton } from '@/components/ui/skeleton';
 import { classKeys, classTime, getTeacherClasses, type AdminClass } from '@/lib/api/classes';
@@ -31,6 +32,7 @@ export default function TeacherClassesPage() {
               <Row key={row.id} row={row} onOpen={() => setOpen(row)} showLink />
             ))}
           </Section>
+          <ClassSelfChecks />
           <Section title="Last 30 days" empty="No past classes yet.">
             {past.map((row) => (
               <Row key={row.id} row={row} onOpen={() => setOpen(row)} />
