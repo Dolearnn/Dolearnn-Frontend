@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
@@ -34,6 +34,7 @@ import FunnelCard from '@/components/admin/FunnelCard';
 import SharedMetrics from '@/components/admin/SharedMetrics';
 import StudentsToWatch from '@/components/admin/StudentsToWatch';
 import WeekComparison from '@/components/admin/WeekComparison';
+import DropAlertStudents from '@/components/admin/DropAlertStudents';
 import WeeklyChart from '@/components/admin/WeeklyChart';
 import { getMetrics, metricKeys } from '@/lib/api/metrics';
 import { getWatchList, watchKeys } from '@/lib/api/watch';
@@ -307,6 +308,9 @@ export default function AdminHome() {
       </div>
 
       <WeekComparison period={period} />
+      <Suspense fallback={null}>
+        <DropAlertStudents />
+      </Suspense>
 
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <FunnelCard />

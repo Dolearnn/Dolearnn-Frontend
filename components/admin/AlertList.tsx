@@ -23,6 +23,7 @@ const ACTIONS: Record<string, string> = {
   OFF_PLATFORM: 'Open teachers',
   DISPUTE: 'Open dispute',
   PARENT_REPORTS: 'Send reports',
+  BIG_DROP: 'See the students',
 };
 
 export function useAdminAlerts(enabled = true) {
