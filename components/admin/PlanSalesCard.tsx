@@ -398,7 +398,7 @@ function RefundDialog({ purchase, onClose }: { purchase: AdminPlanPurchase; onCl
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={cn('max-w-md', sheetContent)}>
+      <DialogContent className={cn('max-h-[90dvh] max-w-md', sheetContent)}>
         <DialogHeader>
           <DialogTitle>Record a refund of {naira(purchase.amount)}</DialogTitle>
           <DialogDescription>
@@ -428,10 +428,10 @@ function RefundDialog({ purchase, onClose }: { purchase: AdminPlanPurchase; onCl
             />
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-2xl">
+            <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-2xl px-6">
               Cancel
             </Button>
-            <Button type="submit" variant="destructive" disabled={refund.isPending || reason.trim().length < 3} className="h-12 rounded-2xl">
+            <Button type="submit" variant="destructive" disabled={refund.isPending || reason.trim().length < 3} className="h-12 rounded-2xl px-6">
               {refund.isPending ? 'Recording…' : 'Record refund'}
             </Button>
           </DialogFooter>
@@ -474,7 +474,7 @@ function RecordPlanDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={cn('max-w-md', sheetContent)}>
+      <DialogContent className={cn('max-h-[90dvh] max-w-md', sheetContent)}>
         <DialogHeader>
           <DialogTitle>Record a plan payment</DialogTitle>
           <DialogDescription>
@@ -561,10 +561,10 @@ function RecordPlanDialog({ onClose }: { onClose: () => void }) {
             />
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-2xl">
+            <Button type="button" variant="outline" onClick={onClose} className="h-12 rounded-2xl px-6">
               Cancel
             </Button>
-            <Button type="submit" disabled={record.isPending || !email || !amountValid || bankReference.trim().length < 4} className="h-12 rounded-2xl">
+            <Button type="submit" disabled={record.isPending || !email || !amountValid || bankReference.trim().length < 4} className="h-12 rounded-2xl px-6">
               {record.isPending ? 'Recording…' : 'Record and switch Pro on'}
             </Button>
           </DialogFooter>

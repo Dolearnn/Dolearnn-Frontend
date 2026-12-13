@@ -32,7 +32,7 @@ export default function ConfirmSend({
   const ready = !needsNumber || typed.replace(/\D/g, '') === String(count);
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={cn('max-w-md', sheetContent)}>
+      <DialogContent className={cn('max-h-[90dvh] max-w-md', sheetContent)}>
         <DialogHeader>
           <DialogTitle>
             {sendAt ? 'Schedule for' : 'Send to'} {people(count)}?

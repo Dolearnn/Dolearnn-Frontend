@@ -297,7 +297,7 @@ function HandleDialog({ student, flag, onClose }: { student: WatchedStudent; fla
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={cn('max-w-md', sheetContent)}>
+      <DialogContent className={cn('max-h-[90dvh] max-w-md', sheetContent)}>
         <DialogHeader>
           <DialogTitle>Mark {student.name} as handled?</DialogTitle>
           <DialogDescription>
