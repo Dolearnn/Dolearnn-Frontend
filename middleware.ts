@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  */
 
 // Sign-in pages, and the main app's areas a sign-in can land on, stay reachable on the admissions host.
-const SHARED = ['/login', '/register', '/forgot-password', '/reset-password', '/change-password', '/unsubscribe', '/admissions', '/student', '/admin', '/teacher', '/daily'];
+const SHARED = ['/login', '/register', '/forgot-password', '/reset-password', '/change-password', '/unsubscribe', '/report', '/admissions', '/student', '/admin', '/teacher', '/daily'];
 
 export function middleware(request: NextRequest) {
   const host = (request.headers.get('host') ?? '').toLowerCase();

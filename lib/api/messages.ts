@@ -64,10 +64,12 @@ export type AutoMessage = {
   kind: string;
   name: string;
   when: string;
-  channels: Array<'in_app' | 'email'>;
+  channels: Channel[];
   acted: string;
   enabled: boolean;
   edited: boolean;
+  // Written from each student's week, so its words cannot be edited.
+  fixed: boolean;
   wording: Wording;
   original: Wording;
   sample: Record<string, string>;

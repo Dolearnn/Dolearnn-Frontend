@@ -22,6 +22,7 @@ const ACTIONS: Record<string, string> = {
   LESSON_REQUEST: 'Open request',
   OFF_PLATFORM: 'Open teachers',
   DISPUTE: 'Open dispute',
+  PARENT_REPORTS: 'Send reports',
 };
 
 export function useAdminAlerts(enabled = true) {

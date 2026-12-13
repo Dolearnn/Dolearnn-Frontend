@@ -83,9 +83,11 @@ export default function AutoList() {
                 </div>
                 <div className="mt-2 flex items-end justify-between gap-3">
                   <ResultsRow results={message.results} actedLabel={message.acted} className="flex-1 items-end lg:max-w-xl" />
-                  <Button variant="outline" onClick={() => setEditing(message)} className="h-10 shrink-0 rounded-full px-4">
-                    Edit<span className="sr-only"> {message.name}</span>
-                  </Button>
+                  {!message.fixed && (
+                    <Button variant="outline" onClick={() => setEditing(message)} className="h-10 shrink-0 rounded-full px-4">
+                      Edit<span className="sr-only"> {message.name}</span>
+                    </Button>
+                  )}
                 </div>
               </li>
             );
