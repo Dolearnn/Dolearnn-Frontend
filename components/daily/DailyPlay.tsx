@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 import ReportQuestion from '@/components/quiz/ReportQuestion';
 import DailyLeaderboard from './DailyLeaderboard';
 import { trackEvent } from '@/lib/api/activity';
+import { cardLink, getInviteCode, inviteKeys } from '@/lib/share-card';
 
 const CATEGORY: Record<string, string> = { english: 'English', maths: 'Maths', history: 'History' };
 
@@ -142,8 +143,10 @@ function Question({
 
 function Share({ number, result }: { number: number; result: DailyResult }) {
   const [copied, setCopied] = useState(false);
+  // A signed-in learner's link carries their code; until it loads, or for a guest, the plain link goes out.
+  const code = useQuery({ queryKey: inviteKeys.code, queryFn: getInviteCode, enabled: Boolean(getAuthToken()), staleTime: Infinity, retry: 1 });
   const rank = result.ranked && !result.flagged ? `, #${result.rank} today` : '';
-  const text = `DoLearnn Daily #${number}: ${result.score}/${result.total}${rank}. Can you beat me? ${window.location.origin}/daily`;
+  const text = `DoLearnn Daily #${number}: ${result.score}/${result.total}${rank}. Can you beat me? ${cardLink('daily_result', code.data)}`;
 
   return (
     <div className="grid gap-2 sm:flex sm:justify-center">

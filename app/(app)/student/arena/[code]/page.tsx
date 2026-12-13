@@ -33,23 +33,28 @@ import { formatClock, scoreTone, toneClasses } from '@/lib/quiz';
 import { attemptReviewPath, useLearnerBase, type LearnerBase } from '@/lib/learner-paths';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/api/activity';
+import { cardLink, getInviteCode, inviteKeys } from '@/lib/share-card';
 
 const SELF = 'self';
 // While waiting for the rival, check every so often. Paused when the tab is hidden.
 const WAIT_POLL_MS = 20_000;
 
-function shareMessage(code: string, subject: string, base: LearnerBase) {
+/** The battle, and a way in for a friend with no account yet (they can only join once signed up). */
+function shareMessage(code: string, subject: string, base: LearnerBase, inviteCode?: string) {
   const link = `${window.location.origin}${base}/arena/${code}`;
-  return `Join my DoLearnn ${subject} battle! Code: ${code}\n${link}`;
+  return `Join my DoLearnn ${subject} battle! Code: ${code}\n${link}\n\nNew to DoLearnn? Sign up first${inviteCode ? ' and get 7 days of Pro free' : ''}: ${cardLink('arena_invite', inviteCode)}`;
 }
 
 function CodeCard({ code, subject }: { code: string; subject: string }) {
   const base = useLearnerBase();
   const [copied, setCopied] = useState(false);
+  const invite = useQuery({ queryKey: inviteKeys.code, queryFn: getInviteCode, staleTime: Infinity, retry: 1 });
+  const message = shareMessage(code, subject, base, invite.data);
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(shareMessage(code, subject, base));
+      await navigator.clipboard.writeText(message);
+      trackEvent({ event: 'share_sent', what: 'arena_invite', channel: 'copy_link' });
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -66,7 +71,7 @@ function CodeCard({ code, subject }: { code: string; subject: string }) {
       <div className="mt-5 grid gap-2 sm:flex sm:justify-center">
         <Button asChild className="h-12 rounded-2xl bg-[#25D366] px-5 text-[15px] text-white hover:bg-[#1fb857]">
           <a
-            href={`https://wa.me/?text=${encodeURIComponent(shareMessage(code, subject, base))}`}
+            href={`https://wa.me/?text=${encodeURIComponent(message)}`}
             target="_blank"
             rel="noreferrer"
             onClick={() => trackEvent({ event: 'share_sent', what: 'arena_invite', channel: 'whatsapp' })}

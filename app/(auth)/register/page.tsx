@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import InviteNote from '@/components/invite/InviteNote';
 import RegisterForm from '@/components/forms/RegisterForm';
 
 /** Only same-site admissions paths are accepted as a place to return to. */
@@ -29,6 +30,7 @@ export default async function RegisterPage({
             ? 'One DoLearnn account for admissions checks, recommendations, practice and more.'
             : 'One account for practice, the Arena, tutoring and progress.'}
       </p>
+      <InviteNote />
       <RegisterForm plan={plan} {...(admissionsPath ? { nextPath: admissionsPath } : {})} />
       <p className="mt-6 text-sm text-gray-600 dark:text-muted-foreground">
         Have an account?{' '}

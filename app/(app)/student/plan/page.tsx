@@ -1,9 +1,10 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Check, CheckCircle2, Crown, Loader2, MessageCircle, Receipt } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, ChevronRight, Crown, Gift, Loader2, MessageCircle, Receipt } from 'lucide-react';
 import PageHeader from '@/components/dashboard/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -91,6 +92,7 @@ function PlanContent() {
           <Offers billing={query.data} />
           <WhatProAdds />
           <PayAnotherWay />
+          <InviteLink />
           {query.data.purchases.length > 0 && <History billing={query.data} />}
         </>
       )}
@@ -207,14 +209,14 @@ function StatusCard({ billing }: { billing: MyBilling }) {
         </p>
       ) : isPro ? (
         <p className="relative mt-2 text-[15px] text-white/85">
-          {billing.product ? `${PRODUCT_NAMES[billing.product]}. ` : ''}
+          {billing.free ? 'Free days from an invite. ' : billing.product ? `${PRODUCT_NAMES[billing.product]}. ` : ''}
           {billing.proUntil ? (
             <>
               Active until <strong className="font-semibold text-white">{longDate(billing.proUntil)}</strong>.
             </>
           ) : null}{' '}
           {endsSoon(billing.proUntil)
-            ? `${endsSoon(billing.proUntil)} Pro does not renew by itself, so renew below to keep it.`
+            ? `${endsSoon(billing.proUntil)} ${billing.purchases.length > 0 ? 'Pro does not renew by itself, so renew below to keep it.' : 'Pay below to keep Pro.'}`
             : 'Unlimited quizzes and full UTME papers.'}
         </p>
       ) : billing.limited ? (
@@ -300,7 +302,7 @@ function Offers({ billing }: { billing: MyBilling }) {
   return (
     <section aria-labelledby="offers-heading" className="space-y-3">
       <h2 id="offers-heading" className="font-display text-lg font-bold text-gray-950 dark:text-foreground">
-        {inGrace ? 'Renew Pro' : isPro ? 'Add more time' : billing.status === 'EXPIRED' ? 'Renew Pro' : 'Choose Pro'}
+        {inGrace ? 'Renew Pro' : isPro && billing.purchases.length === 0 ? 'Keep Pro' : isPro ? 'Add more time' : billing.status === 'EXPIRED' ? 'Renew Pro' : 'Choose Pro'}
       </h2>
       {chosen && (
         <p role="status" className="-mt-1 text-sm font-medium text-brand dark:text-accent2-400">
@@ -314,7 +316,7 @@ function Offers({ billing }: { billing: MyBilling }) {
       )}
       {isPro && !inGrace && billing.proUntil && (
         <p className="-mt-1 text-sm text-gray-600 dark:text-muted-foreground">
-          New time starts when your current Pro ends on {longDate(billing.proUntil)}.
+          Time you pay for starts when your current Pro ends on {longDate(billing.proUntil)}.
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -463,6 +465,24 @@ function PayAnotherWay() {
         </a>
       </p>
     </section>
+  );
+}
+
+function InviteLink() {
+  return (
+    <Link
+      href="/student/invite"
+      className="flex min-h-[64px] items-center gap-3 rounded-3xl border border-gray-200/80 bg-white p-4 text-sm transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border dark:bg-card dark:hover:bg-white/5"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent2-100 text-brand-700 dark:bg-accent2-500/15 dark:text-accent2-300">
+        <Gift className="h-5 w-5" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 text-gray-600 dark:text-muted-foreground">
+        <strong className="block font-semibold text-gray-950 dark:text-foreground">Get Pro free by inviting friends</strong>
+        They get 7 days when they sign up. You get 7 days when they pay.
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
+    </Link>
   );
 }
 

@@ -19,7 +19,10 @@ export type SignupSource = {
 
 type Stored = SignupSource & { at: number };
 
-/** Call on every page load. The first visit with a source wins; a new UTM link replaces it. */
+/**
+ * Call on every page load. The first visit with a source wins; a new UTM link
+ * replaces it, but never drops a friend's code: their free days depend on it.
+ */
 export function rememberSignupSource() {
   if (typeof window === 'undefined') return;
   try {
@@ -42,7 +45,7 @@ export function rememberSignupSource() {
     const hasUtm = Boolean(utm.utmSource || utm.utmMedium || utm.utmCampaign || utm.ref);
     if (existing && !hasUtm) return;
     if (!existing || hasUtm) {
-      const value: Stored = { ...utm, referrer, landingPath: window.location.pathname.slice(0, 300), at: Date.now() };
+      const value: Stored = { ...utm, ref: utm.ref ?? existing?.ref, referrer, landingPath: window.location.pathname.slice(0, 300), at: Date.now() };
       window.localStorage.setItem(KEY, JSON.stringify(value));
     }
   } catch {

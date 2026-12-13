@@ -14,8 +14,16 @@ const MINT = '#54cd98';
 const SANS = '"Segoe UI", Roboto, Arial, sans-serif';
 
 export type CardKind = 'improvement_card' | 'streak_card';
+/** Everything a learner can share. Each has its own short link in next.config.js. */
+export type ShareKind = CardKind | 'invite' | 'daily_result' | 'arena_invite';
 
-const LINK_PATHS: Record<CardKind, string> = { improvement_card: 'i', streak_card: 's' };
+const LINK_PATHS: Record<ShareKind, string> = {
+  improvement_card: 'i',
+  streak_card: 's',
+  invite: 'join',
+  daily_result: 'd',
+  arena_invite: 'a',
+};
 
 export const inviteKeys = { code: ['student', 'invite-code'] as const };
 
@@ -23,9 +31,10 @@ export async function getInviteCode() {
   return (await apiFetch<{ code: string }>('/student/invite-code')).code;
 }
 
-/** The sign-up link for a card. Without a code it still records the card as the source. */
-export function cardLink(kind: CardKind, code?: string) {
-  return code ? `${SITE_URL}/${LINK_PATHS[kind]}/${code}` : `${SITE_URL}/register?utm_source=${kind}&utm_medium=student_share`;
+/** The link to share: sign-up, or the Daily for a Daily result. Without a code it still records what was shared. */
+export function cardLink(kind: ShareKind, code?: string) {
+  const page = kind === 'daily_result' ? 'daily' : 'register';
+  return code ? `${SITE_URL}/${LINK_PATHS[kind]}/${code}` : `${SITE_URL}/${page}?utm_source=${kind}&utm_medium=student_share`;
 }
 
 function loadImage(src: string) {

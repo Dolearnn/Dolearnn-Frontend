@@ -15,6 +15,7 @@ import {
   CreditCard,
   Crown,
   FileSearch,
+  Gift,
   GraduationCap,
   Home,
   Lightbulb,
@@ -93,6 +94,8 @@ const studentNav: NavItem[] = [
   { label: 'Notifications', href: '/student/notifications', icon: Bell },
   // On phones the header's "Go Pro" button opens it.
   { label: 'Plan', href: '/student/plan', icon: Crown, noTab: true },
+  // On phones the account menu opens it.
+  { label: 'Invite friends', href: '/student/invite', icon: Gift, noTab: true },
   // DoLearnn Admissions is staff-only until it launches; add it back here then:
   // { label: 'Admissions', href: '/admissions/dashboard', icon: School, noTab: true },
 ];
@@ -412,7 +415,7 @@ export default function DashboardShell({
             {/* On phones the learner header also holds "Go Pro", so the theme
                 switch moves into the account menu there. */}
             <ThemeToggle className={role === 'student' ? 'max-sm:hidden' : undefined} />
-            <UserMenu user={authUser} onLogout={handleLogout} themeInMenu={role === 'student'} showAdmissions={admissionsReady} />
+            <UserMenu user={authUser} onLogout={handleLogout} themeInMenu={role === 'student'} showAdmissions={admissionsReady} showInvite={role === 'student'} />
           </div>
         </header>
         <main
@@ -517,12 +520,14 @@ function UserMenu({
   onLogout,
   themeInMenu = false,
   showAdmissions = false,
+  showInvite = false,
 }: {
   user: AuthUser;
   onLogout: () => void | Promise<void>;
   // Adds a light/dark switch to the menu on phones.
   themeInMenu?: boolean;
   showAdmissions?: boolean;
+  showInvite?: boolean;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
@@ -562,6 +567,14 @@ function UserMenu({
           >
             {isDark ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
             {isDark ? 'Light mode' : 'Dark mode'}
+          </DropdownMenuItem>
+        )}
+        {showInvite && (
+          <DropdownMenuItem asChild className="cursor-pointer">
+            <Link href="/student/invite">
+              <Gift className="mr-2 h-4 w-4" />
+              Invite friends
+            </Link>
           </DropdownMenuItem>
         )}
         {showAdmissions && (

@@ -45,13 +45,16 @@ const nextConfig = {
       { source: '/family/learning', destination: '/student', permanent: true },
       { source: '/family/:path*', destination: '/student/:path*', permanent: true },
       { source: '/family', destination: '/student', permanent: true },
-      // Links on the cards learners share (lib/share-card.ts): sign-up, with the card as the source.
+      // The links learners share (lib/share-card.ts): sign-up or the Daily, with what was shared as the source.
       ...[
-        ['i', 'improvement_card'],
-        ['s', 'streak_card'],
-      ].map(([path, card]) => ({
+        ['i', 'improvement_card', 'register'],
+        ['s', 'streak_card', 'register'],
+        ['join', 'invite', 'register'],
+        ['a', 'arena_invite', 'register'],
+        ['d', 'daily_result', 'daily'],
+      ].map(([path, shared, page]) => ({
         source: `/${path}/:code([A-Za-z0-9]{4,12})`,
-        destination: `/register?utm_source=${card}&utm_medium=student_share&ref=:code`,
+        destination: `/${page}?utm_source=${shared}&utm_medium=student_share&ref=:code`,
         permanent: false,
       })),
       // The admin menu went from 13 items to 9. Saved alerts, emails and bookmarks use the old addresses.

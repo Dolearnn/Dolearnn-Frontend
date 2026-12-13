@@ -34,6 +34,8 @@ export interface MyBilling {
   plan: 'FREE' | 'PRO';
   status: SubscriptionStatus;
   product: PlanProduct | null;
+  // True while the days running now are free ones from an invite.
+  free?: boolean;
   proUntil: string | null;
   // During grace: when Pro switches off unless the learner renews.
   graceUntil: string | null;
