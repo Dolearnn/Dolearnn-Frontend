@@ -45,6 +45,18 @@ const nextConfig = {
       { source: '/family/learning', destination: '/student', permanent: true },
       { source: '/family/:path*', destination: '/student/:path*', permanent: true },
       { source: '/family', destination: '/student', permanent: true },
+      // The admin menu went from 13 items to 9. Saved alerts, emails and bookmarks use the old addresses.
+      { source: '/admin/leads', destination: '/admin/students/leads', permanent: true },
+      { source: '/admin/classes', destination: '/admin/teaching/classes', permanent: true },
+      { source: '/admin/teachers', destination: '/admin/teaching/teachers', permanent: true },
+      { source: '/admin/sessions', destination: '/admin/teaching/sessions', permanent: true },
+      { source: '/admin/questions', destination: '/admin/content/questions', permanent: true },
+      { source: '/admin/daily', destination: '/admin/content/daily', permanent: true },
+      { source: '/admin/impact', destination: '/admin/insights/impact', permanent: true },
+      { source: '/admin/reports', destination: '/admin/insights/reports', permanent: true },
+      { source: '/admin/teaching', destination: '/admin/teaching/classes', permanent: false },
+      { source: '/admin/content', destination: '/admin/content/questions', permanent: false },
+      { source: '/admin/insights', destination: '/admin/insights/impact', permanent: false },
     ];
   },
   async headers() {

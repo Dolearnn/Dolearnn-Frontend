@@ -170,8 +170,8 @@ export default function StudentsTab({ onOpen }: { onOpen: (id: string) => void }
         </>
       )}
       <p className="border-t border-gray-100 px-4 py-3 text-xs leading-5 text-gray-500 dark:border-border dark:text-muted-foreground sm:px-5">
-        Activated means they finished a quiz. Came back means they finished quizzes on two or more days. Staff and test accounts are only in
-        Everything.
+        Activated means they finished a quiz. Came back means they finished quizzes on two or more days. Staff and test accounts are only
+        in the Activity log, under Everything.
       </p>
     </section>
   );

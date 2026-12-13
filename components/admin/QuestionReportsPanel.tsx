@@ -54,7 +54,7 @@ export default function QuestionReportsPanel() {
             <div className="mt-2 flex flex-wrap gap-2">
               {report.kind === 'daily' && (
                 <Button asChild size="sm" className="rounded-full">
-                  <Link href={`/admin/daily?edit=${report.questionId}`}>Fix this question</Link>
+                  <Link href={`/admin/content/daily?edit=${report.questionId}`}>Fix this question</Link>
                 </Button>
               )}
               <Button size="sm" variant="outline" className="rounded-full" disabled={resolve.isPending} onClick={() => resolve.mutate(report)}>

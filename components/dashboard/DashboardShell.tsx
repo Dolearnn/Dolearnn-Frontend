@@ -15,7 +15,6 @@ import {
   CreditCard,
   Crown,
   FileSearch,
-  Inbox,
   GraduationCap,
   Home,
   Lightbulb,
@@ -32,7 +31,6 @@ import {
   Users,
   Video,
   Wallet,
-  Zap,
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -58,9 +56,10 @@ import { Logo } from '@/components/brand/Logo';
 import { getMeta } from '@/lib/api/admissions';
 import { claimGuestDaily } from '@/lib/api/daily';
 import { trackPageView } from '@/lib/api/activity';
-import TutorTabs, { TUTOR_TABS } from '@/components/dashboard/TutorTabs';
+import SectionTabs, { TUTOR_TABS, tabFor } from '@/components/dashboard/SectionTabs';
 import BottomNav from '@/components/dashboard/BottomNav';
 import AdminBell from '@/components/admin/AdminBell';
+import { useAdminAlerts } from '@/components/admin/AlertList';
 import PlanPill from '@/components/billing/PlanPill';
 
 function initialsOf(name: string) {
@@ -74,8 +73,6 @@ type NavItem = {
   label: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
-  // Starts a labelled group in the sidebar.
-  section?: string;
   // Other pages that belong to this item, so it stays highlighted on them.
   also?: string[];
   // A shorter name for the phone tab bar.
@@ -112,20 +109,27 @@ const teacherNav: NavItem[] = [
   { label: 'Profile', href: '/teacher/profile', icon: Settings },
 ];
 
+// `also` lists the old addresses too: alerts already saved on the server link
+// to them, and next.config.js sends them on.
 const adminNav: NavItem[] = [
   { label: 'Overview', href: '/admin', icon: Home },
-  { label: 'Tutor requests', href: '/admin/intakes', icon: ClipboardList, section: 'Teaching', short: 'Requests' },
-  { label: 'Live classes', href: '/admin/classes', icon: Video, short: 'Classes' },
-  { label: 'Teachers', href: '/admin/teachers', icon: GraduationCap },
-  { label: 'Sessions', href: '/admin/sessions', icon: Calendar },
-  { label: 'Payments', href: '/admin/payments', icon: CreditCard },
-  { label: 'Question bank', href: '/admin/questions', icon: BookOpen, section: 'Content and growth' },
-  { label: 'Daily quiz', href: '/admin/daily', icon: Zap },
   { label: 'Messages', href: '/admin/messages', icon: MessageCircle },
-  { label: 'Leads', href: '/admin/leads', icon: Inbox },
-  { label: 'Admissions console', href: '/admissions/manage', icon: School, short: 'Admissions' },
-  { label: 'Reports', href: '/admin/reports', icon: ChartNoAxesColumnIncreasing, section: 'Insights' },
-  { label: 'Impact', href: '/admin/impact', icon: Target },
+  { label: 'Students', href: '/admin/students', icon: Users, also: ['/admin/leads', '/admin/unlock'] },
+  { label: 'Tutor requests', href: '/admin/intakes', icon: ClipboardList, short: 'Requests' },
+  {
+    label: 'Teaching',
+    href: '/admin/teaching/classes',
+    icon: GraduationCap,
+    also: ['/admin/teaching', '/admin/classes', '/admin/teachers', '/admin/sessions'],
+  },
+  { label: 'Payments', href: '/admin/payments', icon: CreditCard },
+  { label: 'Content', href: '/admin/content/questions', icon: BookOpen, also: ['/admin/content', '/admin/questions', '/admin/daily'] },
+  {
+    label: 'Insights',
+    href: '/admin/insights/impact',
+    icon: ChartNoAxesColumnIncreasing,
+    also: ['/admin/insights', '/admin/impact', '/admin/reports'],
+  },
   { label: 'Activity log', href: '/admin/audit', icon: FileSearch },
 ];
 
@@ -156,8 +160,10 @@ function roleForAuthUser(user: AuthUser | null): Role | null {
   return 'student';
 }
 
-/** The sidebar label of the page at `path`, e.g. "Practice", for the activity log. */
+/** The name of the page at `path`, e.g. "Practice" or "Teachers", for the activity log. */
 function pageTitle(nav: NavItem[], path: string) {
+  const tab = path.startsWith('/admin') ? tabFor(path) : undefined;
+  if (tab) return tab.label;
   let best: NavItem | undefined;
   for (const item of nav) {
     const hrefs = [item.href, ...(item.also ?? [])];
@@ -196,8 +202,8 @@ export default function DashboardShell({
   const routeRole = roleFromPath(pathname);
   const allowedRole = roleForAuthUser(authUser);
   const role = allowedRole ?? routeRole;
-  // The Admissions console stays out of the admin menu until admissions data
-  // has been loaded (it is still reachable at /admissions/manage).
+  // The Admissions console is not in the admin menu. Once admissions data has
+  // been loaded, the account menu links to it.
   const admissionsMeta = useQuery({
     queryKey: ['adm', 'meta'],
     queryFn: getMeta,
@@ -205,10 +211,18 @@ export default function DashboardShell({
     staleTime: 10 * 60_000,
   });
   const admissionsReady = (admissionsMeta.data?.counts.institutions ?? 0) > 0;
-  const nav = useMemo(
-    () => navForRole(role).filter((item) => item.href !== '/admissions/manage' || admissionsReady),
-    [role, admissionsReady],
-  );
+  const nav = navForRole(role);
+  // What is waiting in the bell, counted on the page where it gets done.
+  const alerts = useAdminAlerts(authChecked && allowedRole === 'admin');
+  const waiting = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const alert of alerts.data?.actNow ?? []) {
+      const path = alert.link?.split(/[?#]/)[0];
+      const item = path && adminNav.find((entry) => isActiveItem(entry, path, 'admin'));
+      if (item) counts[item.href] = (counts[item.href] ?? 0) + 1;
+    }
+    return counts;
+  }, [alerts.data]);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -293,7 +307,7 @@ export default function DashboardShell({
     student: tabSource,
     teacher: tabSource.slice(0, 4),
     // The admin pages used most day to day.
-    admin: ['/admin', '/admin/intakes', '/admin/sessions', '/admin/payments']
+    admin: ['/admin', '/admin/messages', '/admin/students', '/admin/intakes']
       .map((href) => tabSource.find((item) => item.href === href))
       .filter((item): item is NavItem => Boolean(item)),
   };
@@ -303,7 +317,12 @@ export default function DashboardShell({
     href: item.href,
     icon: item.icon,
     active: isActiveItem(item, pathname, role),
+    waiting: waiting[item.href],
   }));
+  // Work waiting on a page that is not in the tab bar shows on "More".
+  const waitingInMore = nav
+    .filter((item) => !tabItems.some((tab) => tab.href === item.href))
+    .reduce((sum, item) => sum + (waiting[item.href] ?? 0), 0);
   const moreActive = hasMore && !tabItems.some((item) => item.active);
 
   return (
@@ -316,6 +335,7 @@ export default function DashboardShell({
           role={role}
           pathname={pathname}
           unreadNotificationCount={unreadNotificationCount}
+          waiting={waiting}
         />
       </aside>
 
@@ -351,6 +371,7 @@ export default function DashboardShell({
                 role={role}
                 pathname={pathname}
                 unreadNotificationCount={unreadNotificationCount}
+                waiting={waiting}
               />
             </motion.aside>
           </div>
@@ -391,7 +412,7 @@ export default function DashboardShell({
             {/* On phones the learner header also holds "Go Pro", so the theme
                 switch moves into the account menu there. */}
             <ThemeToggle className={role === 'student' ? 'max-sm:hidden' : undefined} />
-            <UserMenu user={authUser} onLogout={handleLogout} themeInMenu={role === 'student'} />
+            <UserMenu user={authUser} onLogout={handleLogout} themeInMenu={role === 'student'} showAdmissions={admissionsReady} />
           </div>
         </header>
         <main
@@ -402,13 +423,14 @@ export default function DashboardShell({
             'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8',
           )}
         >
-          <TutorTabs />
+          <SectionTabs />
           {children}
         </main>
         <BottomNav
           items={tabItems}
           onMore={hasMore ? () => setMobileOpen(true) : undefined}
           moreActive={moreActive}
+          moreWaiting={waitingInMore}
         />
       </div>
     </div>
@@ -420,12 +442,15 @@ function SidebarContents({
   role,
   pathname,
   unreadNotificationCount,
+  waiting,
   onNavigate,
 }: {
   nav: NavItem[];
   role: Role;
   pathname: string;
   unreadNotificationCount: number;
+  // Act-now items by menu item.
+  waiting: Record<string, number>;
   // On phones, closes the menu after a link is tapped.
   onNavigate?: () => void;
 }) {
@@ -445,16 +470,11 @@ function SidebarContents({
           const Icon = item.icon;
           return (
             <div key={item.href}>
-              {item.section && (
-                <p className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
-                  {item.section}
-                </p>
-              )}
               <Link
                 href={item.href}
                 onClick={onNavigate}
                 className={cn(
-                  'relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors',
+                  'relative flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors lg:min-h-[40px]',
                   active
                     ? 'bg-white/15 text-white'
                     : 'text-white/80 hover:bg-white/10 hover:text-white',
@@ -467,14 +487,20 @@ function SidebarContents({
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
                 )}
-                <span className="relative flex items-center gap-3 min-w-0">
-                  <Icon className="w-4 h-4" />
+                <span className="relative flex min-w-0 flex-1 items-center gap-3">
+                  <Icon className="h-4 w-4 shrink-0" />
                   <span className="truncate">{item.label}</span>
                   {hasUnreadNotifications && (
                     <span
                       className="h-2 w-2 rounded-full bg-red-500 ring-2 ring-white/20"
                       aria-label={`${unreadNotificationCount} unread notifications`}
                     />
+                  )}
+                  {waiting[item.href] > 0 && (
+                    <span className="ml-auto flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-semibold tabular-nums text-white">
+                      {waiting[item.href]}
+                      <span className="sr-only"> to act on</span>
+                    </span>
                   )}
                 </span>
               </Link>
@@ -490,11 +516,13 @@ function UserMenu({
   user,
   onLogout,
   themeInMenu = false,
+  showAdmissions = false,
 }: {
   user: AuthUser;
   onLogout: () => void | Promise<void>;
   // Adds a light/dark switch to the menu on phones.
   themeInMenu?: boolean;
+  showAdmissions?: boolean;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
@@ -534,6 +562,14 @@ function UserMenu({
           >
             {isDark ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
             {isDark ? 'Light mode' : 'Dark mode'}
+          </DropdownMenuItem>
+        )}
+        {showAdmissions && (
+          <DropdownMenuItem asChild className="cursor-pointer">
+            <Link href="/admissions/manage">
+              <School className="mr-2 h-4 w-4" />
+              Admissions console
+            </Link>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem asChild className="cursor-pointer">

@@ -160,7 +160,7 @@ export default function AdminHome() {
         .slice(0, 2)
         .map((b) => `${b.childName ?? 'Learner'} · ${b.subject}`)
         .join('   |   '),
-      href: '/admin/sessions',
+      href: '/admin/teaching/sessions',
       cta: 'Schedule',
     });
   }
@@ -170,7 +170,7 @@ export default function AdminHome() {
       icon: CalendarX2,
       title: `${plural(cancellations.length, 'cancellation request')} to review`,
       detail: 'A learner or teacher asked to cancel or move a lesson.',
-      href: '/admin/sessions',
+      href: '/admin/teaching/sessions',
       cta: 'Review',
     });
   }
@@ -196,7 +196,7 @@ export default function AdminHome() {
           ? 'The Daily quiz has run out of new questions'
           : `The Daily quiz has ${plural(dailyDaysLeft, 'day')} of new questions left`,
       detail: 'Add more questions so older ones do not start repeating.',
-      href: '/admin/daily',
+      href: '/admin/content/daily',
       cta: 'Add questions',
     });
   }
@@ -208,7 +208,7 @@ export default function AdminHome() {
       icon: Flag,
       title: `${plural(reported, 'question')} reported by learners`,
       detail: 'Check whether the answer or wording needs fixing.',
-      href: '/admin/questions',
+      href: '/admin/content/questions',
       cta: 'Review',
     });
   }
@@ -335,7 +335,7 @@ export default function AdminHome() {
               {period === 'week' ? 'this week' : 'last week'}: {naira(proRevenue)}.{' '}
             </>
           )}
-          <Link href="/admin/sessions" className="font-semibold text-brand underline-offset-4 hover:underline dark:text-accent2-400">
+          <Link href="/admin/teaching/sessions" className="font-semibold text-brand underline-offset-4 hover:underline dark:text-accent2-400">
             Tutoring
           </Link>
           : {tutoring} Daily quiz: played {dailyToday} {dailyToday === 1 ? 'time' : 'times'} today.

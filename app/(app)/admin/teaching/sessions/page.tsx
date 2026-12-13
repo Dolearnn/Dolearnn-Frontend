@@ -309,7 +309,7 @@ export default function AdminSessionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Sessions"
+        title="1-to-1 sessions"
         description="Every session across the platform, at a glance."
         action={
           <ScheduleSessionDialog
