@@ -42,7 +42,7 @@ export function LandingNav() {
         scrolled || open ? 'border-b border-slate-200/80 bg-white/85 backdrop-blur-md' : 'bg-transparent',
       )}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:gap-6">
         <Link href="/" aria-label="DoLearnn home">
           <Logo size="md" />
         </Link>
@@ -64,15 +64,24 @@ export function LandingNav() {
             Start free <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <button
-          type="button"
-          className="rounded-lg p-2 text-slate-700 md:hidden"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        {/* On phones the sign-up button stays in the bar, beside the menu. */}
+        <div className="flex items-center gap-1 md:hidden">
+          <Link
+            href="/register"
+            className="inline-flex h-11 items-center whitespace-nowrap rounded-full bg-brand px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#022a49]"
+          >
+            Start free
+          </Link>
+          <button
+            type="button"
+            className="-mr-2 flex h-11 w-11 items-center justify-center rounded-lg text-slate-700"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
       {open && (
         <nav aria-label="Mobile" className="border-t border-slate-200 bg-white px-4 pb-6 pt-2 md:hidden">
@@ -86,14 +95,12 @@ export function LandingNav() {
               {link.label}
             </a>
           ))}
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <Link href="/login" className="rounded-full border border-slate-300 py-2.5 text-center text-sm font-semibold text-slate-700">
-              Log in
-            </Link>
-            <Link href="/register" className="rounded-full bg-brand py-2.5 text-center text-sm font-semibold text-white">
-              Start free
-            </Link>
-          </div>
+          <Link
+            href="/login"
+            className="mt-5 block rounded-full border border-slate-300 py-3 text-center text-sm font-semibold text-slate-700"
+          >
+            Log in
+          </Link>
         </nav>
       )}
     </header>
