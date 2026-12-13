@@ -51,6 +51,9 @@ export type StudentStory = {
     joinedAt: string;
     lastSeen: string;
     userAgent: string | null;
+    /** Where the sign-up came from, e.g. improvement_card, and whose link it was. */
+    source?: string | null;
+    invitedBy?: string | null;
     whatsapp: string | null;
     flags: StudentFlag[];
     /** Super admins only. */

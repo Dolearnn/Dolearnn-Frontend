@@ -60,6 +60,12 @@ export default function StudentPanel({ id, onClose, onEverything }: { id: string
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                 <Fact label="Last seen" value={timeAgo(student.lastSeen)} />
                 <Fact label="Device" value={deviceLabel(student.userAgent) ?? 'Not known'} />
+                {student.source && (
+                  <Fact
+                    label="Came from"
+                    value={[groupName('source', student.source), student.invitedBy && `shared by ${student.invitedBy}`].filter(Boolean).join(', ')}
+                  />
+                )}
                 {student.contact && (
                   <>
                     <Fact label="Email" value={student.contact.email} />

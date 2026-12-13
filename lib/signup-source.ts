@@ -1,8 +1,8 @@
 /*
  * Where a visitor came from, kept from their first visit until they sign up:
- * the UTM tags on the link they followed, the site that sent them, and the
- * page they landed on. Sent with the sign-up so reports can group learners by
- * source. Nothing personal is stored.
+ * the UTM tags on the link they followed, the code of the learner who shared
+ * it, the site that sent them, and the page they landed on. Sent with the
+ * sign-up so reports can group learners by source. Nothing personal is stored.
  */
 const KEY = 'dolearn.signup.source';
 const MAX_AGE_MS = 60 * 24 * 60 * 60 * 1000;
@@ -11,6 +11,8 @@ export type SignupSource = {
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
+  /** The code of the learner whose link was followed. */
+  ref?: string;
   referrer?: string;
   landingPath?: string;
 };
@@ -26,6 +28,7 @@ export function rememberSignupSource() {
       utmSource: params.get('utm_source')?.slice(0, 100) || undefined,
       utmMedium: params.get('utm_medium')?.slice(0, 100) || undefined,
       utmCampaign: params.get('utm_campaign')?.slice(0, 100) || undefined,
+      ref: params.get('ref')?.slice(0, 20) || undefined,
     };
     let referrer: string | undefined;
     try {
@@ -36,7 +39,7 @@ export function rememberSignupSource() {
     }
 
     const existing = readStored();
-    const hasUtm = Boolean(utm.utmSource || utm.utmMedium || utm.utmCampaign);
+    const hasUtm = Boolean(utm.utmSource || utm.utmMedium || utm.utmCampaign || utm.ref);
     if (existing && !hasUtm) return;
     if (!existing || hasUtm) {
       const value: Stored = { ...utm, referrer, landingPath: window.location.pathname.slice(0, 300), at: Date.now() };

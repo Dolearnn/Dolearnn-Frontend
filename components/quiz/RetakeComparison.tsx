@@ -4,6 +4,7 @@ import { ArrowRight, Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import type { QuizRetakeComparison } from '@/lib/api/quiz';
 import { scoreTone, toneClasses } from '@/lib/quiz';
 import { cn } from '@/lib/utils';
+import ShareImprovement, { SHAREABLE_GAIN } from './ShareImprovement';
 
 function formatDate(value: string | null) {
   if (!value) return 'your earlier quiz';
@@ -11,7 +12,7 @@ function formatDate(value: string | null) {
 }
 
 /** Before vs after on the topics a retake targeted. */
-export default function RetakeComparison({ retake }: { retake: QuizRetakeComparison }) {
+export default function RetakeComparison({ retake, subject }: { retake: QuizRetakeComparison; subject: string }) {
   const improved = retake.changePoints > 0;
   const same = retake.changePoints === 0;
   const Icon = improved ? TrendingUp : same ? Minus : TrendingDown;
@@ -48,6 +49,14 @@ export default function RetakeComparison({ retake }: { retake: QuizRetakeCompari
           aria-hidden
         />
       </div>
+
+      {retake.changePoints >= SHAREABLE_GAIN && (
+        <ShareImprovement
+          topic={retake.topics.length === 1 ? retake.topics[0].name : subject}
+          before={retake.beforePercent}
+          after={retake.afterPercent}
+        />
+      )}
 
       <ul className="mt-5 divide-y divide-gray-100 dark:divide-border">
         {retake.topics.map((topic) => {
