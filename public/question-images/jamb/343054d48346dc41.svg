@@ -7,7 +7,7 @@
 <line x1="30" y1="50" x2="246" y2="50" stroke-width="1.2" />
 <text x="82" y="24" text-anchor="start" fill="#111" stroke="none" font-size="9">Light rays</text>
 <text x="82" y="63" text-anchor="start" fill="#111" stroke="none" font-size="9">from object</text>
-<path d="M92,28 l-7,-3 v6 z M88,50 l7,-3 v6 z" fill="#111" stroke-width="0.5"/>
+<path d="M92,28 l-7,-3 v6 z M92,50 l-7,-3 v6 z" fill="#111" stroke-width="0.5"/>
 <path d="M181,12 Q190,39 181,66 L199,66 Q190,39 199,12 Z" fill="#fff" stroke-width="1.4"/>
 <text x="190" y="82" text-anchor="middle" fill="#111" stroke="none" font-size="9">Lens</text>
 <path d="M232,39 C232,14 262,4 300,4 C350,4 384,22 384,39 C384,58 350,72 300,72 C262,72 232,62 232,39 Z" fill="#fff" stroke-width="1.4"/>
@@ -21,7 +21,7 @@
 <line x1="30" y1="126" x2="246" y2="126" stroke-width="1.2" />
 <text x="82" y="100" text-anchor="start" fill="#111" stroke="none" font-size="9">Light rays</text>
 <text x="82" y="139" text-anchor="start" fill="#111" stroke="none" font-size="9">from object</text>
-<path d="M92,104 l-7,-3 v6 z M88,126 l7,-3 v6 z" fill="#111" stroke-width="0.5"/>
+<path d="M92,104 l-7,-3 v6 z M92,126 l-7,-3 v6 z" fill="#111" stroke-width="0.5"/>
 <path d="M190,88 Q202,115 190,142 Q178,115 190,88 Z" fill="#fff" stroke-width="1.4"/>
 <text x="190" y="158" text-anchor="middle" fill="#111" stroke="none" font-size="9">Lens</text>
 <path d="M232,115 C232,90 262,80 300,80 C350,80 384,98 384,115 C384,134 350,148 300,148 C262,148 232,138 232,115 Z" fill="#fff" stroke-width="1.4"/>
@@ -35,7 +35,7 @@
 <line x1="30" y1="202" x2="246" y2="202" stroke-width="1.2" />
 <text x="82" y="176" text-anchor="start" fill="#111" stroke="none" font-size="9">Light rays</text>
 <text x="82" y="215" text-anchor="start" fill="#111" stroke="none" font-size="9">from object</text>
-<path d="M92,180 l-7,-3 v6 z M88,202 l7,-3 v6 z" fill="#111" stroke-width="0.5"/>
+<path d="M92,180 l-7,-3 v6 z M92,202 l-7,-3 v6 z" fill="#111" stroke-width="0.5"/>
 <path d="M190,164 Q202,191 190,218 Q178,191 190,164 Z" fill="#fff" stroke-width="1.4"/>
 <text x="190" y="234" text-anchor="middle" fill="#111" stroke="none" font-size="9">Lens</text>
 <path d="M232,191 C232,166 262,156 300,156 C350,156 384,174 384,191 C384,210 350,224 300,224 C262,224 232,214 232,191 Z" fill="#fff" stroke-width="1.4"/>
@@ -49,7 +49,7 @@
 <line x1="30" y1="278" x2="246" y2="278" stroke-width="1.2" />
 <text x="82" y="252" text-anchor="start" fill="#111" stroke="none" font-size="9">Light rays</text>
 <text x="82" y="291" text-anchor="start" fill="#111" stroke="none" font-size="9">from object</text>
-<path d="M92,256 l-7,-3 v6 z M88,278 l7,-3 v6 z" fill="#111" stroke-width="0.5"/>
+<path d="M92,256 l-7,-3 v6 z M92,278 l-7,-3 v6 z" fill="#111" stroke-width="0.5"/>
 <path d="M181,240 Q190,267 181,294 L199,294 Q190,267 199,240 Z" fill="#fff" stroke-width="1.4"/>
 <text x="190" y="310" text-anchor="middle" fill="#111" stroke="none" font-size="9">Lens</text>
 <path d="M232,267 C232,242 262,232 300,232 C350,232 384,250 384,267 C384,286 350,300 300,300 C262,300 232,290 232,267 Z" fill="#fff" stroke-width="1.4"/>
@@ -63,7 +63,7 @@
 <line x1="30" y1="354" x2="246" y2="354" stroke-width="1.2" />
 <text x="82" y="328" text-anchor="start" fill="#111" stroke="none" font-size="9">Light rays</text>
 <text x="82" y="367" text-anchor="start" fill="#111" stroke="none" font-size="9">from object</text>
-<path d="M92,332 l-7,-3 v6 z M88,354 l7,-3 v6 z" fill="#111" stroke-width="0.5"/>
+<path d="M92,332 l-7,-3 v6 z M92,354 l-7,-3 v6 z" fill="#111" stroke-width="0.5"/>
 <path d="M181,316 Q190,343 181,370 L199,370 Q190,343 199,316 Z" fill="#fff" stroke-width="1.4"/>
 <text x="190" y="386" text-anchor="middle" fill="#111" stroke="none" font-size="9">Lens</text>
 <path d="M232,343 C232,318 262,308 300,308 C350,308 384,326 384,343 C384,362 350,376 300,376 C262,376 232,366 232,343 Z" fill="#fff" stroke-width="1.4"/>

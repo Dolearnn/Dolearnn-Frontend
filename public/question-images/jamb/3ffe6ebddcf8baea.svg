@@ -13,11 +13,11 @@
 <circle cx="117" cy="85" r="28" stroke-width="2.6" fill="#fff"/>
 <circle cx="117" cy="85" r="23" fill="#e2e2e2" stroke-width="1"/>
 <circle cx="117" cy="85" r="15" fill="#fff" stroke-width="1.2"/>
-<path d="M240 60 L160 60" stroke-width="1"/>
+<path d="M240 60 L130 60" stroke-width="1"/>
 <text x="243" y="64" fill="#111" stroke="none" font-size="13" text-anchor="start" >I</text>
 <path d="M240 71 L152 71" stroke-width="1"/>
 <text x="243" y="75" fill="#111" stroke="none" font-size="13" text-anchor="start" >II</text>
-<path d="M240 93 L143 93" stroke-width="1"/>
+<path d="M240 93 L165 93" stroke-width="1"/>
 <text x="243" y="97" fill="#111" stroke="none" font-size="13" text-anchor="start" >III</text>
 <path d="M117 85 L117 140" stroke-width="1"/>
 <path d="M117 140 L240 140" stroke-width="1"/>

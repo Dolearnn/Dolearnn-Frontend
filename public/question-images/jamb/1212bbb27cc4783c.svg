@@ -12,7 +12,7 @@
 <circle cx="160" cy="105" r="12" stroke-width="1.4"/><circle cx="156" cy="103" r="1.5" fill="#111"/>
 <path d="M166,116 C185,118 195,140 182,155 C170,166 150,160 146,145 C143,132 150,125 158,127 M178,128 C186,126 192,130 192,136 M150,150 C146,158 150,163 158,163" stroke-width="1.4"/>
 <text x="318" y="64" text-anchor="start" fill="#111" stroke="none" font-size="15">I</text>
-<line x1="312" y1="60" x2="263" y2="92" stroke-width="1" />
+<line x1="312" y1="60" x2="296" y2="61" stroke-width="1" />
 <text x="318" y="94" text-anchor="start" fill="#111" stroke="none" font-size="15">II</text>
 <line x1="312" y1="90" x2="224" y2="98" stroke-width="1" />
 <text x="318" y="124" text-anchor="start" fill="#111" stroke="none" font-size="15">III</text>
