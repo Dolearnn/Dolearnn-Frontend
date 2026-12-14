@@ -431,7 +431,7 @@ function QuestionRow({
           </ul>
           <p className="rounded-2xl bg-gray-50 px-3 py-2 text-sm text-gray-700 dark:bg-white/5 dark:text-foreground/90">
             <span className="font-medium">Explanation: </span>
-            {question.explanation?.trim() || 'None yet.'}
+            <MathText text={question.explanation?.trim() || 'None yet.'} explanation />
           </p>
         </div>
       )}

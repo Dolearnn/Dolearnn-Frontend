@@ -3,6 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Loader2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { MathText } from './MathText';
 import { explainQuizQuestion } from '@/lib/api/quiz';
 
 // Asks the server for an AI-written worked explanation of one reviewed
@@ -25,7 +26,7 @@ export default function ExplainWithAI({
           <Sparkles className="w-3.5 h-3.5" /> AI explanation
         </p>
         <p className="text-sm text-gray-800 dark:text-foreground/90 whitespace-pre-line">
-          {explain.data.explanation}
+          <MathText text={explain.data.explanation} explanation />
         </p>
         <p className="mt-2 text-xs text-gray-500 dark:text-muted-foreground">
           Written by AI. If something looks wrong, check with a teacher.

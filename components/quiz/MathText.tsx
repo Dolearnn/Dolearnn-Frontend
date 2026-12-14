@@ -13,7 +13,13 @@ const FORMULA = /\\\(([\s\S]+?)\\\)/;
 // KaTeX is only downloaded the first time a question with a formula appears.
 let katexLoading: Promise<Katex> | null = null;
 function loadKatex() {
-  katexLoading ??= import('katex').then((module) => module.default);
+  katexLoading ??= import('katex')
+    .then((module) => module.default)
+    .catch((error) => {
+      // A dropped network should not stop formulas for the rest of the visit.
+      katexLoading = null;
+      throw error;
+    });
   return katexLoading;
 }
 
@@ -25,23 +31,37 @@ function renderFormula(katex: Katex, latex: string) {
   }
 }
 
-// "Choose the word nearest in meaning to the underlined word: The manager was
-// ADAMANT..." The bank marks the word in capitals; it is shown underlined, as
-// on the exam paper. Only applies when the question says "underlined".
-const CAPITALISED = /\b([A-Z]{2,}(?:[ -][A-Z]{2,})*)\b/;
+// Past questions store an underlined word as letters that each carry an
+// underline mark (U+0332). Phones draw those marks as broken pieces in another
+// font, so each run becomes one real underline, across the spaces in a phrase.
+const MARKED = /((?:\P{M}(?=\p{M}*\u0332)\p{M}+)(?:[ \u00a0]*\P{M}(?=\p{M}*\u0332)\p{M}+)*)/u;
+
+// Our own questions may mark the word in capitals instead: "nearest in meaning
+// to the underlined word: The manager was ADAMANT..." It gets the same marks,
+// in normal case. Only when the question says "underlined" and has no marks yet.
+const CAPITALISED = /\b[A-Z]{2,}(?:[ -][A-Z]{2,})*\b/g;
+
+function markCapitals(text: string) {
+  if (text.includes('\u0332') || !/underlined/i.test(text)) return text;
+  return text.replace(CAPITALISED, (match, index: number) => {
+    // Keeps a capital where a sentence starts.
+    const startsSentence = /(^|[.!?:]\s*)$/.test(text.slice(0, index));
+    const word = startsSentence ? match[0] + match.slice(1).toLowerCase() : match.toLowerCase();
+    return word.replace(/[^ ]/g, '$&\u0332');
+  });
+}
 
 function Underlines({ text }: { text: string }) {
-  if (!/underlined/i.test(text) || !CAPITALISED.test(text)) return <>{text}</>;
+  if (!text.includes('\u0332')) return <>{text}</>;
   return (
     <>
-      {text.split(new RegExp(CAPITALISED, 'g')).map((part, index, parts) => {
-        if (index % 2 === 0) return part;
-        // Normal case again, keeping a capital where a sentence starts.
-        const startsSentence = /(^|[.!?:]\s*)$/.test(parts[index - 1]);
-        const word = part.toLowerCase();
+      {text.split(new RegExp(MARKED, 'gu')).map((part, index) => {
+        const words = part.replace(/\u0332/g, '');
+        if (index % 2 === 0) return words;
+        // Unbroken under g, p and y, so that a single letter still shows its line.
         return (
-          <u key={index} className="font-semibold underline decoration-2 underline-offset-4">
-            {startsSentence ? word[0].toUpperCase() + word.slice(1) : word}
+          <u key={index} className="underline decoration-[1.5px] underline-offset-[3px] [text-decoration-skip-ink:none]">
+            {words}
           </u>
         );
       })}
@@ -54,8 +74,9 @@ function Underlines({ text }: { text: string }) {
 const ARABIC = /[\u0600-\u06ff]/;
 
 /** Question, option or explanation text, with any formulas typeset and tables drawn. */
-export function MathText({ text: rawText }: { text: string }) {
-  const text = tidyText(rawText);
+export function MathText({ text: rawText, explanation = false }: { text: string; explanation?: boolean }) {
+  // An explanation may use capitals for their own sake ("NATO", "AB").
+  const text = explanation ? tidyText(rawText) : markCapitals(tidyText(rawText));
   const blocks = splitTables(text);
   if (!blocks.some((block) => 'rows' in block)) return <DirectedText text={text} />;
   return (
@@ -133,6 +154,7 @@ function DirectedText({ text }: { text: string }) {
 function TypesetText({ text }: { text: string }) {
   const hasFormula = text.includes('\\(');
   const [katex, setKatex] = useState<Katex | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!hasFormula || katex) return;
@@ -141,7 +163,9 @@ function TypesetText({ text }: { text: string }) {
       .then((loaded) => {
         if (current) setKatex(() => loaded);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (current) setFailed(true);
+      });
     return () => {
       current = false;
     };
@@ -163,7 +187,10 @@ function TypesetText({ text }: { text: string }) {
             dangerouslySetInnerHTML={{ __html: html }}
           />
         ) : (
-          <span key={index}>{part}</span>
+          // A grey bar while KaTeX downloads; the code itself only if it cannot be drawn.
+          <span key={index} className={katex || failed ? undefined : 'rounded bg-gray-200 text-transparent dark:bg-white/10'}>
+            {part}
+          </span>
         );
       })}
     </>

@@ -107,7 +107,7 @@ export default function QuizReview({
             {question.explanation && (
               <p className="mt-3 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-sm leading-6 text-gray-700 dark:bg-white/5 dark:text-foreground/80">
                 <span className="font-semibold">Why: </span>
-                <MathText text={question.explanation} />
+                <MathText text={question.explanation} explanation />
               </p>
             )}
             <ReportQuestion kind="bank" questionId={question.id} />

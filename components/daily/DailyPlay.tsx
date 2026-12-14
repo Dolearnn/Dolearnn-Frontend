@@ -237,7 +237,7 @@ function Results({ number, result }: { number: number; result: DailyResult }) {
                   <p className="mt-2 text-sm text-red-700">{yours ? <>You chose: <MathText text={yours.text} /></> : 'Time ran out.'}</p>
                 )}
                 <p className="mt-1 text-sm font-medium text-emerald-700">Answer: <MathText text={right?.text ?? ''} /></p>
-                {question.explanation && <p className="mt-2 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-sm leading-6 text-gray-600"><MathText text={question.explanation} /></p>}
+                {question.explanation && <p className="mt-2 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-sm leading-6 text-gray-600"><MathText text={question.explanation} explanation /></p>}
                 <ReportQuestion kind={question.source} questionId={question.id} />
               </li>
             );

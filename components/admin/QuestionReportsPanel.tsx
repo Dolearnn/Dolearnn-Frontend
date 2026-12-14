@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { MathText } from '@/components/quiz/MathText';
 import { REPORT_REASONS, listQuestionReports, reportKeys, resolveQuestionReport, type OpenQuestionReport } from '@/lib/api/question-reports';
 
 const reasonLabel = (reason: string) => REPORT_REASONS.find((item) => item.value === reason)?.label ?? reason;
@@ -37,8 +38,8 @@ export default function QuestionReportsPanel() {
       <ul className="space-y-3">
         {reports.map((report) => (
           <li key={`${report.kind}:${report.questionId}`} className="rounded-xl bg-amber-50 p-3 text-sm dark:bg-amber-500/10">
-            <p className="font-medium text-gray-900 dark:text-foreground">{report.text}</p>
-            {report.answer && <p className="mt-1 text-xs text-gray-700 dark:text-foreground/80">Answer on file: {report.answer}</p>}
+            <p className="font-medium text-gray-900 dark:text-foreground"><MathText text={report.text} /></p>
+            {report.answer && <p className="mt-1 text-xs text-gray-700 dark:text-foreground/80">Answer on file: <MathText text={report.answer} /></p>}
             <p className="mt-1 text-xs text-gray-500 dark:text-muted-foreground">
               {report.kind === 'daily' ? 'Old Daily quiz' : 'Question bank'} · {report.count} {report.count === 1 ? 'report' : 'reports'}
             </p>
