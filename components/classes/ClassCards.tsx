@@ -15,7 +15,7 @@ export function classLabel(row: Pick<LearnerClass, 'kind' | 'department' | 'subj
   return row.kind === 'DEPARTMENT' && row.department ? `${row.subjectName} · ${DEPARTMENT_NAMES[row.department]}` : row.subjectName;
 }
 
-/** Join button: records attendance, then opens Google Meet in this tab (the app on phones). */
+/** Join button (for Pro, or for a new student's free class): records attendance, then opens Google Meet in this tab (the app on phones). */
 export function JoinButton({ liveClass, isPro, className }: { liveClass: LearnerClass; isPro: boolean; className?: string }) {
   const { toast } = useToast();
   const [opening, setOpening] = useState(false);
@@ -33,7 +33,7 @@ export function JoinButton({ liveClass, isPro, className }: { liveClass: Learner
       }),
   });
 
-  if (!isPro) {
+  if (!isPro && !liveClass.freeToJoin) {
     return (
       <Button asChild className={cn('h-12 rounded-2xl', className)}>
         <Link href="/student/plan">Get Pro to join</Link>

@@ -1,14 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import { AlertTriangle, BadgeCheck, CalendarClock, Clock, Minus, RotateCcw, ShieldCheck, Target, TrendingDown, TrendingUp } from 'lucide-react';
+import { useBilling } from '@/components/billing/useBilling';
+import { useWhyPro } from '@/components/billing/useWhyPro';
 import { Button } from '@/components/ui/button';
 import { getQuizProgress, quizKeys, type QuizSubmittedView } from '@/lib/api/quiz';
 import { scoreMessage, scoreTone, toneClasses } from '@/lib/quiz';
 import { cn } from '@/lib/utils';
+import { canShowWhyPro, resultOffer } from '@/lib/why-pro';
 import DiagnosisCard from './DiagnosisCard';
 import { readExamRecord, type ExamRecord } from './ExamLockdown';
 import QuizReview from './QuizReview';
@@ -17,6 +20,8 @@ import RewardsStrip from './RewardsStrip';
 import { useStartQuiz } from './useStartQuiz';
 
 const WEAK_BELOW_PERCENT = 60;
+// An older result opened again is not the moment for an offer.
+const JUST_FINISHED_MS = 30 * 60 * 1000;
 
 function ScoreRing({ percent }: { percent: number }) {
   const radius = 52;
@@ -106,6 +111,21 @@ export default function QuizResults({ view }: { view: QuizSubmittedView }) {
   // the two are counted and named separately.
   const missed = review.filter((question) => question.yourAnswer && !question.isCorrect).length;
   const skipped = review.filter((question) => !question.yourAnswer).length;
+
+  // After an average result: why Pro, once, when they have seen their topics.
+  const topicsRef = useRef<HTMLHeadingElement>(null);
+  const billing = useBilling();
+  const justFinished = Boolean(attempt.submittedAt) && Date.now() - Date.parse(attempt.submittedAt!) < JUST_FINISHED_MS;
+  useWhyPro(
+    justFinished && !attempt.studentId && canShowWhyPro(billing.data, 'average_result')
+      ? resultOffer(
+          result.scorePercent,
+          result.topics,
+          (topic) => attempt.subjects?.find((subject) => subject.id === topic.subjectId)?.name ?? attempt.subject.name,
+        )
+      : null,
+    topicsRef,
+  );
 
   const mixed = (attempt.subjects?.length ?? 0) > 1;
   // A full UTME paper runs for exactly 2 hours over four subjects; taking it
@@ -254,7 +274,7 @@ export default function QuizResults({ view }: { view: QuizSubmittedView }) {
       <DiagnosisCard attemptId={attempt.id} />
 
       <section className="rounded-3xl border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card sm:p-6">
-        <h2 className="mb-4 font-display text-lg font-bold text-gray-950 dark:text-foreground">
+        <h2 ref={topicsRef} className="mb-4 font-display text-lg font-bold text-gray-950 dark:text-foreground">
           How you did by topic
         </h2>
         <ul className="space-y-4">

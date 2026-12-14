@@ -410,6 +410,8 @@ function OfferCard({
 }
 
 const PRO_ROWS: Array<{ feature: string; free: string; pro: string }> = [
+  { feature: 'Live classes with a teacher', free: 'First one', pro: 'Every week' },
+  { feature: 'Class recordings and notes', free: '—', pro: 'Included' },
   { feature: 'Topic quizzes', free: '5 a day', pro: 'Unlimited' },
   { feature: 'Full UTME paper in the CBT layout', free: '1 a month', pro: 'Unlimited' },
   { feature: 'Weekly report to send a parent', free: '—', pro: 'Included' },

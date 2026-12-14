@@ -3,8 +3,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { billingKeys, isPlanLimitError } from '@/lib/api/billing';
+import { openWhyPro } from '@/components/billing/WhyPro';
+import { billingKeys, getMyBilling, isPlanLimitError } from '@/lib/api/billing';
 import { quizKeys, startQuizAttempt } from '@/lib/api/quiz';
+import { canShowWhyPro, limitOffer } from '@/lib/why-pro';
 
 // Starts a quiz and opens it. The response already contains the questions, so
 // it is placed straight into the cache and the attempt page needs no second request.
@@ -34,11 +36,12 @@ export function useStartQuiz() {
       }
       router.push(`/student/practice/attempt/${view.attempt.id}`);
     },
-    onError: (error, input) => {
+    onError: async (error, input) => {
       // A free account has used today's quizzes or this month's UTME paper:
-      // show the plans rather than an error.
+      // say why Pro is worth it the first time, then go to the plans.
       if (isPlanLimitError(error)) {
-        void queryClient.invalidateQueries({ queryKey: billingKeys.me });
+        const billing = await queryClient.fetchQuery({ queryKey: billingKeys.me, queryFn: getMyBilling }).catch(() => undefined);
+        if (billing && canShowWhyPro(billing, 'free_limit') && openWhyPro(limitOffer(billing, Boolean(input.utme)))) return;
         router.push(`/student/plan?reason=${input.utme ? 'utme' : 'quizzes'}`);
         return;
       }

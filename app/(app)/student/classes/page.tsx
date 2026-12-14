@@ -35,7 +35,7 @@ export default function ClassesPage() {
 }
 
 function ClassesContent({ data }: { data: MyClasses }) {
-  const { next, upcoming, earlier, isPro, placement } = data;
+  const { next, upcoming, earlier, isPro, freeClass, placement } = data;
 
   // A free learner sees the classes as part of the Pro offer.
   useEffect(() => {
@@ -60,6 +60,7 @@ function ClassesContent({ data }: { data: MyClasses }) {
               {next.topic ? ` · ${next.topic}` : ''}
               {next.teacherName ? ` · with ${next.teacherName}` : ''}
             </p>
+            {freeClass && <p className="mt-3 text-sm font-semibold text-accent2-300">Your first live class is free. Join this one, or choose another below.</p>}
             <JoinButton liveClass={next} isPro={isPro} className="mt-5 w-full bg-white text-brand hover:bg-white/90 sm:w-auto" />
           </>
         ) : (
@@ -101,7 +102,7 @@ function ClassesContent({ data }: { data: MyClasses }) {
         <p className="flex items-start gap-3 rounded-3xl border border-gray-200/80 bg-white p-4 text-sm leading-6 dark:border-border dark:bg-card">
           <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-brand dark:text-accent2-300" aria-hidden />
           <span>
-            Live classes, recordings and notes come with Pro. You join the next class on the timetable the day you pay.{' '}
+            {freeClass ? 'After your free class, live classes, recordings and notes come with Pro.' : 'Live classes, recordings and notes come with Pro.'} You join the next class on the timetable the day you pay.{' '}
             <Link href="/student/plan" className="font-semibold text-brand underline underline-offset-2 dark:text-accent2-300">
               See Pro
             </Link>

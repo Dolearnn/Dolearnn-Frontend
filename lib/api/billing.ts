@@ -44,6 +44,8 @@ export interface MyBilling {
   limited: boolean;
   limits: { quizzesPerDay: number; utmePapersPerMonth: number };
   usage: { quizzesToday: number; utmePapersThisMonth: number };
+  // The "Why Pro" moments this learner has been shown (missing from an older server).
+  whyPro?: { seen: string[]; lastShownAt: string | null };
   products: PlanOffer[];
   onlinePayment: boolean;
   purchases: PlanPurchase[];
@@ -124,6 +126,14 @@ export function isPlanLimitError(error: unknown) {
 
 export function getMyBilling() {
   return apiFetch<MyBilling>('/billing/me');
+}
+
+export type WhyProMoment = 'average_result' | 'free_limit' | 'streak' | 'exam_near';
+export type WhyProClick = 'plans' | 'free_class';
+
+/** "Why Pro" was shown, or a button on it was pressed. Never holds up the page. */
+export function sendWhyPro(moment: WhyProMoment, clicked?: WhyProClick) {
+  apiFetch<null>('/billing/why-pro', { method: 'POST', body: JSON.stringify({ moment, clicked }) }).catch(() => undefined);
 }
 
 export function startCheckout(product: PlanProduct) {

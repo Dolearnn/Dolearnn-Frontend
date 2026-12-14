@@ -35,6 +35,9 @@ export default function ClassPage() {
             {row.topic && <p className="mt-1 text-[15px] text-gray-700 dark:text-foreground/85">Topic: {row.topic}</p>}
             {row.teacherName && <p className="text-sm text-gray-500 dark:text-muted-foreground">With {row.teacherName}</p>}
             {row.attended && <p className="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">You joined this class.</p>}
+            {!row.isPro && row.freeToJoin && !row.attended && !row.cancelled && row.joinState !== 'ENDED' && (
+              <p className="mt-3 text-sm font-semibold text-brand dark:text-accent2-300">Your first live class is free. Come back here 10 minutes before it starts to join.</p>
+            )}
             <div className="mt-5">
               <JoinButton liveClass={row} isPro={row.isPro} className="w-full sm:w-auto" />
             </div>

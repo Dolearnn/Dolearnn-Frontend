@@ -1,4 +1,5 @@
 import DashboardShell from '@/components/dashboard/DashboardShell';
+import WhyProHost from '@/components/billing/WhyPro';
 import SendKeptAnswers from '@/components/quiz/SendKeptAnswers';
 
 export default function AppLayout({
@@ -10,6 +11,7 @@ export default function AppLayout({
     <DashboardShell>
       <SendKeptAnswers />
       {children}
+      <WhyProHost />
     </DashboardShell>
   );
 }

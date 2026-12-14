@@ -29,11 +29,15 @@ export interface LearnerClass {
   joinOpensAt: string;
   joinState: JoinState;
   attended: boolean;
+  // A free learner may join this one: it is, or can be, their free class.
+  freeToJoin?: boolean;
   hasRecording: boolean;
 }
 
 export interface MyClasses {
   isPro: boolean;
+  // A new student's first class is free, and they have not used it yet.
+  freeClass?: boolean;
   placement: { department: Department | null; core: 'MATHS' | 'ENGLISH' };
   next: LearnerClass | null;
   upcoming: LearnerClass[];

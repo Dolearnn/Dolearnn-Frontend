@@ -15,17 +15,22 @@ import InstallAppCard from '@/components/dashboard/InstallAppCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import MyWeekCard from '@/components/week/MyWeekCard';
 import FreePlanStrip from '@/components/billing/FreePlanStrip';
+import { useBilling } from '@/components/billing/useBilling';
+import { useWhyPro } from '@/components/billing/useWhyPro';
 import { getAuthUser } from '@/lib/api/auth-storage';
 import { billingKeys, getMyBilling } from '@/lib/api/billing';
 import { dailyKeys, getDailyState } from '@/lib/api/daily';
 import { getQuizAchievements, getQuizPracticeOverview, getQuizRewards, quizKeys } from '@/lib/api/quiz';
 import { getLearnerProfile, studentKeys } from '@/lib/api/student';
 import { getMyWeek, weekKeys } from '@/lib/api/week';
+import { todayOffer } from '@/lib/why-pro';
 
 function daysUntil(iso: string | null) {
   if (!iso) return null;
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 }
+
+const examNameOf = (exams: string[]) => exams.join(' and ') || 'Your exam';
 
 function greeting(hour: number) {
   if (hour < 12) return 'Good morning';
@@ -67,6 +72,16 @@ export default function StudentDashboardPage() {
     }
   }, [profileQuery.data, router]);
 
+  // A 5-day streak, or the last 30 days before the exam: why Pro, once each.
+  const billing = useBilling();
+  const rewards = useQuery({ queryKey: quizKeys.rewards(null), queryFn: () => getQuizRewards(null), staleTime: 30_000 });
+  const practising = (overviewQuery.data?.progress?.totalAttempts ?? 0) > 0;
+  useWhyPro(
+    practising && profileQuery.data && rewards.data
+      ? todayOffer(billing.data, rewards.data.streak.current, daysUntil(profileQuery.data.examDate), examNameOf(profileQuery.data.externalExams))
+      : null,
+  );
+
   if (profileQuery.isLoading || (profileQuery.data && !profileQuery.data.onboardingCompleted)) {
     return (
       <div className="mx-auto max-w-5xl space-y-4">
@@ -84,7 +99,7 @@ export default function StudentDashboardPage() {
   const profile = profileQuery.data;
   const progress = overviewQuery.data?.progress;
   const examDays = daysUntil(profile.examDate);
-  const examName = profile.externalExams.join(' and ') || 'Your exam';
+  const examName = examNameOf(profile.externalExams);
   const sessions = progress?.totalAttempts ?? 0;
   // A new learner sees one clear step instead of empty rewards and leaderboards.
   const isNewLearner = overviewQuery.isSuccess && sessions === 0;
