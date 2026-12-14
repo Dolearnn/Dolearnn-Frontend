@@ -10,13 +10,24 @@ import { Switch } from '@/components/ui/switch';
 import { getAuthToken } from '@/lib/api/auth-storage';
 import { dailyKeys, getDailyLeaderboard, setDailyNickname, suggestDailyNickname, type DailyBoardRow } from '@/lib/api/daily';
 import { setLeaderboardPrivacy } from '@/lib/api/quiz';
+import { useMoment } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 const MEDALS = ['text-amber-500', 'text-slate-400', 'text-orange-700'];
 
-function Row({ row, period }: { row: DailyBoardRow; period: 'today' | 'week' }) {
+function Row({ row, period, moment = null }: { row: DailyBoardRow; period: 'today' | 'week'; moment?: string | null }) {
+  // Straight after playing, the learner's own row slides up into its place.
+  const { ref, phase } = useMoment<HTMLLIElement>(row.isMe ? moment : null);
   return (
-    <li className={cn('flex min-h-12 items-center gap-3 px-4 py-2.5 text-sm', row.isMe && 'bg-accent2-50 dark:bg-accent2-500/10')}>
+    <li
+      ref={ref}
+      className={cn(
+        'flex min-h-12 items-center gap-3 px-4 py-2.5 text-sm',
+        row.isMe && 'bg-accent2-50 dark:bg-accent2-500/10',
+        phase === 'waiting' && 'opacity-0',
+        phase === 'play' && 'rank-in relative z-10',
+      )}
+    >
       <span className="flex w-7 shrink-0 justify-center font-display font-bold tabular-nums text-gray-400 dark:text-muted-foreground">
         {row.rank <= 3 ? <Medal className={cn('h-5 w-5', MEDALS[row.rank - 1])} aria-label={`Rank ${row.rank}`} /> : row.rank}
       </span>
@@ -139,7 +150,7 @@ function Nickname({ current }: { current: string | null }) {
 }
 
 /** The one leaderboard: today's Daily and this week's running total. */
-export default function DailyLeaderboard({ className }: { className?: string }) {
+export default function DailyLeaderboard({ className, playedNumber }: { className?: string; playedNumber?: number }) {
   const queryClient = useQueryClient();
   const [period, setPeriod] = useState<'today' | 'week'>('today');
   const query = useQuery({ queryKey: dailyKeys.leaderboard, queryFn: getDailyLeaderboard, staleTime: 30_000 });
@@ -165,6 +176,7 @@ export default function DailyLeaderboard({ className }: { className?: string }) 
 
   const data = query.data;
   const board = data[period];
+  const moment = playedNumber && period === 'today' ? `daily-row:${playedNumber}` : null;
   const meOutsideTop = board.me && !board.top.some((row) => row.isMe);
 
   return (
@@ -206,9 +218,9 @@ export default function DailyLeaderboard({ className }: { className?: string }) 
       ) : (
         <ol className="divide-y divide-gray-100 border-t border-gray-100 dark:divide-border dark:border-border">
           {board.top.map((row) => (
-            <Row key={`${row.rank}-${row.name}`} row={row} period={period} />
+            <Row key={`${row.rank}-${row.name}`} row={row} period={period} moment={moment} />
           ))}
-          {meOutsideTop && board.me && <Row row={board.me} period={period} />}
+          {meOutsideTop && board.me && <Row row={board.me} period={period} moment={moment} />}
         </ol>
       )}
 

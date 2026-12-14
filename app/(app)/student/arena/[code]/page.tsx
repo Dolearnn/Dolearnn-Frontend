@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Check, Copy, Share2, Swords, Trophy } from 'lucide-react';
+import { BattleCountdown, useBattleCountdown } from '@/components/motion/BattleCountdown';
+import Burst from '@/components/motion/Burst';
+import CountUp from '@/components/motion/CountUp';
 import QuizRunner from '@/components/quiz/QuizRunner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -31,6 +34,7 @@ import { isIncompleteView, isSubmittedView, quizKeys } from '@/lib/api/quiz';
 import { loadQuizAttempt } from '@/lib/quiz-device';
 import { formatClock, scoreTone, toneClasses } from '@/lib/quiz';
 import { attemptReviewPath, useLearnerBase, type LearnerBase } from '@/lib/learner-paths';
+import { useAfter, useMoment, type Phase } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/api/activity';
 import { cardLink, getInviteCode, inviteKeys } from '@/lib/share-card';
@@ -91,9 +95,14 @@ function CodeCard({ code, subject }: { code: string; subject: string }) {
 function PlayerCard({
   entry,
   isWinner,
+  phase,
+  revealed,
 }: {
   entry: ArenaEntryView | undefined;
   isWinner: boolean;
+  phase: Phase;
+  // False while the scores run up, when the details would give the result away.
+  revealed: boolean;
 }) {
   if (!entry) {
     return (
@@ -113,6 +122,7 @@ function PlayerCard({
         className={cn(
           'mx-auto flex h-12 w-12 items-center justify-center rounded-full font-display text-lg font-bold',
           isWinner ? 'bg-accent2-400 text-brand-700' : 'bg-white/15 text-white',
+          isWinner && phase === 'play' && 'pop-in',
         )}
       >
         {isWinner ? <Trophy className="h-5 w-5" aria-label="Winner" /> : entry.playerName.trim().charAt(0).toUpperCase()}
@@ -124,10 +134,10 @@ function PlayerCard({
       {entry.scorePercent !== null ? (
         <>
           <p className={cn('mt-1 font-display text-[44px] font-extrabold leading-none tabular-nums', isWinner ? 'text-accent2-300' : 'text-white')}>
-            {entry.scorePercent}
+            <CountUp to={entry.scorePercent} phase={phase} ms={REVEAL_MS} />
             <span className="text-xl">%</span>
           </p>
-          <p className="mt-1 text-xs tabular-nums text-white/60">
+          <p className={cn('mt-1 text-xs tabular-nums text-white/60', !revealed && 'invisible')}>
             {entry.correctCount} correct
             {entry.secondsTaken !== null ? `, ${formatClock(entry.secondsTaken)}` : ''}
           </p>
@@ -141,6 +151,9 @@ function PlayerCard({
   );
 }
 
+// The scores run up together, then the winner is named.
+const REVEAL_MS = 1300;
+
 function BattleResult({ battle }: { battle: ArenaBattle }) {
   const base = useLearnerBase();
   const { challenge, entries, outcome } = battle;
@@ -149,9 +162,17 @@ function BattleResult({ battle }: { battle: ArenaBattle }) {
   const mine = entries.filter((entry) => entry.isMine);
   const myFirstAttempt = mine.find((entry) => entry.attemptId)?.attemptId ?? null;
 
+  const reveal = useMoment<HTMLElement>(outcome ? `battle:${challenge.code}` : null);
+  const revealed = useAfter(reveal.phase, REVEAL_MS + 150);
+  const winnerSlot = revealed ? outcome?.winnerSlot : null;
+  const celebrate = revealed && reveal.phase === 'play' && entries.some((entry) => entry.isMine && entry.slot === outcome?.winnerSlot);
+
   let headline = 'Battle in progress';
   let detail = '';
-  if (outcome) {
+  if (outcome && !revealed) {
+    headline = 'And the winner is…';
+    detail = 'Counting both scores.';
+  } else if (outcome) {
     if (outcome.isDraw) {
       headline = 'It is a draw!';
       detail = 'Same score and time. Start another battle to settle it.';
@@ -173,22 +194,30 @@ function BattleResult({ battle }: { battle: ArenaBattle }) {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <section
+        ref={reveal.ref}
         aria-labelledby="battle-headline"
         className="relative overflow-hidden rounded-[28px] bg-brand p-5 text-white shadow-[0_18px_40px_-24px_rgba(4,66,114,0.9)] dark:bg-[hsl(208,70%,16%)] sm:p-7"
       >
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-accent2-400/25 blur-3xl" />
+        {celebrate && <Burst />}
         <div className="relative text-center">
           <p className="text-sm text-white/70">
             {challenge.subject.name}, {challenge.totalQuestions} questions
           </p>
-          <h1 id="battle-headline" className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{headline}</h1>
+          <h1
+            key={headline}
+            id="battle-headline"
+            className={cn('mt-1 font-display text-2xl font-extrabold sm:text-3xl', revealed && reveal.phase === 'play' && 'pop-in')}
+          >
+            {headline}
+          </h1>
           {detail && <p className="mt-1 text-sm text-white/75">{detail}</p>}
         </div>
 
         <div className="relative mt-6 flex items-start gap-2">
-          <PlayerCard entry={first} isWinner={outcome?.winnerSlot === 1} />
+          <PlayerCard entry={first} isWinner={winnerSlot === 1} phase={reveal.phase} revealed={revealed} />
           <span aria-hidden className="mt-3 shrink-0 font-display text-sm font-extrabold text-white/40">VS</span>
-          <PlayerCard entry={second} isWinner={outcome?.winnerSlot === 2} />
+          <PlayerCard entry={second} isWinner={winnerSlot === 2} phase={reveal.phase} revealed={revealed} />
         </div>
       </section>
 
@@ -272,15 +301,17 @@ function JoinPanel({ battle, code }: { battle: ArenaBattle; code: string }) {
   const host = entries.find((entry) => entry.slot === 1);
   const closed = challenge.isExpired || challenge.isFull;
 
+  const countdown = useBattleCountdown();
   const join = useMutation({
     mutationFn: () => joinBattle(code, learner === SELF ? undefined : learner),
-    onSuccess: (view) => {
+    onSuccess: async (view) => {
       queryClient.setQueryData(quizKeys.attempt(view.attempt.id), {
         attempt: view.attempt,
         questions: view.questions,
       });
-      void queryClient.invalidateQueries({ queryKey: arenaKeys.battle(code) });
       void queryClient.invalidateQueries({ queryKey: arenaKeys.mine });
+      // Waited for, so the game opens straight from the countdown.
+      await queryClient.invalidateQueries({ queryKey: arenaKeys.battle(code) });
     },
     onError: (error) => {
       toast({
@@ -293,6 +324,11 @@ function JoinPanel({ battle, code }: { battle: ArenaBattle; code: string }) {
 
   return (
     <div className="mx-auto max-w-md rounded-3xl border border-gray-200/80 bg-white p-6 text-center dark:border-border dark:bg-card">
+      <BattleCountdown
+        count={countdown.count}
+        loading={countdown.on && join.isPending}
+        title={host ? `You vs ${host.playerName}` : `${challenge.subject.name} battle`}
+      />
       <div className="w-12 h-12 mx-auto rounded-2xl bg-brand text-white dark:bg-accent2-500 dark:text-brand flex items-center justify-center">
         <Swords className="w-6 h-6" />
       </div>
@@ -331,8 +367,8 @@ function JoinPanel({ battle, code }: { battle: ArenaBattle; code: string }) {
           )}
           <Button
             className="h-11 w-full rounded-xl"
-            disabled={join.isPending}
-            onClick={() => join.mutate()}
+            disabled={join.isPending || countdown.count !== null}
+            onClick={() => countdown.begin(() => join.mutate())}
           >
             {join.isPending ? 'Joining...' : 'Accept the challenge'}
           </Button>

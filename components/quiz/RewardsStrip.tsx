@@ -5,7 +5,18 @@ import { Flame } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getQuizRewards, quizKeys } from '@/lib/api/quiz';
 import ShareStreak from './ShareStreak';
+import CountUp from '@/components/motion/CountUp';
+import { useAnimations, useMoment } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+
+/** The flame grows and deepens with the streak. */
+const FLAMES = [
+  { from: 30, size: 'scale-[1.6]', colour: 'fill-red-500 text-red-600' },
+  { from: 14, size: 'scale-[1.45]', colour: 'fill-orange-500 text-red-500' },
+  { from: 7, size: 'scale-[1.3]', colour: 'fill-orange-400 text-orange-600' },
+  { from: 3, size: 'scale-[1.15]', colour: 'fill-amber-400 text-orange-500' },
+  { from: 1, size: 'scale-100', colour: 'fill-amber-400 text-amber-500' },
+];
 
 /**
  * Streak, this week's XP and level for one learner, as one compact row that
@@ -25,12 +36,20 @@ export default function RewardsStrip({
     staleTime: 30_000,
   });
 
+  const { on } = useAnimations();
+  const days = data?.streak.current ?? 0;
+  // The day's first practice: the flame leaps and the count goes up by one.
+  const grew = useMoment<HTMLDivElement>(
+    data?.streak.activeToday && days > 0 ? `streak:${studentId ?? 'me'}:${new Date().toDateString()}` : null,
+  );
+
   if (isLoading) return <Skeleton className={cn('h-[104px] w-full rounded-3xl', className)} />;
   if (isError || !data) return null;
 
   const { level, nextLevel, streak } = data;
   const toNext = nextLevel ? nextLevel.minXp - data.xp : 0;
   const lit = streak.current > 0;
+  const flame = FLAMES.find((step) => streak.current >= step.from);
 
   return (
     <section
@@ -40,16 +59,21 @@ export default function RewardsStrip({
         className,
       )}
     >
-      <div className="relative p-4">
+      <div ref={grew.ref} className="relative p-4">
         <div className="flex items-start justify-between">
-          <Flame
-            className={cn('h-5 w-5', lit ? 'fill-amber-400 text-amber-500' : 'text-gray-300 dark:text-white/25')}
-            aria-hidden
-          />
+          <span aria-hidden className={cn('inline-flex origin-bottom-left', flame?.size)}>
+            <Flame
+              className={cn(
+                'h-5 w-5',
+                flame?.colour ?? 'text-gray-300 dark:text-white/25',
+                grew.phase === 'play' ? 'flame-up' : lit && on && 'flame-flicker',
+              )}
+            />
+          </span>
           {lit && <ShareStreak days={streak.current} level={level.name} xp={data.xp} compact />}
         </div>
         <p className="mt-2 font-display text-[28px] font-extrabold leading-none tabular-nums text-gray-950 dark:text-foreground">
-          {streak.current}
+          <CountUp to={streak.current} from={streak.current - 1} phase={grew.phase} ms={700} />
         </p>
         <p className="mt-1 text-xs text-gray-500 dark:text-muted-foreground">
           {streak.activeToday ? 'day streak, done today' : lit ? 'day streak, practise today' : 'day streak'}

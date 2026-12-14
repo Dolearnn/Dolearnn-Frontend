@@ -8,6 +8,7 @@ import { ChevronRight, Swords } from 'lucide-react';
 import DailyCard from '@/components/daily/DailyCard';
 import DailyLeaderboard from '@/components/daily/DailyLeaderboard';
 import PageHeader from '@/components/dashboard/PageHeader';
+import { BattleCountdown, useBattleCountdown } from '@/components/motion/BattleCountdown';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -120,6 +121,7 @@ export default function ArenaHubPage() {
     .sort((a, b) => Number(mySubjectIds.includes(b.id)) - Number(mySubjectIds.includes(a.id)));
   const chosenSubject = subjectId || playable[0]?.id || '';
 
+  const countdown = useBattleCountdown();
   const create = useMutation({
     mutationFn: createBattle,
     onSuccess: (view) => {
@@ -150,6 +152,11 @@ export default function ArenaHubPage() {
 
   return (
     <div className="mx-auto max-w-5xl">
+      <BattleCountdown
+        count={countdown.count}
+        loading={countdown.on && (create.isPending || create.isSuccess)}
+        title={`${playable.find((subject) => subject.id === chosenSubject)?.name ?? ''} battle`}
+      />
       <PageHeader
         title="Arena"
         description="Challenge a friend. You both answer the same questions, then your scores are compared."
@@ -247,13 +254,15 @@ export default function ArenaHubPage() {
 
               <Button
                 className="h-12 w-full rounded-2xl bg-accent2-400 text-[15px] font-semibold text-brand-700 hover:bg-accent2-300"
-                disabled={create.isPending || !chosenSubject}
+                disabled={create.isPending || countdown.count !== null || !chosenSubject}
                 onClick={() =>
-                  create.mutate({
-                    subjectId: chosenSubject,
-                    count,
-                    studentId: learner === SELF ? undefined : learner,
-                  })
+                  countdown.begin(() =>
+                    create.mutate({
+                      subjectId: chosenSubject,
+                      count,
+                      studentId: learner === SELF ? undefined : learner,
+                    }),
+                  )
                 }
               >
                 {create.isPending ? 'Starting…' : 'Start battle'}

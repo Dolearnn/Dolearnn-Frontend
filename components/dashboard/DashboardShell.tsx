@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import {
   Bell,
@@ -25,6 +25,7 @@ import {
   MessageCircle,
   Moon,
   Settings,
+  Sparkles,
   Sun,
   Swords,
   Target,
@@ -37,6 +38,7 @@ import {
 import { useAccountChange } from '@/hooks/use-account-change';
 import { cn } from '@/lib/utils';
 import { FORMS } from '@/lib/links';
+import { useAnimations } from '@/lib/motion';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { FullScreenLoader } from '@/components/ui/loader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -199,6 +201,7 @@ export default function DashboardShell({
 }: {
   children: React.ReactNode;
 }) {
+  const animations = useAnimations();
   const pathname = usePathname();
   const router = useRouter();
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
@@ -332,6 +335,7 @@ export default function DashboardShell({
   const moreActive = hasMore && !tabItems.some((item) => item.active);
 
   return (
+    <MotionConfig reducedMotion={animations.on ? 'never' : 'always'}>
     <div className="min-h-screen bg-gray-50 dark:bg-background flex">
       {/* Sidebar — desktop */}
       {/* Stays in place while the page scrolls; its own menu scrolls if it is taller than the screen. */}
@@ -440,6 +444,7 @@ export default function DashboardShell({
         />
       </div>
     </div>
+    </MotionConfig>
   );
 }
 
@@ -534,6 +539,7 @@ function UserMenu({
 }) {
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
+  const animations = useAnimations();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -570,6 +576,23 @@ function UserMenu({
           >
             {isDark ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
             {isDark ? 'Light mode' : 'Dark mode'}
+          </DropdownMenuItem>
+        )}
+        {themeInMenu && (
+          <DropdownMenuItem
+            disabled={animations.reduced}
+            onSelect={(e) => {
+              e.preventDefault();
+              animations.setOn(!animations.switchedOn);
+            }}
+            className="cursor-pointer"
+          >
+            <Sparkles className="mr-2 h-4 w-4" />
+            {animations.reduced
+              ? 'Animations are off on this phone'
+              : animations.switchedOn
+                ? 'Turn off animations'
+                : 'Turn on animations'}
           </DropdownMenuItem>
         )}
         {showInvite && (

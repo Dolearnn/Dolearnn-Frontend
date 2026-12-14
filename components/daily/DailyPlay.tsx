@@ -19,6 +19,9 @@ import {
   type DailyState,
 } from '@/lib/api/daily';
 import { cn } from '@/lib/utils';
+import Burst from '@/components/motion/Burst';
+import CountUp from '@/components/motion/CountUp';
+import { useAfter, useMoment } from '@/lib/motion';
 import { MathText } from '@/components/quiz/MathText';
 import ReportQuestion from '@/components/quiz/ReportQuestion';
 import DailyLeaderboard from './DailyLeaderboard';
@@ -178,24 +181,40 @@ function Share({ number, result }: { number: number; result: DailyResult }) {
   );
 }
 
+const SCORE_MS = 900;
+// A score worth a celebration.
+const STRONG_SCORE = 0.8;
+
 function Results({ number, result }: { number: number; result: DailyResult }) {
   const signedIn = Boolean(getAuthToken());
+  const moment = useMoment<HTMLElement>(`daily:${number}`);
+  const counted = useAfter(moment.phase, SCORE_MS);
+  const playing = moment.phase === 'play';
 
   return (
     <div className="space-y-5">
-      <section className="relative overflow-hidden rounded-[28px] bg-brand p-7 text-center text-white shadow-[0_18px_40px_-24px_rgba(4,66,114,0.9)]">
+      <section ref={moment.ref} className="relative overflow-hidden rounded-[28px] bg-brand p-7 text-center text-white shadow-[0_18px_40px_-24px_rgba(4,66,114,0.9)]">
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-accent2-400/25 blur-3xl" />
+        {playing && counted && result.score / result.total >= STRONG_SCORE && <Burst />}
         <p className="relative text-sm font-semibold text-accent2-300">The Daily #{number}</p>
         <p className="relative mt-2 font-display text-7xl font-extrabold leading-none tabular-nums">
-          {result.score}
+          <CountUp to={result.score} phase={moment.phase} ms={SCORE_MS} />
           <span className="text-3xl text-white/50">/{result.total}</span>
         </p>
         <p className="relative mt-3 text-white/75">in {result.seconds} {result.seconds === 1 ? 'second' : 'seconds'}</p>
         {result.flagged ? (
           <p className="relative mt-3 text-sm text-white/80">Your score is being checked before it goes on the leaderboard.</p>
         ) : (
-          <p className="relative mx-auto mt-4 inline-block rounded-full bg-white/10 px-4 py-1.5 font-semibold">
-            {result.ranked ? "You're" : 'That would be'} #{result.rank} of {result.players} today
+          // The rank comes up from the bottom of the board to its place.
+          <p
+            className={cn(
+              'relative mx-auto mt-4 inline-block rounded-full bg-white/10 px-4 py-1.5 font-semibold tabular-nums',
+              !counted && 'opacity-0',
+              playing && counted && 'rank-in',
+            )}
+          >
+            {result.ranked ? "You're" : 'That would be'} #
+            <CountUp to={result.rank} from={result.players} phase={playing && !counted ? 'waiting' : moment.phase} ms={SCORE_MS} /> of {result.players} today
           </p>
         )}
       </section>
@@ -215,7 +234,7 @@ function Results({ number, result }: { number: number; result: DailyResult }) {
       <Share number={number} result={result} />
       <p className="text-center text-sm text-gray-500">A new quiz arrives at midnight.</p>
 
-      <DailyLeaderboard />
+      <DailyLeaderboard playedNumber={number} />
 
       <section aria-labelledby="daily-review-title">
         <h2 id="daily-review-title" className="mb-3 font-display text-lg font-bold text-gray-950">Answers</h2>

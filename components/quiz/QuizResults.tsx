@@ -266,7 +266,7 @@ export default function QuizResults({ view }: { view: QuizSubmittedView }) {
       )}
 
       {result.retake && (
-        <RetakeComparison retake={result.retake} subject={mixed ? `${attempt.subjects!.length} subjects` : attempt.subject.name} />
+        <RetakeComparison attemptId={attempt.id} retake={result.retake} subject={mixed ? `${attempt.subjects!.length} subjects` : attempt.subject.name} />
       )}
 
       {!isFirstResult && <RewardsStrip studentId={attempt.studentId ?? null} />}

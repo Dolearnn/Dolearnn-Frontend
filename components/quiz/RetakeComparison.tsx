@@ -1,8 +1,10 @@
 'use client';
 
-import { ArrowRight, Minus, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import type { QuizRetakeComparison } from '@/lib/api/quiz';
 import { scoreTone, toneClasses } from '@/lib/quiz';
+import Burst from '@/components/motion/Burst';
+import { useMoment } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import ShareImprovement, { SHAREABLE_GAIN } from './ShareImprovement';
 
@@ -12,16 +14,31 @@ function formatDate(value: string | null) {
 }
 
 /** Before vs after on the topics a retake targeted. */
-export default function RetakeComparison({ retake, subject }: { retake: QuizRetakeComparison; subject: string }) {
+export default function RetakeComparison({
+  retake,
+  subject,
+  attemptId,
+}: {
+  retake: QuizRetakeComparison;
+  subject: string;
+  attemptId: string;
+}) {
   const improved = retake.changePoints > 0;
   const same = retake.changePoints === 0;
   const Icon = improved ? TrendingUp : same ? Minus : TrendingDown;
 
+  // Topics that were not green before this retake and are now.
+  const turnedGreen = retake.topics.filter(
+    (topic) => scoreTone(topic.beforePercent) !== 'good' && scoreTone(topic.afterPercent) === 'good',
+  );
+  const moment = useMoment<HTMLParagraphElement>(turnedGreen.length > 0 ? `green:${attemptId}` : null);
+
   return (
     <section
       aria-labelledby="retake-heading"
-      className="rounded-3xl border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card sm:p-6"
+      className="relative rounded-3xl border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card sm:p-6"
     >
+      {moment.phase === 'play' && <Burst />}
       <p className="text-sm font-medium text-brand dark:text-accent2-400">
         Proof of progress
       </p>
@@ -35,6 +52,22 @@ export default function RetakeComparison({ retake, subject }: { retake: QuizReta
       <p className="mt-1 text-sm text-gray-600 dark:text-muted-foreground">
         Compared with {formatDate(retake.originalSubmittedAt)}, on the same topics with new questions.
       </p>
+
+      {turnedGreen.length > 0 && (
+        <p
+          ref={moment.ref}
+          className={cn(
+            'mt-4 flex items-start gap-2 rounded-2xl bg-emerald-50 px-3.5 py-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200',
+            moment.phase === 'play' && 'pop-in',
+          )}
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span>
+            {new Intl.ListFormat('en-GB').format(turnedGreen.map((topic) => topic.name))}{' '}
+            {turnedGreen.length === 1 ? 'is' : 'are'} green now. Well done!
+          </span>
+        </p>
+      )}
 
       <div className="mt-4 flex items-center gap-4">
         <span className="font-display text-[32px] font-extrabold tabular-nums text-gray-400 dark:text-muted-foreground">
