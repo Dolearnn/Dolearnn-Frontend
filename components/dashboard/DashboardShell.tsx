@@ -34,6 +34,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { useAccountChange } from '@/hooks/use-account-change';
 import { cn } from '@/lib/utils';
 import { FORMS } from '@/lib/links';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -233,6 +234,7 @@ export default function DashboardShell({
     setAuthUser(user);
     setAuthChecked(true);
   }, []);
+  const accountChanged = useAccountChange(authUser);
 
   // A score from playing the Daily before signing up moves onto the account.
   useEffect(() => {
@@ -293,11 +295,12 @@ export default function DashboardShell({
 
   const handleLogout = async () => {
     await logout();
-    setAuthUser(null);
-    router.replace('/login');
+    // A full page load also drops this account's data from memory, so the next
+    // person to sign in here never sees it.
+    window.location.replace('/login');
   };
 
-  if (!authChecked || !authUser || isWrongWorkspace) {
+  if (!authChecked || !authUser || isWrongWorkspace || accountChanged) {
     return <FullScreenLoader label="Loading your dashboard" />;
   }
 
