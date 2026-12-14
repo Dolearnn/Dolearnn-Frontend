@@ -24,6 +24,7 @@ const ACTIONS: Record<string, string> = {
   DISPUTE: 'Open dispute',
   PARENT_REPORTS: 'Send reports',
   BIG_DROP: 'See the students',
+  AI_SPENDING: 'See AI spending',
 };
 
 export function useAdminAlerts(enabled = true) {

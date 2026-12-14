@@ -1,9 +1,9 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, RefreshCw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { getQuizDiagnosis, quizKeys } from '@/lib/api/quiz';
+import { askQuizDiagnosis, getQuizDiagnosis, quizKeys } from '@/lib/api/quiz';
 
 const SECTIONS = ['Strengths', 'Needs work', 'Next step'] as const;
 
@@ -17,15 +17,20 @@ function parseSections(text: string) {
   return parts.every(Boolean) ? (parts as Array<{ label: string; body: string }>) : null;
 }
 
-// Diagnosis is part of the result, so it loads as soon as grading finishes.
-// The server always has a rules-based answer and may replace the wording with
-// AI; scores and next actions remain platform-verified.
+// The built-in summary is part of the result and costs nothing. The AI's is
+// written only when the learner opens it, then kept; scores and next actions
+// remain platform-verified either way.
 export default function DiagnosisCard({ attemptId }: { attemptId: string }) {
+  const queryClient = useQueryClient();
   const diagnosis = useQuery({
     queryKey: quizKeys.diagnosis(attemptId),
     queryFn: () => getQuizDiagnosis(attemptId),
     staleTime: Infinity,
     retry: 1,
+  });
+  const ask = useMutation({
+    mutationFn: () => askQuizDiagnosis(attemptId),
+    onSuccess: (answer) => queryClient.setQueryData(quizKeys.diagnosis(attemptId), answer),
   });
   const result = diagnosis.data;
   const sections = result ? parseSections(result.diagnosis) : null;
@@ -63,7 +68,7 @@ export default function DiagnosisCard({ attemptId }: { attemptId: string }) {
       )}
 
       {result && (
-        <div className="mt-4 space-y-4">
+        <div className="mt-4 space-y-4" aria-live="polite">
           {sections ? (
             sections.map((section) => (
               <div key={section.label} className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-4">
@@ -76,6 +81,34 @@ export default function DiagnosisCard({ attemptId }: { attemptId: string }) {
           ) : (
             <p className="whitespace-pre-line text-sm leading-6 text-gray-800 dark:text-foreground/90">
               {result.diagnosis}
+            </p>
+          )}
+          {result.canAskAi && (
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 w-full rounded-2xl bg-white dark:bg-card sm:w-auto"
+                disabled={ask.isPending}
+                onClick={() => ask.mutate()}
+              >
+                {ask.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+                ) : (
+                  <Sparkles className="mr-2 h-4 w-4" aria-hidden />
+                )}
+                {ask.isPending ? 'Reading your result…' : 'Explain it with AI'}
+              </Button>
+              {ask.isError && (
+                <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">
+                  {ask.error instanceof Error ? ask.error.message : 'Could not get the AI summary. Please try again.'}
+                </p>
+              )}
+            </div>
+          )}
+          {ask.data?.source === 'RULES' && (
+            <p className="text-sm text-gray-600 dark:text-muted-foreground">
+              The AI could not add to this one. The summary above is complete.
             </p>
           )}
           <p className="border-t border-accent2-200 pt-3 text-xs text-gray-500 dark:border-accent2-500/25 dark:text-muted-foreground">

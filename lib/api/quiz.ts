@@ -498,9 +498,17 @@ export interface QuizDiagnosis {
   // AI when the model wrote it; RULES for the built-in wording.
   source: 'AI' | 'RULES';
   cached: boolean;
+  // The AI has not written one yet and can be asked.
+  canAskAi: boolean;
 }
 
+/** What is already there. Never asks the AI, which costs money. */
 export function getQuizDiagnosis(attemptId: string) {
+  return apiFetch<QuizDiagnosis>(`/quiz/attempts/${attemptId}/diagnosis`);
+}
+
+/** The AI's summary: written the first time, then reused. */
+export function askQuizDiagnosis(attemptId: string) {
   return apiFetch<QuizDiagnosis>(`/quiz/attempts/${attemptId}/diagnosis`, {
     method: 'POST',
   });
