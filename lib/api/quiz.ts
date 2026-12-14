@@ -1,4 +1,5 @@
 import { apiFetch } from '@/lib/api/client';
+import { sharedFetch } from '@/lib/api/shared';
 
 export type QuizMode = 'PRACTICE' | 'MOCK';
 // INCOMPLETE: handed in with almost nothing answered, so it was not graded.
@@ -413,7 +414,7 @@ export function getQuizLeaderboard(studentId: string | null) {
 }
 
 export function getQuizCatalog() {
-  return apiFetch<QuizCatalog>('/quiz/catalog');
+  return sharedFetch<QuizCatalog>('catalog', '/quiz/catalog');
 }
 
 export function startQuizAttempt(input: StartQuizInput) {

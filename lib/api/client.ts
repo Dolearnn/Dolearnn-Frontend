@@ -1,11 +1,6 @@
 import { clearAuthSession, getAuthToken } from '@/lib/api/auth-storage';
-
-const DEFAULT_API_URL =
-  process.env.NODE_ENV === 'development'
-    ? 'http://localhost:4000/api'
-    : 'https://dolearnn-backend-oi4r.onrender.com/api';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || DEFAULT_API_URL;
+import { API_URL } from '@/lib/api/config';
+import { loadPart } from '@/lib/api/page-data';
 
 export class ApiError extends Error {
   status: number;
@@ -40,6 +35,14 @@ export async function apiFetch<T>(
   options: RequestInit = {},
 ): Promise<T> {
   const token = getAuthToken();
+
+  // What a page needs as it opens goes to the server in one call.
+  const shared = token && !options.method && !options.body ? loadPart(path, token) : null;
+  if (shared) {
+    const { status, data } = await shared;
+    return readAnswer<T>(status, data, token);
+  }
+
   const headers = new Headers(options.headers);
 
   if (!headers.has('Content-Type') && options.body) {
@@ -60,14 +63,18 @@ export async function apiFetch<T>(
   }
 
   const data = await response.json().catch(() => null);
+  return readAnswer<T>(response.status, data, token);
+}
 
-  if (!response.ok) {
+/** The data of a good answer; a failed one is thrown as an ApiError. */
+function readAnswer<T>(status: number, data: any, token: string | null): T {
+  if (status < 200 || status >= 300) {
     const message: string = data?.message ?? data?.error ?? 'Something went wrong';
     // Signed in, but the server no longer accepts the token: sign out.
-    if (response.status === 401 && token && EXPIRED_SESSION.test(message)) {
+    if (status === 401 && token && EXPIRED_SESSION.test(message)) {
       endExpiredSession();
     }
-    throw new ApiError(response.status, message, typeof data?.code === 'string' ? data.code : undefined);
+    throw new ApiError(status, message, typeof data?.code === 'string' ? data.code : undefined);
   }
 
   return data as T;

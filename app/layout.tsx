@@ -5,6 +5,7 @@ import AppProviders from '@/components/providers/AppProviders';
 import { ThemeProvider } from '@/components/theme-provider';
 import MessageTap from '@/components/providers/MessageTap';
 import RegisterServiceWorker from '@/components/providers/RegisterServiceWorker';
+import { API_URL } from '@/lib/api/config';
 
 
 export const metadata: Metadata = {
@@ -56,6 +57,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Connect to the server while the page's scripts load, so its data arrives sooner. */}
+        <link rel="preconnect" href={new URL(API_URL).origin} crossOrigin="anonymous" />
+      </head>
       <body className={`${inter.className} ${montserrat.variable}`}>
         <ThemeProvider
           attribute="class"

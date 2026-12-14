@@ -10,6 +10,7 @@ import {
   answerDaily,
   claimGuestDaily,
   dailyKeys,
+  getDailyLeaderboard,
   getDailyState,
   rememberGuestKey,
   startDaily,
@@ -258,6 +259,8 @@ export default function DailyPlay() {
     queryKey: ['daily', 'play'],
     queryFn: async () => {
       await claimGuestDaily();
+      // The leaderboard below comes with the quiz, in the same call.
+      void queryClient.prefetchQuery({ queryKey: dailyKeys.leaderboard, queryFn: getDailyLeaderboard, staleTime: 30_000 });
       return getDailyState();
     },
     staleTime: Infinity,

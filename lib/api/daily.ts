@@ -1,4 +1,5 @@
 import { apiFetch } from '@/lib/api/client';
+import { sharedFetch } from '@/lib/api/shared';
 import { getAuthToken } from '@/lib/api/auth-storage';
 
 export interface DailyQuestion {
@@ -155,6 +156,8 @@ function forgetGuestKey() {
 
 export function getDailyState() {
   const key = readGuestKey();
+  // Someone who has not played yet sees what every visitor sees.
+  if (!key && !getAuthToken()) return sharedFetch<DailyState>('daily', '/daily');
   return apiFetch<DailyState>(`/daily${key ? `?guestKey=${encodeURIComponent(key)}` : ''}`);
 }
 
@@ -173,6 +176,7 @@ export function answerDaily(questionId: string, optionId: string | null) {
 }
 
 export function getDailyLeaderboard() {
+  if (!getAuthToken()) return sharedFetch<DailyLeaderboard>('daily-leaderboard', '/daily/leaderboard');
   return apiFetch<DailyLeaderboard>('/daily/leaderboard');
 }
 

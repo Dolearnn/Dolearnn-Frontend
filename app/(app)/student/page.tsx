@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { TrendingUp } from 'lucide-react';
@@ -16,8 +16,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import MyWeekCard from '@/components/week/MyWeekCard';
 import FreePlanStrip from '@/components/billing/FreePlanStrip';
 import { getAuthUser } from '@/lib/api/auth-storage';
-import { getQuizPracticeOverview, quizKeys } from '@/lib/api/quiz';
+import { billingKeys, getMyBilling } from '@/lib/api/billing';
+import { dailyKeys, getDailyState } from '@/lib/api/daily';
+import { getQuizAchievements, getQuizPracticeOverview, getQuizRewards, quizKeys } from '@/lib/api/quiz';
 import { getLearnerProfile, studentKeys } from '@/lib/api/student';
+import { getMyWeek, weekKeys } from '@/lib/api/week';
 
 function daysUntil(iso: string | null) {
   if (!iso) return null;
@@ -36,9 +39,20 @@ export default function StudentDashboardPage() {
   const overviewQuery = useQuery({
     queryKey: quizKeys.overview(null),
     queryFn: () => getQuizPracticeOverview(null),
-    enabled: profileQuery.data?.onboardingCompleted === true,
     staleTime: 30_000,
   });
+  // The cards below appear once the profile is here. Asking for their data now
+  // puts it in the same call, so they arrive filled in.
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const ask = (queryKey: readonly unknown[], queryFn: () => Promise<unknown>) =>
+      void queryClient.prefetchQuery({ queryKey, queryFn, staleTime: 30_000 });
+    ask(quizKeys.rewards(null), () => getQuizRewards(null));
+    ask(quizKeys.achievements(null), () => getQuizAchievements(null));
+    ask(weekKeys.mine, getMyWeek);
+    ask(dailyKeys.state, getDailyState);
+    ask(billingKeys.me, getMyBilling);
+  }, [queryClient]);
   // Set on the client so the greeting matches the learner's own clock.
   const [hello, setHello] = useState('Welcome back');
   const [firstName, setFirstName] = useState('');
