@@ -51,8 +51,25 @@ function markCapitals(text: string) {
   });
 }
 
+// A power typed on one line, such as "27^(2/3)" or "10^0.35", is shown raised.
+// A spaced "a ^ b" is an operation in some questions, so it stays as typed.
+const POWER = /(\S)\^(\([^()]+\)|[−-]?(?:\d+(?:\.\d+)?|[A-Za-z]))/g;
+
+function Powers({ text }: { text: string }) {
+  if (!text.includes('^')) return <>{text}</>;
+  // split() with two capture groups: text, the character before the power, the power.
+  return (
+    <>
+      {text.split(POWER).map((part, index) => {
+        if (index % 3 !== 2) return part;
+        return <sup key={index}>{part.replace(/^\((.*)\)$/, '$1')}</sup>;
+      })}
+    </>
+  );
+}
+
 function Underlines({ text }: { text: string }) {
-  if (!text.includes('\u0332')) return <>{text}</>;
+  if (!text.includes('\u0332')) return <Powers text={text} />;
   return (
     <>
       {text.split(new RegExp(MARKED, 'gu')).map((part, index) => {
