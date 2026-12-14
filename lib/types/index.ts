@@ -376,24 +376,6 @@ export interface Notification {
   cta?: string;
 }
 
-export type LeadSource = 'Waitlist' | 'Newsletter';
-export type LeadStatus = 'New' | 'Contacted' | 'Qualified' | 'Archived';
-export type LeadUserType = 'family/student' | 'teacher';
-
-export interface Lead {
-  id: string;
-  source: LeadSource;
-  status: LeadStatus;
-  fullName?: string;
-  email: string;
-  phone?: string;
-  userType?: LeadUserType;
-  submissionCount: number;
-  lastSubmittedAt: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
 /** What happened, e.g. "QUIZ_SUBMITTED". New kinds appear as the platform grows. */
 export type AuditAction = string;
 export type AuditEntityType = string;

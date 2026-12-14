@@ -58,7 +58,9 @@ const nextConfig = {
         permanent: false,
       })),
       // The admin menu went from 13 items to 9. Saved alerts, emails and bookmarks use the old addresses.
-      { source: '/admin/leads', destination: '/admin/students/leads', permanent: true },
+      // Leads are part of the Students list. Browsers may have kept the first of these two.
+      { source: '/admin/students/leads', destination: '/admin/students?plan=LEAD', permanent: false },
+      { source: '/admin/leads', destination: '/admin/students?plan=LEAD', permanent: false },
       { source: '/admin/classes', destination: '/admin/teaching/classes', permanent: true },
       { source: '/admin/teachers', destination: '/admin/teaching/teachers', permanent: true },
       { source: '/admin/sessions', destination: '/admin/teaching/sessions', permanent: true },

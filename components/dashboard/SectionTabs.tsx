@@ -15,10 +15,6 @@ export const TUTOR_TABS: Tab[] = [
 ];
 
 export const ADMIN_TABS = {
-  students: [
-    { href: '/admin/students', label: 'Students' },
-    { href: '/admin/students/leads', label: 'Leads' },
-  ],
   teaching: [
     { href: '/admin/teaching/classes', label: 'Live classes' },
     { href: '/admin/teaching/teachers', label: 'Teachers' },
@@ -36,7 +32,6 @@ export const ADMIN_TABS = {
 
 const SECTIONS: Array<{ name: string; tabs: Tab[] }> = [
   { name: 'Classes and tutoring', tabs: TUTOR_TABS },
-  { name: 'Students', tabs: ADMIN_TABS.students },
   { name: 'Teaching', tabs: ADMIN_TABS.teaching },
   { name: 'Content', tabs: ADMIN_TABS.content },
   { name: 'Insights', tabs: ADMIN_TABS.insights },

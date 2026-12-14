@@ -8,15 +8,14 @@ import { useSettled } from '@/components/admin/messages/use-settled';
 import { idlePill, selectedPill } from '@/components/quiz/pills';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { STAGES, STAGE_LABELS, activityKeys, listActivityStudents, type ActivityStudent, type StudentFilters } from '@/lib/api/activity-log';
 import { groupName } from '@/lib/api/metrics';
 import { cn } from '@/lib/utils';
+import { Choice } from './Choice';
 import FlagPill from './FlagPill';
 import { count, timeAgo } from './format';
 
-const ANY = 'any';
 const NO_FILTERS: StudentFilters = { page: 1, search: '', department: '', stage: '', flagged: false, seenDays: '' };
 const COLUMNS = 'md:grid md:grid-cols-[minmax(0,1.2fr)_6.5rem_7rem_minmax(0,1.6fr)_9.5rem] md:items-center md:gap-4';
 const muted = 'text-gray-600 dark:text-muted-foreground';
@@ -226,35 +225,5 @@ function StudentRow({ student, onOpen }: { student: ActivityStudent; onOpen: () 
       </span>
       <span className="hidden md:block">{flag && <FlagPill type={flag.type} />}</span>
     </button>
-  );
-}
-
-function Choice({
-  label,
-  value,
-  any,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  any: string;
-  options: Array<readonly [string, string]>;
-  onChange: (next: string) => void;
-}) {
-  return (
-    <Select value={value || ANY} onValueChange={(next) => onChange(next === ANY ? '' : next)}>
-      <SelectTrigger aria-label={label} className="h-11 min-w-0 rounded-2xl lg:w-auto lg:min-w-[9.5rem]">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={ANY}>{any}</SelectItem>
-        {options.map(([key, text]) => (
-          <SelectItem key={key} value={key}>
-            {text}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   );
 }

@@ -1,9 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import SendResetLink from '@/components/admin/SendResetLink';
 import { FLAGS } from '@/components/admin/StudentsToWatch';
+import FixEmail from '@/components/admin/students/FixEmail';
+import PersonRecord from '@/components/admin/students/PersonRecord';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -12,9 +15,10 @@ import { groupName } from '@/lib/api/metrics';
 import { cn } from '@/lib/utils';
 import { clock, dayName, deviceLabel, timeAgo } from './format';
 
-/** One student's days as a short story, with what to do about it. */
+/** One student: what to do about them, their scores and payments, and their days as a short story. */
 export default function StudentPanel({ id, onClose, onEverything }: { id: string; onClose: () => void; onEverything: () => void }) {
   const query = useQuery({ queryKey: activityKeys.story(id), queryFn: () => getStudentStory(id) });
+  const [fixingEmail, setFixingEmail] = useState(false);
   const student = query.data?.student;
   const locked = student?.flags.some((flag) => flag.type === 'LOCKED_OUT');
 
@@ -56,7 +60,16 @@ export default function StudentPanel({ id, onClose, onEverything }: { id: string
                 <Button variant="outline" onClick={onEverything} className="h-11 rounded-2xl px-4 max-sm:flex-1">
                   See every step
                 </Button>
+                {!fixingEmail && (
+                  <Button variant="outline" onClick={() => setFixingEmail(true)} className="h-11 rounded-2xl px-4 max-sm:flex-1">
+                    Fix email
+                  </Button>
+                )}
+                <Button asChild variant="outline" className="h-11 rounded-2xl px-4 max-sm:flex-1">
+                  <Link href={`/admin/students?merge=${student.id}`}>Merge</Link>
+                </Button>
               </div>
+              {fixingEmail && <FixEmail userId={student.id} onDone={() => setFixingEmail(false)} />}
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                 <Fact label="Last seen" value={timeAgo(student.lastSeen)} />
                 <Fact label="Device" value={deviceLabel(student.userAgent) ?? 'Not known'} />
@@ -73,6 +86,9 @@ export default function StudentPanel({ id, onClose, onEverything }: { id: string
                   </>
                 )}
               </dl>
+              <div className="pt-2">
+                <PersonRecord userId={student.id} />
+              </div>
             </div>
 
             <h3 className="mt-6 px-5 font-display text-base font-bold text-gray-950 dark:text-foreground sm:px-6">Day by day</h3>
