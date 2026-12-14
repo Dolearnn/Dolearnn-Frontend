@@ -547,9 +547,9 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
       <div className="rounded-3xl border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card sm:p-7">
         <p className="flex items-baseline gap-1.5 text-gray-500 dark:text-muted-foreground">
           <span className="font-display text-2xl font-extrabold tabular-nums text-brand dark:text-accent2-400">{index + 1}</span>
-          <span className="text-sm tabular-nums">of {total}</span>
+          <span className="shrink-0 text-sm tabular-nums">of {total}</span>
           {currentSection && <span className="ml-1 truncate text-sm">in {currentSection.name}</span>}
-          <span className="ml-auto self-center"><PastQuestionYear year={question.year} /></span>
+          <span className="ml-auto shrink-0 self-center"><PastQuestionYear year={question.year} /></span>
         </p>
         <p className="mt-3 whitespace-pre-line text-[17px] font-medium leading-relaxed text-gray-950 dark:text-foreground sm:text-lg">
           <MathText text={question.text} />
@@ -796,9 +796,9 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
             <p className="flex items-baseline gap-1.5 text-gray-500 dark:text-muted-foreground">
               <span className="text-sm">Question</span>
               <span className="font-display text-2xl font-extrabold tabular-nums text-brand dark:text-accent2-400">{sectionNumber}</span>
-              <span className="text-sm tabular-nums">of {sectionSize}</span>
+              <span className="shrink-0 text-sm tabular-nums">of {sectionSize}</span>
               {currentSection && <span className="ml-1 truncate text-sm">in {currentSection.name}</span>}
-              <span className="ml-auto self-center"><PastQuestionYear year={question.year} /></span>
+              <span className="ml-auto shrink-0 self-center"><PastQuestionYear year={question.year} /></span>
             </p>
             <p className="mt-3 whitespace-pre-line text-[17px] font-medium leading-relaxed text-gray-950 dark:text-foreground sm:text-lg">
               <MathText text={question.text} />

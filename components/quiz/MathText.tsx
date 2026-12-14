@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { splitTables, tidyText, type TextBlock } from '@/lib/question-tables';
+import { cn } from '@/lib/utils';
 import 'katex/dist/katex.min.css';
 
 type Katex = typeof import('katex').default;
@@ -51,8 +53,75 @@ function Underlines({ text }: { text: string }) {
 // word, so an English instruction above an Arabic passage still reads normally.
 const ARABIC = /[\u0600-\u06ff]/;
 
-/** Question, option or explanation text, with any formulas typeset. */
-export function MathText({ text }: { text: string }) {
+/** Question, option or explanation text, with any formulas typeset and tables drawn. */
+export function MathText({ text: rawText }: { text: string }) {
+  const text = tidyText(rawText);
+  const blocks = splitTables(text);
+  if (!blocks.some((block) => 'rows' in block)) return <DirectedText text={text} />;
+  return (
+    <>
+      {blocks.map((block, index) =>
+        'rows' in block ? <QuestionTable key={index} table={block} /> : <DirectedText key={index} text={block.text} />,
+      )}
+    </>
+  );
+}
+
+const NUMERIC = /^[(\-\u2212+]?\s*(?:[\u20a6N#$\u00a3]\s*)?[\d,.\s]+(?:%|\))?$/;
+
+// Built from spans with table roles, because question text sits inside
+// paragraphs and buttons, where a real <table> is not valid HTML.
+function QuestionTable({ table }: { table: Extract<TextBlock, { rows: unknown }> }) {
+  const { rows, columns, hasHeader } = table;
+  // Many narrow columns (months, scores) need tighter cells to fit a phone.
+  const cell = cn('table-cell align-top', columns > 4 ? 'px-2 py-1.5' : 'px-3 py-2');
+  return (
+    <span className="my-3 block max-w-full overflow-x-auto rounded-xl border border-gray-200 dark:border-border">
+      <span role="table" className="table w-full border-collapse text-sm leading-snug sm:text-[15px]">
+        {rows.map((row, rowIndex) => {
+          const line = rowIndex > 0 && 'border-t border-gray-200 dark:border-border';
+          if ('heading' in row) {
+            return (
+              <span key={rowIndex} role="row" className={cn('table-row', line)}>
+                <span role="cell" className={cn(cell, 'font-semibold')}>
+                  <TypesetText text={row.heading} />
+                </span>
+                {Array.from({ length: columns - 1 }, (_, index) => (
+                  <span key={index} role="cell" className={cell} />
+                ))}
+              </span>
+            );
+          }
+          const isHeader = hasHeader && rowIndex === 0;
+          return (
+            <span
+              key={rowIndex}
+              role="row"
+              className={cn('table-row', line, isHeader && 'bg-gray-50 font-semibold dark:bg-white/5')}
+            >
+              {row.cells.map((value, index) => (
+                <span
+                  key={index}
+                  role={isHeader ? 'columnheader' : 'cell'}
+                  className={cn(
+                    cell,
+                    index > 0 && 'border-l border-gray-200 dark:border-border',
+                    index > 0 && (isHeader || NUMERIC.test(value)) && 'text-right tabular-nums',
+                    NUMERIC.test(value) && 'whitespace-nowrap',
+                  )}
+                >
+                  <TypesetText text={value} />
+                </span>
+              ))}
+            </span>
+          );
+        })}
+      </span>
+    </span>
+  );
+}
+
+function DirectedText({ text }: { text: string }) {
   if (!ARABIC.test(text)) return <TypesetText text={text} />;
   return (
     <span className="block whitespace-pre-line text-start leading-loose" style={{ unicodeBidi: 'plaintext' }}>
@@ -87,7 +156,12 @@ function TypesetText({ text }: { text: string }) {
         if (index % 2 === 0) return <Underlines key={index} text={part} />;
         const html = katex ? renderFormula(katex, part) : null;
         return html ? (
-          <span key={index} dangerouslySetInnerHTML={{ __html: html }} />
+          <span
+            key={index}
+            // A table written as a formula can be wider than a phone.
+            className={part.includes('\\begin{array}') ? 'inline-block max-w-full overflow-x-auto align-middle' : undefined}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
         ) : (
           <span key={index}>{part}</span>
         );
@@ -115,7 +189,7 @@ export function QuestionDiagram({ src, className }: { src: string | null | undef
 export function PastQuestionYear({ year }: { year: number | null | undefined }) {
   if (!year) return null;
   return (
-    <span className="inline-flex items-center rounded-full bg-accent2-100 px-2.5 py-0.5 text-xs font-semibold text-brand dark:bg-accent2-500/20 dark:text-accent2-400">
+    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-accent2-100 px-2.5 py-0.5 text-xs font-semibold text-brand dark:bg-accent2-500/20 dark:text-accent2-400">
       Past question · <span className="ml-1 tabular-nums">{year}</span>
     </span>
   );

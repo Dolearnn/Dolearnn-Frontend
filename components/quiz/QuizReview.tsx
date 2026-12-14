@@ -59,7 +59,7 @@ export default function QuizReview({
               ) : (
                 <XCircle className="w-5 h-5 mt-0.5 shrink-0 text-red-500" aria-label="Incorrect" />
               )}
-              <p className="whitespace-pre-line text-[15px] font-medium leading-relaxed text-gray-950 dark:text-foreground sm:text-base">
+              <p className="min-w-0 flex-1 whitespace-pre-line text-[15px] font-medium leading-relaxed text-gray-950 dark:text-foreground sm:text-base">
                 <span className="mr-1 font-display font-bold tabular-nums text-gray-400 dark:text-muted-foreground">{number}.</span>
                 <MathText text={question.text} />
               </p>
