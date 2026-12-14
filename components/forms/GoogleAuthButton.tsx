@@ -5,6 +5,8 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { isReturnPath } from '@/lib/return-path';
+import { readProCode } from '@/lib/api/growth';
 import { dashboardPathForRole, loginWithGoogle } from '@/lib/api/auth';
 import { saveGuestBaseline } from '@/lib/api/student';
 import { readGuestBaseline } from '@/lib/guest-practice';
@@ -52,6 +54,10 @@ declare global {
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 const GSI_SRC = 'https://accounts.google.com/gsi/client';
 
+// Someone who came with a school's code goes straight to the page where it is used.
+const pathAfterSignIn = (role: Parameters<typeof dashboardPathForRole>[0]) =>
+  role !== 'ADMIN' && role !== 'TEACHER' && readProCode() ? '/student/plan' : dashboardPathForRole(role);
+
 export default function GoogleAuthButton({ mode, nextPath, accountType }: GoogleAuthButtonProps) {
   const router = useRouter();
   const { toast } = useToast();
@@ -75,7 +81,7 @@ export default function GoogleAuthButton({ mode, nextPath, accountType }: Google
         const baseline = readGuestBaseline();
         if (baseline) await saveGuestBaseline(baseline).catch(() => null);
       }
-      router.push(nextPath && (user.role === 'PARENT' || nextPath.startsWith('/admissions')) ? nextPath : dashboardPathForRole(user.role));
+      router.push(nextPath && (user.role === 'PARENT' || isReturnPath(nextPath)) ? nextPath : pathAfterSignIn(user.role));
       router.refresh();
     },
     onError: (error) => {

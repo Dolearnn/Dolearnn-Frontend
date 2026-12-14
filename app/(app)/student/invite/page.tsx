@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Copy, MessageCircle } from 'lucide-react';
 import PageHeader from '@/components/dashboard/PageHeader';
+import AmbassadorCard from '@/components/invite/AmbassadorCard';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { trackEvent } from '@/lib/api/activity';
@@ -30,6 +31,7 @@ export default function InvitePage() {
       ) : (
         <>
           <CodeCard invite={query.data} />
+          {query.data.ambassador && <AmbassadorCard ambassador={query.data.ambassador} />}
           <Results invite={query.data} />
           <HowItWorks days={query.data.daysEach} />
         </>

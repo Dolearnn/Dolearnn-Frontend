@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { trackEvent } from '@/lib/api/activity';
+import { getAuthToken } from '@/lib/api/auth-storage';
 import { cardLink, getInviteCode, inviteKeys, type CardKind } from '@/lib/share-card';
 
 /** A picture of the learner's progress, and the ways to send it with their own sign-up link. */
@@ -24,6 +25,7 @@ export default function ShareCard({
   fileName,
   message,
   draw,
+  linkFor,
   children,
 }: {
   kind: CardKind;
@@ -34,6 +36,8 @@ export default function ShareCard({
   message: (link: string) => string;
   // Keep it stable (useCallback): a new one draws the card again.
   draw: (link: string) => Promise<Blob>;
+  // For a card whose link is not the sign-up page. Keep it stable too.
+  linkFor?: (code?: string) => string;
   // The button that opens it.
   children: ReactNode;
 }) {
@@ -41,9 +45,11 @@ export default function ShareCard({
   const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
-  const codeQuery = useQuery({ queryKey: inviteKeys.code, queryFn: getInviteCode, enabled: open, staleTime: Infinity, retry: 1 });
+  // A visitor has no code of their own; the card still goes out.
+  const signedIn = Boolean(getAuthToken());
+  const codeQuery = useQuery({ queryKey: inviteKeys.code, queryFn: getInviteCode, enabled: open && signedIn, staleTime: Infinity, retry: 1 });
   // If the code cannot load, the card still goes out, with a plain sign-up link.
-  const link = codeQuery.data || codeQuery.isError ? cardLink(kind, codeQuery.data) : null;
+  const link = !signedIn || codeQuery.data || codeQuery.isError ? (linkFor ?? ((code) => cardLink(kind, code)))(codeQuery.data) : null;
 
   useEffect(() => {
     if (!open || !link) return;

@@ -11,9 +11,9 @@ const W = 1080;
 const H = 1350;
 const NAVY = '#022a49';
 const MINT = '#54cd98';
-const SANS = '"Segoe UI", Roboto, Arial, sans-serif';
+export const SANS = '"Segoe UI", Roboto, Arial, sans-serif';
 
-export type CardKind = 'improvement_card' | 'streak_card';
+export type CardKind = 'improvement_card' | 'streak_card' | 'mock_result';
 /** Everything a learner can share. Each has its own short link in next.config.js. */
 export type ShareKind = CardKind | 'invite' | 'daily_result' | 'arena_invite';
 
@@ -23,6 +23,7 @@ const LINK_PATHS: Record<ShareKind, string> = {
   invite: 'join',
   daily_result: 'd',
   arena_invite: 'a',
+  mock_result: 'e',
 };
 
 export const inviteKeys = { code: ['student', 'invite-code'] as const };
@@ -37,7 +38,14 @@ export function cardLink(kind: ShareKind, code?: string) {
   return code ? `${SITE_URL}/${LINK_PATHS[kind]}/${code}` : `${SITE_URL}/${page}?utm_source=${kind}&utm_medium=student_share`;
 }
 
-function loadImage(src: string) {
+/** A mini-mock result brings friends to the same event, not to sign-up. */
+export function mockLink(event: string, code?: string) {
+  return code && /^[A-Za-z0-9]{4,12}$/.test(code)
+    ? `${SITE_URL}/${LINK_PATHS.mock_result}/${event}/${code}`
+    : `${SITE_URL}/${LINK_PATHS.mock_result}/${event}`;
+}
+
+export function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
@@ -57,7 +65,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 /** The site's heading font, whose real name is made up at build time. */
-async function displayFont() {
+export async function displayFont() {
   const name = getComputedStyle(document.body).getPropertyValue('--font-display').trim();
   if (!name) return SANS;
   await Promise.all([document.fonts.load(`700 56px ${name}`), document.fonts.load(`800 200px ${name}`)]).catch(() => undefined);
@@ -153,6 +161,51 @@ export function drawStreakCard(input: { days: number; firstName: string; level: 
       family: SANS,
       fill: 'rgba(84, 205, 152, 0.18)',
       colour: '#9fe3c4',
+    });
+  });
+}
+
+export function drawMockCard(input: {
+  event: string;
+  score: number;
+  total: number;
+  minutes: number;
+  subjects: Array<{ name: string; correct: number; total: number }>;
+  firstName: string;
+  link: string;
+}) {
+  return drawCard(input.link, (ctx, display) => {
+    centred(ctx, 'JAMB mini-mock', 330, { weight: 700, size: 72, min: 48, family: display, colour: MINT });
+    centred(ctx, `${input.score}/${input.total}`, 530, { weight: 800, size: 240, min: 160, family: display, colour: '#ffffff' });
+    const who = input.firstName === 'I' ? '' : `${input.firstName} · `;
+    centred(ctx, `${who}${input.total} questions in ${input.minutes} minutes`, 690, {
+      weight: 500,
+      size: 42,
+      min: 28,
+      family: SANS,
+      colour: 'rgba(255, 255, 255, 0.85)',
+    });
+
+    // One bar for each subject.
+    const left = 140;
+    const width = W - left * 2;
+    input.subjects.slice(0, 4).forEach((subject, row) => {
+      const y = 800 + row * 90;
+      ctx.font = `600 36px ${SANS}`;
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.fillText(subject.name, left, y, width - 120);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${subject.correct}/${subject.total}`, left + width, y);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      roundRect(ctx, left, y + 28, width, 14, 7);
+      ctx.fill();
+      const filled = (subject.correct / Math.max(1, subject.total)) * width;
+      if (filled > 0) {
+        ctx.fillStyle = MINT;
+        roundRect(ctx, left, y + 28, Math.max(14, filled), 14, 7);
+        ctx.fill();
+      }
     });
   });
 }

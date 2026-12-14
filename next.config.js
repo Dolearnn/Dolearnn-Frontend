@@ -57,6 +57,18 @@ const nextConfig = {
         destination: `/${page}?utm_source=${shared}&utm_medium=student_share&ref=:code`,
         permanent: false,
       })),
+      // A shared mini-mock result opens the same event (lib/share-card.ts, mockLink).
+      {
+        source: '/e/:event([A-Za-z0-9]{3,12})/:code([A-Za-z0-9]{4,12})',
+        destination: '/mock/:event?utm_source=mock_result&utm_medium=student_share&utm_campaign=:event&ref=:code',
+        permanent: false,
+      },
+      {
+        source: '/e/:event([A-Za-z0-9]{3,12})',
+        destination: '/mock/:event?utm_source=mock_result&utm_medium=student_share&utm_campaign=:event',
+        permanent: false,
+      },
+      { source: '/admin/growth', destination: '/admin/growth/events', permanent: false },
       // The admin menu went from 13 items to 9. Saved alerts, emails and bookmarks use the old addresses.
       // Leads are part of the Students list. Browsers may have kept the first of these two.
       { source: '/admin/students/leads', destination: '/admin/students?plan=LEAD', permanent: false },

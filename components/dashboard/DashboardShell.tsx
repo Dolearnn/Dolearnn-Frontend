@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import {
@@ -22,6 +22,7 @@ import {
   ListChecks,
   School,
   LogOut,
+  Megaphone,
   MessageCircle,
   Moon,
   Settings,
@@ -59,6 +60,7 @@ import {
 import { Logo } from '@/components/brand/Logo';
 import { getMeta } from '@/lib/api/admissions';
 import { claimGuestDaily } from '@/lib/api/daily';
+import { claimGuestMocks } from '@/lib/api/mock-events';
 import { trackPageView } from '@/lib/api/activity';
 import SectionTabs, { TUTOR_TABS, tabFor } from '@/components/dashboard/SectionTabs';
 import BottomNav from '@/components/dashboard/BottomNav';
@@ -129,6 +131,7 @@ const adminNav: NavItem[] = [
     also: ['/admin/teaching', '/admin/classes', '/admin/teachers', '/admin/sessions'],
   },
   { label: 'Payments', href: '/admin/payments', icon: CreditCard },
+  { label: 'Growth', href: '/admin/growth/events', icon: Megaphone, also: ['/admin/growth'] },
   { label: 'Content', href: '/admin/content/questions', icon: BookOpen, also: ['/admin/content', '/admin/questions', '/admin/daily'] },
   {
     label: 'Insights',
@@ -238,11 +241,19 @@ export default function DashboardShell({
     setAuthChecked(true);
   }, []);
   const accountChanged = useAccountChange(authUser);
+  const queryClient = useQueryClient();
 
   // A score from playing the Daily before signing up moves onto the account.
   useEffect(() => {
-    if (authUser && role === 'student') void claimGuestDaily();
-  }, [authUser, role]);
+    if (!authUser || role !== 'student') return;
+    void claimGuestDaily();
+    // A live event's mini-mock done as a visitor: its price and its quiz come with it.
+    void claimGuestMocks().then((claimed) => {
+      if (!claimed) return;
+      void queryClient.invalidateQueries({ queryKey: ['billing'] });
+      void queryClient.invalidateQueries({ queryKey: ['quiz'] });
+    });
+  }, [authUser, role, queryClient]);
 
   useEffect(() => {
     if (!authChecked) return;

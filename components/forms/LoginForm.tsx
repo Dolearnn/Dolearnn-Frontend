@@ -21,6 +21,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useToast } from '@/hooks/use-toast';
+import { isReturnPath } from '@/lib/return-path';
+import { readProCode } from '@/lib/api/growth';
 import { dashboardPathForRole, login } from '@/lib/api/auth';
 import { takeStashedEmail } from '@/lib/prefill-email';
 
@@ -30,6 +32,10 @@ const schema = z.object({
 });
 
 type Values = z.infer<typeof schema>;
+
+// Someone who came with a school's code goes straight to the page where it is used.
+const pathAfterSignIn = (role: Parameters<typeof dashboardPathForRole>[0]) =>
+  role !== 'ADMIN' && role !== 'TEACHER' && readProCode() ? '/student/plan' : dashboardPathForRole(role);
 
 export default function LoginForm({ nextPath }: { nextPath?: string }) {
   const router = useRouter();
@@ -57,8 +63,8 @@ export default function LoginForm({ nextPath }: { nextPath?: string }) {
         router.refresh();
         return;
       }
-      // Admissions pages send people back where they were, whatever their role.
-      router.push(nextPath && (user.role === 'PARENT' || nextPath.startsWith('/admissions')) ? nextPath : dashboardPathForRole(user.role));
+      // Admissions and mini-mock pages send people back where they were, whatever their role.
+      router.push(nextPath && (user.role === 'PARENT' || isReturnPath(nextPath)) ? nextPath : pathAfterSignIn(user.role));
       router.refresh();
     },
     onError: (error) => {

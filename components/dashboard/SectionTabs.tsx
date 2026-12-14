@@ -20,6 +20,11 @@ export const ADMIN_TABS = {
     { href: '/admin/teaching/teachers', label: 'Teachers' },
     { href: '/admin/teaching/sessions', label: '1-to-1 sessions' },
   ],
+  growth: [
+    { href: '/admin/growth/events', label: 'Live events' },
+    { href: '/admin/growth/ambassadors', label: 'Ambassadors' },
+    { href: '/admin/growth/codes', label: 'Pro codes' },
+  ],
   content: [
     { href: '/admin/content/questions', label: 'Question bank' },
     { href: '/admin/content/daily', label: 'Daily quiz' },
@@ -35,6 +40,7 @@ export const ADMIN_TABS = {
 const SECTIONS: Array<{ name: string; tabs: Tab[] }> = [
   { name: 'Classes and tutoring', tabs: TUTOR_TABS },
   { name: 'Teaching', tabs: ADMIN_TABS.teaching },
+  { name: 'Growth', tabs: ADMIN_TABS.growth },
   { name: 'Content', tabs: ADMIN_TABS.content },
   { name: 'Insights', tabs: ADMIN_TABS.insights },
 ];

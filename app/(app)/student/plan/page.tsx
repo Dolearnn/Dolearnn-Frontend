@@ -9,6 +9,7 @@ import PageHeader from '@/components/dashboard/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import RedeemCode from '@/components/billing/RedeemCode';
 import CheckoutDetailsDialog from '@/components/billing/CheckoutDetailsDialog';
 import {
   billingKeys,
@@ -22,7 +23,9 @@ import {
   type PlanOffer,
   type PlanProduct,
 } from '@/lib/api/billing';
+import { forgetProCode, readProCode } from '@/lib/api/growth';
 import { naira } from '@/lib/money';
+import { lagosTime } from '@/components/mock/time';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/api/activity';
 
@@ -46,6 +49,9 @@ const WHATSAPP_PAY_LINK =`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURICompo
   'Hi DoLearnn, I would like to pay for Pro by bank transfer.',
 )}`;
 
+// Pro time nobody paid for here, by where it came from.
+const FREE_FROM = { INVITE: 'Free days from an invite. ', CODE: 'From your school’s code. ', AMBASSADOR: 'Free for our ambassadors. ' };
+
 export default function PlanPage() {
   return (
     <Suspense fallback={<PlanSkeleton />}>
@@ -61,6 +67,13 @@ function PlanContent() {
   const query = useQuery({ queryKey: billingKeys.me, queryFn: getMyBilling, staleTime: 30_000 });
   const offeredPlan = search.get('plan');
   const onFree = query.data?.plan === 'FREE';
+  // Someone who came with a school's code uses it first; for everyone else the box sits under the plans.
+  const [code, setCode] = useState<string | null>(null);
+  useEffect(() => {
+    setCode((given) => given || new URLSearchParams(window.location.search).get('code')?.slice(0, 40) || readProCode());
+    // It has reached this page, so later sign-ins go to the usual one.
+    forgetProCode();
+  }, []);
 
   // The upgrade offer was seen: from a free-limit stop, a renewal reminder's
   // link, or the plan page itself. Not when coming back from Paystack.
@@ -68,7 +81,7 @@ function PlanContent() {
     if (reference || !query.data || (!onFree && !offeredPlan)) return;
     trackEvent({
       event: 'upgrade_viewed',
-      where: reason ? `limit_${reason}` : offeredPlan ? 'renewal_link' : 'plan_page',
+      where: reason ? `limit_${reason}` : query.data.eventOffer ? 'event_offer' : offeredPlan ? 'renewal_link' : 'plan_page',
       ...(offeredPlan ? { plan: offeredPlan } : {}),
     });
   }, [reference, reason, offeredPlan, onFree, query.data]);
@@ -89,7 +102,9 @@ function PlanContent() {
       ) : (
         <>
           <StatusCard billing={query.data} />
+          {code ? <RedeemCode code={code} /> : null}
           <Offers billing={query.data} />
+          {code === '' ? <RedeemCode /> : null}
           <WhatProAdds />
           <PayAnotherWay />
           <InviteLink />
@@ -209,7 +224,7 @@ function StatusCard({ billing }: { billing: MyBilling }) {
         </p>
       ) : isPro ? (
         <p className="relative mt-2 text-[15px] text-white/85">
-          {billing.free ? 'Free days from an invite. ' : billing.product ? `${PRODUCT_NAMES[billing.product]}. ` : ''}
+          {billing.free ? FREE_FROM[billing.freeFrom ?? 'INVITE'] : billing.product ? `${PRODUCT_NAMES[billing.product]}. ` : ''}
           {billing.proUntil ? (
             <>
               Active until <strong className="font-semibold text-white">{longDate(billing.proUntil)}</strong>.
@@ -294,7 +309,10 @@ function Offers({ billing }: { billing: MyBilling }) {
 
   if (!billing.limited && billing.plan === 'FREE') return null;
   // Longest plan first: it is the better value and is shown as the main choice.
-  const offers = [...billing.products].sort((a, b) => b.days - a.days);
+  // A live event's price comes before it, as that is what they came for.
+  const longest = Math.max(...billing.products.map((offer) => offer.days));
+  const eventFirst = (offer: PlanOffer) => Number(Boolean(billing.eventOffer) && offer.product === 'PRO_MONTH');
+  const offers = [...billing.products].sort((a, b) => eventFirst(b) - eventFirst(a) || b.days - a.days);
   const chosen = offers.find((offer) => offer.product === intent);
   const isPro = billing.plan === 'PRO';
   const inGrace = billing.status === 'GRACE';
@@ -304,6 +322,11 @@ function Offers({ billing }: { billing: MyBilling }) {
       <h2 id="offers-heading" className="font-display text-lg font-bold text-gray-950 dark:text-foreground">
         {inGrace ? 'Renew Pro' : isPro && billing.purchases.length === 0 ? 'Keep Pro' : isPro ? 'Add more time' : billing.status === 'EXPIRED' ? 'Renew Pro' : 'Choose Pro'}
       </h2>
+      {billing.eventOffer && (
+        <p className="-mt-1 text-sm font-medium text-brand dark:text-accent2-400">
+          Your {billing.eventOffer.event} price is below. It ends {lagosTime(billing.eventOffer.endsAt)}.
+        </p>
+      )}
       {chosen && (
         <p role="status" className="-mt-1 text-sm font-medium text-brand dark:text-accent2-400">
           You chose {chosen.name}. {isPro ? 'Pay below to add the time to your Pro.' : 'Pay below to switch Pro on.'}
@@ -328,7 +351,7 @@ function Offers({ billing }: { billing: MyBilling }) {
               key={offer.product}
               offer={offer}
               featured={featured}
-              badge={index === 0 && offers.length > 1 ? 'Best value' : undefined}
+              badge={offer.days === longest && offers.length > 1 && !billing.eventOffer ? 'Best value' : undefined}
               perDay
               busy={opening === offer.product}
               disabled={checkout.isPending || !billing.onlinePayment}

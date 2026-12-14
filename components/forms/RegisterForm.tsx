@@ -23,6 +23,7 @@ import { useToast } from '@/hooks/use-toast';
 import { register } from '@/lib/api/auth';
 import { rememberPlanIntent } from '@/lib/api/billing';
 import { ApiError } from '@/lib/api/client';
+import { rememberProCode } from '@/lib/api/growth';
 import { suggestEmail } from '@/lib/email-typo';
 import { stashEmail } from '@/lib/prefill-email';
 import { saveGuestBaseline } from '@/lib/api/student';
@@ -67,7 +68,11 @@ export default function RegisterForm({ nextPath = '/student/onboarding', plan }:
 
   // A plan picked on the pricing page (/register?plan=pro_monthly) is carried
   // through sign-up and onboarding to the Plan page.
-  useEffect(() => rememberPlanIntent(plan), [plan]);
+  // So is a Pro code from a school's message (/register?code=...).
+  useEffect(() => {
+    rememberPlanIntent(plan);
+    rememberProCode(new URLSearchParams(window.location.search).get('code'));
+  }, [plan]);
 
   const mutation = useMutation({
     mutationFn: register,

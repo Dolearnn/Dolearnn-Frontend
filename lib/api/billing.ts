@@ -36,6 +36,8 @@ export interface MyBilling {
   product: PlanProduct | null;
   // True while the days running now are free ones from an invite.
   free?: boolean;
+  // Where those days came from.
+  freeFrom?: 'INVITE' | 'CODE' | 'AMBASSADOR' | null;
   proUntil: string | null;
   // During grace: when Pro switches off unless the learner renews.
   graceUntil: string | null;
@@ -47,6 +49,8 @@ export interface MyBilling {
   // The "Why Pro" moments this learner has been shown (missing from an older server).
   whyPro?: { seen: string[]; lastShownAt: string | null };
   products: PlanOffer[];
+  // A live event's price, already in `products`.
+  eventOffer?: { event: string; endsAt: string } | null;
   onlinePayment: boolean;
   purchases: PlanPurchase[];
 }
