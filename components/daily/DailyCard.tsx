@@ -35,7 +35,7 @@ export default function DailyCard({ className }: { className?: string }) {
           ) : data?.status === 'playing' ? (
             'Your quiz is in progress. The clock is running.'
           ) : (
-            '10 questions, about 3 minutes, one try. Same quiz for everyone.'
+            '10 exam questions, a few minutes, one try. Same quiz for everyone.'
           )}
         </span>
       </span>

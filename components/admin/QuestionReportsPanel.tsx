@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -41,7 +40,7 @@ export default function QuestionReportsPanel() {
             <p className="font-medium text-gray-900 dark:text-foreground">{report.text}</p>
             {report.answer && <p className="mt-1 text-xs text-gray-700 dark:text-foreground/80">Answer on file: {report.answer}</p>}
             <p className="mt-1 text-xs text-gray-500 dark:text-muted-foreground">
-              {report.kind === 'daily' ? 'Daily quiz' : 'Question bank'} · {report.count} {report.count === 1 ? 'report' : 'reports'}
+              {report.kind === 'daily' ? 'Old Daily quiz' : 'Question bank'} · {report.count} {report.count === 1 ? 'report' : 'reports'}
             </p>
             <ul className="mt-2 space-y-0.5 text-xs text-gray-700 dark:text-foreground/80">
               {report.reasons.slice(0, 5).map((item, index) => (
@@ -52,11 +51,6 @@ export default function QuestionReportsPanel() {
               ))}
             </ul>
             <div className="mt-2 flex flex-wrap gap-2">
-              {report.kind === 'daily' && (
-                <Button asChild size="sm" className="rounded-full">
-                  <Link href={`/admin/content/daily?edit=${report.questionId}`}>Fix this question</Link>
-                </Button>
-              )}
               <Button size="sm" variant="outline" className="rounded-full" disabled={resolve.isPending} onClick={() => resolve.mutate(report)}>
                 Mark as done
               </Button>

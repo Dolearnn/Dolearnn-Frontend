@@ -5,7 +5,7 @@ export interface DailyQuestion {
   id: string;
   index: number;
   total: number;
-  category: 'english' | 'maths' | 'history';
+  subject: string;
   text: string;
   options: Array<{ id: string; text: string }>;
   secondsLeft: number;
@@ -19,10 +19,10 @@ export interface DailyResult {
   ranked: boolean;
   rank: number;
   players: number;
-  aheadPercent: number;
   review: Array<{
     id: string;
-    category: string;
+    source: 'bank' | 'daily';
+    subject: string;
     text: string;
     options: Array<{ id: string; text: string }>;
     correctOptionId: string;
@@ -37,7 +37,7 @@ export type DailyState = {
   total: number;
   guestKey: string | null;
 } & (
-  | { status: 'new' }
+  | { status: 'new'; subjects: string[]; minutes: number }
   | { status: 'playing'; question: DailyQuestion }
   | { status: 'finished'; result: DailyResult }
 );
@@ -69,39 +69,45 @@ export interface DailyLeaderboard {
 export const dailyKeys = {
   state: ['daily', 'state'] as const,
   leaderboard: ['daily', 'leaderboard'] as const,
-  pool: ['admin', 'daily', 'pool'] as const,
+  settings: ['admin', 'daily', 'settings'] as const,
+  today: ['admin', 'daily', 'today'] as const,
   stats: ['admin', 'daily', 'stats'] as const,
 };
 
-export type DailyCategory = 'english' | 'maths' | 'history';
-
-export interface DailyPoolQuestion {
-  id: string;
-  category: DailyCategory;
-  text: string;
-  options: Array<{ id: string; text: string }>;
-  correctOptionId: string;
-  explanation: string | null;
-  usedOn: string | null;
+export interface DailyPlan {
+  examSlug: string;
+  subjects: Array<{ slug: string; count: number }>;
 }
 
-export interface DailyPool {
-  summary: {
-    daysLeft: number;
-    categories: Array<{ category: string; total: number; unused: number; perDay: number }>;
-  };
+export interface DailySettings {
+  plan: DailyPlan;
+  exams: Array<{ slug: string; name: string; subjects: Array<{ slug: string; name: string; questions: number }> }>;
   total: number;
-  page: number;
-  pageSize: number;
-  questions: DailyPoolQuestion[];
 }
 
-export function listDailyPool(params: { category?: DailyCategory; search?: string; id?: string; page?: number; pageSize?: number }) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== '') query.set(key, String(value));
-  }
-  return apiFetch<DailyPool>(`/daily/admin/pool?${query.toString()}`);
+export function getDailySettings() {
+  return apiFetch<DailySettings>('/daily/admin/settings');
+}
+
+export function saveDailyPlan(plan: DailyPlan) {
+  return apiFetch<{ plan: DailyPlan }>('/daily/admin/settings', { method: 'PUT', body: JSON.stringify(plan) });
+}
+
+export interface DailyToday {
+  day: string;
+  number: number;
+  questions: Array<{
+    id: string;
+    source: 'bank' | 'daily';
+    subject: string;
+    text: string;
+    options: Array<{ id: string; text: string }>;
+    correctOptionId: string;
+  }>;
+}
+
+export function getDailyToday() {
+  return apiFetch<DailyToday>('/daily/admin/today');
 }
 
 export interface DailyDayStats {
@@ -117,20 +123,6 @@ export interface DailyDayStats {
 export async function getDailyStats() {
   const response = await apiFetch<{ days: DailyDayStats[] }>('/daily/admin/stats');
   return response.days;
-}
-
-export function saveDailyQuestion(
-  id: string | undefined,
-  input: { category: DailyCategory; text: string; options: string[]; correctIndex: number; explanation: string },
-) {
-  return apiFetch(id ? `/daily/admin/questions/${id}` : '/daily/admin/questions', {
-    method: id ? 'PUT' : 'POST',
-    body: JSON.stringify(input),
-  });
-}
-
-export function deleteDailyQuestion(id: string) {
-  return apiFetch(`/daily/admin/questions/${id}`, { method: 'DELETE' });
 }
 
 const GUEST_KEY = 'dolearn.daily.guest';

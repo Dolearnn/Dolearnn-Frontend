@@ -82,6 +82,11 @@ export default function AdminQuestionBankPage() {
   const [editing, setEditing] = useState<AdminQuestion | null>(null);
   const [creating, setCreating] = useState(false);
 
+  // Arriving from a link to one question, such as the Daily quiz page.
+  useEffect(() => {
+    setSearchInput(new URLSearchParams(window.location.search).get('search') ?? '');
+  }, []);
+
   // Wait for the admin to stop typing before searching.
   useEffect(() => {
     const timer = setTimeout(() => setSearch(searchInput.trim()), 350);

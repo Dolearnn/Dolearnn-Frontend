@@ -11,7 +11,6 @@ import {
   ClipboardList,
   Flag,
   Wallet,
-  Zap,
   type LucideIcon,
 } from 'lucide-react';
 import PageHeader from '@/components/dashboard/PageHeader';
@@ -26,7 +25,7 @@ import {
 } from '@/lib/api/admin';
 import { listAdminTeacherPayouts, paymentKeys } from '@/lib/api/payments';
 import { listQuestionReports, reportKeys } from '@/lib/api/question-reports';
-import { dailyKeys, getDailyStats, listDailyPool } from '@/lib/api/daily';
+import { dailyKeys, getDailyStats } from '@/lib/api/daily';
 import { displayGrade, displaySubject, type Child, type Session, type Teacher } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { naira } from '@/lib/money';
@@ -85,10 +84,6 @@ export default function AdminHome() {
 
   const reportsQuery = useQuery({ queryKey: reportKeys.open, queryFn: listQuestionReports });
   const dailyStatsQuery = useQuery({ queryKey: dailyKeys.stats, queryFn: getDailyStats });
-  const dailyPoolQuery = useQuery({
-    queryKey: [...dailyKeys.pool, 'summary'],
-    queryFn: () => listDailyPool({ pageSize: 1 }),
-  });
 
   const students = studentsQuery.data ?? EMPTY_STUDENTS;
   const sessions = sessionsQuery.data ?? EMPTY_SESSIONS;
@@ -186,20 +181,6 @@ export default function AdminHome() {
   }
 
   const dailyToday = dailyStatsQuery.data?.[0]?.played ?? 0;
-  const dailyDaysLeft = dailyPoolQuery.data?.summary.daysLeft;
-  if (dailyDaysLeft !== undefined && dailyDaysLeft <= 7) {
-    tasks.push({
-      id: 'daily-pool',
-      icon: Zap,
-      title:
-        dailyDaysLeft === 0
-          ? 'The Daily quiz has run out of new questions'
-          : `The Daily quiz has ${plural(dailyDaysLeft, 'day')} of new questions left`,
-      detail: 'Add more questions so older ones do not start repeating.',
-      href: '/admin/content/daily',
-      cta: 'Add questions',
-    });
-  }
 
   const reported = reportsQuery.data?.length ?? 0;
   if (reported > 0) {

@@ -18,12 +18,13 @@ import {
   type DailyState,
 } from '@/lib/api/daily';
 import { cn } from '@/lib/utils';
+import { MathText } from '@/components/quiz/MathText';
 import ReportQuestion from '@/components/quiz/ReportQuestion';
 import DailyLeaderboard from './DailyLeaderboard';
 import { trackEvent } from '@/lib/api/activity';
 import { cardLink, getInviteCode, inviteKeys } from '@/lib/share-card';
 
-const CATEGORY: Record<string, string> = { english: 'English', maths: 'Maths', history: 'History' };
+const listed = (names: string[]) => new Intl.ListFormat('en-GB').format(names);
 
 // The server can take up to half a minute to wake, so a slow load says so.
 const SLOW_LOAD_MS = 5000;
@@ -84,7 +85,7 @@ function Question({
         <p className="flex items-baseline gap-1.5 text-gray-500">
           <span className="font-display text-2xl font-extrabold tabular-nums text-brand">{question.index + 1}</span>
           <span className="text-sm tabular-nums">of {question.total}</span>
-          <span className="ml-1 text-sm">in {CATEGORY[question.category]}</span>
+          <span className="ml-1 text-sm">in {question.subject}</span>
         </p>
         <span
           className={cn(
@@ -104,7 +105,9 @@ function Question({
         />
       </div>
       <div className="rounded-3xl border border-gray-200/80 bg-white p-5 sm:p-6">
-        <h1 className="whitespace-pre-line text-[19px] font-semibold leading-snug text-gray-950">{question.text}</h1>
+        <h1 className="whitespace-pre-line text-[19px] font-semibold leading-snug text-gray-950">
+          <MathText text={question.text} />
+        </h1>
         <div className="mt-5 space-y-2.5">
           {question.options.map((option) => {
             const saving = busy && picked === option.id;
@@ -122,7 +125,7 @@ function Question({
                   saving && 'border-brand bg-brand-50 disabled:opacity-100',
                 )}
               >
-                {option.text}
+                <span className="min-w-0"><MathText text={option.text} /></span>
                 {saving && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand" aria-hidden />}
               </button>
             );
@@ -191,8 +194,7 @@ function Results({ number, result }: { number: number; result: DailyResult }) {
           <p className="relative mt-3 text-sm text-white/80">Your score is being checked before it goes on the leaderboard.</p>
         ) : (
           <p className="relative mx-auto mt-4 inline-block rounded-full bg-white/10 px-4 py-1.5 font-semibold">
-            {result.ranked ? `You're #${result.rank} today` : `That would be #${result.rank} today`}
-            {result.players > 1 && result.aheadPercent > 0 ? `, ahead of ${result.aheadPercent}% of players` : ''}
+            {result.ranked ? "You're" : 'That would be'} #{result.rank} of {result.players} today
           </p>
         )}
       </section>
@@ -229,14 +231,14 @@ function Results({ number, result }: { number: number; result: DailyResult }) {
                   ) : (
                     <X className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-label="Wrong" />
                   )}
-                  {question.text}
+                  <span className="min-w-0 whitespace-pre-line"><MathText text={question.text} /></span>
                 </p>
                 {!correct && (
-                  <p className="mt-2 text-sm text-red-700">{yours ? `You chose: ${yours.text}` : 'Time ran out.'}</p>
+                  <p className="mt-2 text-sm text-red-700">{yours ? <>You chose: <MathText text={yours.text} /></> : 'Time ran out.'}</p>
                 )}
-                <p className="mt-1 text-sm font-medium text-emerald-700">Answer: {right?.text}</p>
-                {question.explanation && <p className="mt-2 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-sm leading-6 text-gray-600">{question.explanation}</p>}
-                <ReportQuestion kind="daily" questionId={question.id} />
+                <p className="mt-1 text-sm font-medium text-emerald-700">Answer: <MathText text={right?.text ?? ''} /></p>
+                {question.explanation && <p className="mt-2 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-sm leading-6 text-gray-600"><MathText text={question.explanation} /></p>}
+                <ReportQuestion kind={question.source} questionId={question.id} />
               </li>
             );
           })}
@@ -320,7 +322,7 @@ export default function DailyPlay() {
             <dl className="relative mt-6 grid grid-cols-3 gap-2">
               {[
                 [String(current.total), 'questions'],
-                ['~3', 'minutes'],
+                [String(current.minutes), 'minutes max'],
                 ['1', 'try'],
               ].map(([value, label]) => (
                 <div key={label} className="rounded-2xl bg-white/10 px-3 py-3">
@@ -330,7 +332,7 @@ export default function DailyPlay() {
               ))}
             </dl>
             <p className="relative mt-4 text-sm leading-6 text-white/75">
-              English, Maths and History. You only get one attempt, so make it count.
+              {listed(current.subjects)}. You only get one attempt, so make it count.
             </p>
             <Button
               className="relative mt-6 h-14 w-full rounded-2xl bg-accent2-400 text-base font-semibold text-brand-700 hover:bg-accent2-300"
