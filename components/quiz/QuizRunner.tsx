@@ -791,7 +791,7 @@ export default function QuizRunner({ view }: { view: QuizInProgressView }) {
       )}
 
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto grid max-w-6xl gap-4 p-3 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-4 p-3 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
           <section aria-label="Question" className="rounded-3xl border border-gray-200/80 bg-white p-5 dark:border-border dark:bg-card sm:p-7">
             <p className="flex items-baseline gap-1.5 text-gray-500 dark:text-muted-foreground">
               <span className="text-sm">Question</span>
