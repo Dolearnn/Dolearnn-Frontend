@@ -426,6 +426,7 @@ export default async function Home() {
               <li><a href={FORMS.schoolPilot} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white">For schools</a></li>
               <li><a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white">WhatsApp</a></li>
               <li><a href={FORMS.suggestion} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white">Send a suggestion</a></li>
+              <li><Link href="/status" className="inline-flex min-h-10 items-center hover:text-white">Site status</Link></li>
             </ul>
           </nav>
         </div>

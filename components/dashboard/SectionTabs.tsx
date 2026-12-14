@@ -28,6 +28,7 @@ export const ADMIN_TABS = {
     { href: '/admin/insights/impact', label: 'Impact' },
     { href: '/admin/insights/reports', label: 'Monthly report' },
     { href: '/admin/insights/ai', label: 'AI spending' },
+    { href: '/admin/insights/health', label: 'Site health' },
   ],
 } satisfies Record<string, Tab[]>;
 

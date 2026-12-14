@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import type { Trouble } from '@/lib/api/busy';
@@ -47,7 +48,10 @@ export function BusyPage({ kind, trying, seconds, onRetry }: Props) {
         {trying ? 'One moment' : `Trying again in ${seconds}s`}
       </p>
       <p className="mt-5 border-t border-white/15 pt-4 text-sm leading-5 text-white/70">
-        Any quiz answers you already gave are saved on this device.
+        Any quiz answers you already gave are saved on this device.{' '}
+        <Link href="/status" className="whitespace-nowrap font-medium text-white underline underline-offset-4">
+          See the site status
+        </Link>
       </p>
     </FriendlyPage>
   );

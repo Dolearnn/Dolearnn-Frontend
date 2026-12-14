@@ -8,7 +8,7 @@ import { spread, troubleOf, type Trouble } from '@/lib/api/busy';
 
 // An open quiz keeps working without the server and says so itself. The rest
 // are readable without any data.
-const LEAVE_ALONE = /^\/($|login|register|forgot-password|reset-password|change-password|unsubscribe)|^\/student\/practice\/attempt\//;
+const LEAVE_ALONE = /^\/($|login|register|forgot-password|reset-password|change-password|unsubscribe|status)|^\/student\/practice\/attempt\//;
 const WAITS = [5, 10, 20, 30];
 
 const onScreen = (query: Query) => query.getObserversCount() > 0;
