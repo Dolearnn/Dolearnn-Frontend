@@ -1,4 +1,5 @@
 import { API_URL } from '@/lib/api/config';
+import { reach } from '@/lib/api/reach';
 
 /*
  * One call per page. Each component still asks for its own data by path; the
@@ -80,7 +81,7 @@ async function send(call: NonNullable<typeof gathering>) {
   try {
     // Plain text with the token inside, so the browser does not make a second
     // trip to ask permission first. The server explains this in full.
-    const response = await fetch(`${API_URL}/page-data`, {
+    const response = await reach(`${API_URL}/page-data`, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({

@@ -2,7 +2,9 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import BusyGate from '@/components/providers/BusyGate';
 import { Toaster } from '@/components/ui/toaster';
+import { refusedAsBusy, spread, troubleOf } from '@/lib/api/busy';
 import { rememberSignupSource } from '@/lib/signup-source';
 
 export default function AppProviders({
@@ -18,9 +20,12 @@ export default function AppProviders({
             staleTime: 30_000,
             refetchOnWindowFocus: false,
             retry: 1,
+            retryDelay: (_count, error) => (troubleOf(error) ? spread(2000) : 1000),
           },
           mutations: {
-            retry: 0,
+            // A sign-in or a save turned away in a rush waits its turn and goes again.
+            retry: (count, error) => count < 2 && refusedAsBusy(error),
+            retryDelay: (count) => spread(4000 * (count + 1)),
           },
         },
       }),
@@ -31,7 +36,7 @@ export default function AppProviders({
 
   return (
     <QueryClientProvider client={queryClient}>
-      {children}
+      <BusyGate>{children}</BusyGate>
       <Toaster />
     </QueryClientProvider>
   );

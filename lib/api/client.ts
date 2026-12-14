@@ -1,6 +1,7 @@
 import { clearAuthSession, getAuthToken } from '@/lib/api/auth-storage';
 import { API_URL } from '@/lib/api/config';
 import { loadPart } from '@/lib/api/page-data';
+import { reach } from '@/lib/api/reach';
 
 export class ApiError extends Error {
   status: number;
@@ -20,6 +21,8 @@ export class ApiError extends Error {
 // normal errors and must not sign anyone out.
 const EXPIRED_SESSION = /invalid or expired token/i;
 let signingOut = false;
+// For an answer from the hosting itself, which carries no message of ours.
+const BUSY = 'DoLearnn is very busy right now. Please try again in a moment.';
 
 /** Clears the stored session and leaves for the home page (once). */
 function endExpiredSession() {
@@ -53,7 +56,7 @@ export async function apiFetch<T>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await reach(`${API_URL}${path}`, {
     ...options,
     headers,
   });
@@ -69,7 +72,7 @@ export async function apiFetch<T>(
 /** The data of a good answer; a failed one is thrown as an ApiError. */
 function readAnswer<T>(status: number, data: any, token: string | null): T {
   if (status < 200 || status >= 300) {
-    const message: string = data?.message ?? data?.error ?? 'Something went wrong';
+    const message: string = data?.message ?? data?.error ?? (status >= 502 ? BUSY : 'Something went wrong');
     // Signed in, but the server no longer accepts the token: sign out.
     if (status === 401 && token && EXPIRED_SESSION.test(message)) {
       endExpiredSession();
