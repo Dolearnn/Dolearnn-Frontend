@@ -9,11 +9,15 @@ import { getOffering, type FormulaView, type Loose } from '@/lib/api/admissions'
 import { AggregateCalculator, CheckEligibilityButton, CutoffChart, CutoffTable, RequirementDetails, ShortlistButton, toSeries } from '@/components/admissions/data-views';
 import { ButtonLink, Card, DemoBanner, DemoTag, ErrorState, LoadingCards, SectionTitle, Select } from '@/components/admissions/ui';
 import { errorMessage } from '@/lib/admissions';
+import { useLaunch } from '@/components/admissions/launch';
 
 export default function ProgrammePage() {
   const { id } = useParams<{ id: string }>();
   const query = useQuery({ queryKey: ['adm', 'offering', id], queryFn: () => getOffering(id) });
   const [sessionId, setSessionId] = useState('');
+  const launch = useLaunch();
+  const tools = launch.can('tools');
+  const account = launch.can('account');
   const offering = query.data;
   const requirement = useMemo(() => {
     if (!offering?.requirements?.length) return null;
@@ -47,8 +51,8 @@ export default function ProgrammePage() {
           {offering.faculty && <span>· {offering.faculty}</span>}
         </p>
         <div className="grid gap-2 pt-1 sm:flex">
-          <CheckEligibilityButton offeringId={offering.id} />
-          <ShortlistButton offeringId={offering.id} shortlisted={offering.shortlisted} onChange={() => query.refetch()} />
+          {account && <CheckEligibilityButton offeringId={offering.id} />}
+          {account && <ShortlistButton offeringId={offering.id} shortlisted={offering.shortlisted} onChange={() => query.refetch()} />}
           <ButtonLink href={`/admissions/courses/${offering.course.slug}`} variant="small">
             Compare this course elsewhere
           </ButtonLink>
@@ -57,7 +61,7 @@ export default function ProgrammePage() {
 
       {offering.institution.isDemo && <DemoBanner />}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className={tools ? 'grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]' : 'max-w-3xl'}>
         <Card>
           <SectionTitle
             title="Entry requirements"
@@ -76,6 +80,7 @@ export default function ProgrammePage() {
           <RequirementDetails requirement={requirement} />
         </Card>
 
+        {tools && (
         <div className="space-y-4">
           <Card>
             <SectionTitle title="Past cut-off marks" description="What was needed in earlier sessions. Future cut-offs can be higher or lower." />
@@ -95,6 +100,7 @@ export default function ProgrammePage() {
             <AggregateCalculator formulas={offering.formulas as FormulaView[]} />
           </Card>
         </div>
+        )}
       </div>
     </div>
   );

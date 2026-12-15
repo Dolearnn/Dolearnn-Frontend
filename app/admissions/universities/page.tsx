@@ -9,6 +9,7 @@ import { getMeta, listInstitutions } from '@/lib/api/admissions';
 import { InstitutionCard } from '@/components/admissions/data-views';
 import { Button, ButtonLink, EmptyState, ErrorState, Input, ListGroup, LoadingCards, PageTitle, Select } from '@/components/admissions/ui';
 import { errorMessage, institutionTypeLabel, ownershipLabel } from '@/lib/admissions';
+import { useLaunch } from '@/components/admissions/launch';
 
 export default function UniversitiesPage() {
   return (
@@ -20,6 +21,7 @@ export default function UniversitiesPage() {
 
 function Universities() {
   const params = useSearchParams();
+  const launch = useLaunch();
   const [q, setQ] = useState(params.get('q') ?? '');
   const [debounced, setDebounced] = useState(q);
   const [type, setType] = useState(params.get('type') ?? '');
@@ -51,9 +53,11 @@ function Universities() {
         title="Explore universities"
         description="Universities, polytechnics and colleges with their courses, requirements and past cut-offs."
         action={
-          <ButtonLink href="/admissions/compare" variant="small">
-            <GitCompare className="h-4 w-4" aria-hidden /> Compare institutions
-          </ButtonLink>
+          launch.can('tools') ? (
+            <ButtonLink href="/admissions/compare" variant="small">
+              <GitCompare className="h-4 w-4" aria-hidden /> Compare institutions
+            </ButtonLink>
+          ) : undefined
         }
       />
 

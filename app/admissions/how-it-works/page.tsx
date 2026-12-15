@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { WhenOpen } from '@/components/admissions/launch';
 import { BadgeCheck, ClipboardCheck, MessagesSquare, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 
 export const metadata = { title: 'How it works' };
@@ -78,9 +79,11 @@ export default function HowItWorksPage() {
       </section>
 
       <div className="grid gap-2 sm:flex">
-        <Link href="/admissions/dashboard/profile" className="inline-flex h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-600">
-          Add my results
-        </Link>
+        <WhenOpen feature="account">
+          <Link href="/admissions/dashboard/profile" className="inline-flex h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-600">
+            Add my results
+          </Link>
+        </WhenOpen>
         <Link href="/admissions/universities" className="inline-flex h-11 items-center justify-center rounded-xl border border-gray-300 bg-white px-5 text-sm font-semibold text-gray-800 hover:bg-gray-50 dark:border-border dark:bg-card dark:text-foreground">
           Explore institutions
         </Link>

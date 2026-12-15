@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { signInHref } from '@/lib/admissions';
+import { useLaunch } from '@/components/admissions/launch';
 
 type Sort = 'name' | 'utme' | 'benchmark';
 
@@ -24,6 +25,8 @@ export default function CoursePage() {
   const query = useQuery({ queryKey: ['adm', 'course', slug], queryFn: () => getCourse(slug) });
   const [ownership, setOwnership] = useState('');
   const [sort, setSort] = useState<Sort>('name');
+  const launch = useLaunch();
+  const tools = launch.can('tools');
   const save = useMutation({
     mutationFn: () => (query.data?.saved ? unsaveCourse(query.data.id) : saveCourse(query.data!.id)),
     onSuccess: () => query.refetch(),
@@ -53,7 +56,7 @@ export default function CoursePage() {
         title={course.name}
         description={course.description ?? undefined}
         action={
-          <Button variant="secondary" loading={save.isPending} onClick={() => (user ? save.mutate() : router.push(signInHref(window.location.pathname)))} aria-pressed={Boolean(course.saved)}>
+          !launch.can('account') ? undefined : <Button variant="secondary" loading={save.isPending} onClick={() => (user ? save.mutate() : router.push(signInHref(window.location.pathname)))} aria-pressed={Boolean(course.saved)}>
             {course.saved ? <BookmarkCheck className="h-4 w-4" aria-hidden /> : <Bookmark className="h-4 w-4" aria-hidden />}
             {course.saved ? 'Saved' : 'Save course'}
           </Button>
@@ -83,7 +86,7 @@ export default function CoursePage() {
             <Select aria-label="Sort" className="h-11" value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
               <option value="name">By name</option>
               <option value="utme">Lowest UTME minimum</option>
-              <option value="benchmark">Lowest past cut-off</option>
+              {tools && <option value="benchmark">Lowest past cut-off</option>}
             </Select>
           </div>
         </div>
@@ -100,16 +103,16 @@ export default function CoursePage() {
                 <p className="text-xs text-gray-500">
                   {label(ownershipLabel, offering.institution.ownership)} · {offering.institution.state}
                 </p>
-                <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                <div className={cn('mt-3 grid gap-2 text-sm', tools ? 'grid-cols-2' : 'grid-cols-1')}>
                   <div className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
                     <p className="text-xs text-gray-500">UTME minimum</p>
                     <p className="font-display text-lg font-semibold tabular-nums">{offering.requirement?.minUtmeScore ?? '—'}</p>
                   </div>
-                  <div className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
+                  {tools && <div className="rounded-xl bg-gray-50 p-2.5 dark:bg-muted/40">
                     <p className="text-xs text-gray-500">Latest cut-off</p>
                     <p className="font-display text-lg font-semibold tabular-nums">{offering.latestBenchmark ? score(offering.latestBenchmark.value, offering.latestBenchmark.maxScore) : '—'}</p>
                     {offering.latestBenchmark && <p className="text-xs text-gray-500">{offering.latestBenchmark.session.name}</p>}
-                  </div>
+                  </div>}
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {offering.requirement && <VerificationBadge status={offering.requirement.verification} />}
@@ -128,7 +131,7 @@ export default function CoursePage() {
                 <th className="py-2 pr-3 font-semibold">UTME minimum</th>
                 <th className="py-2 pr-3 font-semibold">UTME subjects</th>
                 <th className="py-2 pr-3 font-semibold">Post-UTME</th>
-                <th className="py-2 pr-3 font-semibold">Latest cut-off</th>
+                {tools && <th className="py-2 pr-3 font-semibold">Latest cut-off</th>}
                 <th className="py-2 font-semibold">Data</th>
               </tr>
             </thead>
@@ -150,7 +153,7 @@ export default function CoursePage() {
                       : 'Not recorded'}
                   </td>
                   <td className="py-3 pr-3 text-xs">{offering.requirement ? (offering.requirement.postUtmeRequired ? `Yes${offering.requirement.postUtmeMinScore ? `, ${offering.requirement.postUtmeMinScore}+` : ''}` : 'Not listed') : '—'}</td>
-                  <td className="py-3 pr-3">
+                  {tools && <td className="py-3 pr-3">
                     {offering.latestBenchmark ? (
                       <>
                         <span className="font-display text-base font-semibold tabular-nums">{score(offering.latestBenchmark.value, offering.latestBenchmark.maxScore)}</span>
@@ -159,7 +162,7 @@ export default function CoursePage() {
                     ) : (
                       '—'
                     )}
-                  </td>
+                  </td>}
                   <td className="py-3">
                     <div className="flex flex-col items-start gap-1">
                       {offering.requirement ? <VerificationBadge status={offering.requirement.verification} /> : <span className="text-xs text-gray-500">No requirements</span>}
@@ -174,7 +177,7 @@ export default function CoursePage() {
         </div>
         {rows.length === 0 && <p className="text-sm text-gray-500">No institutions match this filter.</p>}
       </Card>
-      <Notice tone="info">Cut-offs are from past sessions and can change. A score above a past cut-off does not guarantee admission.</Notice>
+      {tools && <Notice tone="info">Cut-offs are from past sessions and can change. A score above a past cut-off does not guarantee admission.</Notice>}
     </div>
   );
 }

@@ -8,9 +8,11 @@ import { InstitutionCoursePicker, type PickerValue } from '@/components/admissio
 import { CheckEligibilityButton, RequirementDetails } from '@/components/admissions/data-views';
 import { Card, DemoBanner, ErrorState, LoadingCards, Notice, PageTitle, SectionTitle } from '@/components/admissions/ui';
 import { errorMessage } from '@/lib/admissions';
+import { useLaunch } from '@/components/admissions/launch';
 
 export default function RequirementsPage() {
   const [picked, setPicked] = useState<PickerValue | null>(null);
+  const launch = useLaunch();
   const offering = useQuery({ queryKey: ['adm', 'offering', picked?.offeringId], queryFn: () => getOffering(picked!.offeringId), enabled: Boolean(picked?.offeringId) });
   const requirement: Loose | null = offering.data?.requirements?.[0] ?? null;
 
@@ -38,14 +40,16 @@ export default function RequirementsPage() {
                 title={`${offering.data.course.name}`}
                 description={
                   <Link href={`/admissions/programmes/${offering.data.id}`} className="text-brand hover:underline dark:text-accent2-300">
-                    {offering.data.institution.name} · see cut-offs and the calculator
+                    {offering.data.institution.name} · {launch.can('tools') ? 'see cut-offs and the calculator' : 'open the course page'}
                   </Link>
                 }
               />
               <RequirementDetails requirement={requirement} />
-              <div className="mt-5">
-                <CheckEligibilityButton offeringId={offering.data.id} block />
-              </div>
+              {launch.can('account') && (
+                <div className="mt-5">
+                  <CheckEligibilityButton offeringId={offering.data.id} block />
+                </div>
+              )}
             </Card>
           </div>
         )

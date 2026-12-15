@@ -30,12 +30,67 @@ export default function ManageSettingsPage() {
   const canData = useCan('data.read');
   return (
     <div className="space-y-8">
-      <PageTitle title="Settings" description="Consultation rules, analyst limits, staff access and reference data." />
+      <PageTitle title="Settings" description="Opening to learners, consultation rules, analyst limits, staff access and reference data." />
+      <LaunchStageCard />
       <SettingsForm />
       {canStaff && <Staff />}
       {canData && <Sessions />}
       {canData && <Subjects />}
     </div>
+  );
+}
+
+const stages = [
+  { value: 'CLOSED', title: 'Coming soon', body: 'Learners see only the coming-soon page with the "Tell me when it opens" form.' },
+  { value: 'DIRECTORY', title: 'Step A: requirements', body: 'Universities, courses, course requirements and JAMB subjects. Cut-offs, the calculator, accounts and advisers stay closed.' },
+  { value: 'OPEN', title: 'Step B: fully open', body: 'Everything, including cut-offs, the calculator, eligibility checks and recommendations. Advisers appear only once one is approved.' },
+] as const;
+
+function LaunchStageCard() {
+  const canEdit = useCan('settings.manage');
+  const query = useQuery({ queryKey: ['adm', 'manage', 'settings'], queryFn: manage.settings });
+  const [stage, setStage] = useState<string>('');
+  useEffect(() => {
+    if (query.data) setStage(query.data.launchStage ?? 'CLOSED');
+  }, [query.data]);
+  const save = useAdmAction(() => manage.saveSettings({ launchStage: stage }), 'Opening stage saved. Learners see it within a minute.');
+  const current = query.data?.launchStage ?? 'CLOSED';
+
+  return (
+    <Card>
+      <SectionTitle title="Opening to learners" description="What learners can open. Staff always see everything. Add ?as=learner to any admissions address to see it as a learner does." />
+      <fieldset className="grid gap-2 sm:grid-cols-3" disabled={!canEdit || query.isLoading}>
+        <legend className="sr-only">Opening stage</legend>
+        {stages.map((option) => (
+          <label
+            key={option.value}
+            className={`flex cursor-pointer flex-col gap-1 rounded-2xl border p-3.5 text-left transition-colors ${stage === option.value ? 'border-brand bg-brand/[0.04] dark:border-accent2-400 dark:bg-muted' : 'border-gray-200 hover:border-gray-300 dark:border-border'}`}
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-gray-950 dark:text-foreground">
+              <input type="radio" name="launch-stage" value={option.value} checked={stage === option.value} onChange={() => setStage(option.value)} className="h-4 w-4 accent-brand" />
+              {option.title}
+              {current === option.value && <StatusPill tone="green">Live</StatusPill>}
+            </span>
+            <span className="text-xs leading-relaxed text-gray-600 dark:text-muted-foreground">{option.body}</span>
+          </label>
+        ))}
+      </fieldset>
+      {canEdit ? (
+        <Button
+          className="mt-4 w-full sm:w-auto"
+          disabled={!stage || stage === current}
+          loading={save.isPending}
+          onClick={() => {
+            const chosen = stages.find((option) => option.value === stage);
+            if (chosen && window.confirm(`Change what learners see to "${chosen.title}"?`)) save.mutate(undefined);
+          }}
+        >
+          Save opening stage
+        </Button>
+      ) : (
+        <p className="mt-3 text-xs text-gray-500">Only an admissions super admin can change this.</p>
+      )}
+    </Card>
   );
 }
 

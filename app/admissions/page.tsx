@@ -6,19 +6,25 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, BookOpen, Building2, Calculator, ClipboardCheck, GraduationCap, LineChart, MessagesSquare, Search, Sparkles } from 'lucide-react';
 import { getMeta, listAnnouncements, quickSearch } from '@/lib/api/admissions';
 import { useAdmissionsUser } from '@/components/admissions/auth';
+import { useLaunch, type Feature } from '@/components/admissions/launch';
+import { NotifyForm } from '@/components/admissions/NotifyForm';
 import { ButtonLink, DemoTag, Hero, ListGroup, ListRow, SectionTitle, VerificationBadge, cardClass } from '@/components/admissions/ui';
 import { announcementKindLabel, formatDate, label, registerHref, verificationHelp } from '@/lib/admissions';
 import { cn } from '@/lib/utils';
 
-const actions = [
-  { href: '/admissions/dashboard/eligibility', icon: ClipboardCheck, title: 'Check eligibility', body: 'Compare your UTME and O\'Level results with a course\'s published requirements.' },
-  { href: '/admissions/cut-off-marks', icon: Calculator, title: 'Calculate your aggregate', body: 'Apply an institution\'s screening formula to your scores, step by step.' },
-  { href: '/admissions/dashboard/recommendations', icon: Sparkles, title: 'Get recommendations', body: 'See where your results are competitive, a reach, or a sensible alternative.' },
-  { href: '/admissions/consult', icon: MessagesSquare, title: 'Talk to an adviser', body: 'Book a one-to-one session with an approved admissions consultant.' },
+const actions: Array<{ href: string; icon: typeof Calculator; title: string; body: string; feature: Feature }> = [
+  { href: '/admissions/dashboard/eligibility', icon: ClipboardCheck, title: 'Check eligibility', body: 'Compare your UTME and O\'Level results with a course\'s published requirements.', feature: 'account' },
+  { href: '/admissions/cut-off-marks', icon: Calculator, title: 'Calculate your aggregate', body: 'Apply an institution\'s screening formula to your scores, step by step.', feature: 'tools' },
+  { href: '/admissions/dashboard/recommendations', icon: Sparkles, title: 'Get recommendations', body: 'See where your results are competitive, a reach, or a sensible alternative.', feature: 'account' },
+  { href: '/admissions/consult', icon: MessagesSquare, title: 'Talk to an adviser', body: 'Book a one-to-one session with an approved admissions consultant.', feature: 'advisers' },
 ];
 
 export default function AdmissionsHome() {
   const { user } = useAdmissionsUser();
+  const launch = useLaunch();
+  // Step A: requirements only. Accounts, cut-offs, the calculator and advisers open later.
+  const stepA = !launch.can('tools');
+  const openActions = actions.filter((action) => launch.can(action.feature));
   const { data: meta } = useQuery({ queryKey: ['adm', 'meta'], queryFn: getMeta, staleTime: 10 * 60_000 });
   const { data: announcements } = useQuery({ queryKey: ['adm', 'announcements', 'home'], queryFn: () => listAnnouncements({ pageSize: 4 }) });
 
@@ -32,12 +38,14 @@ export default function AdmissionsHome() {
               Know where your results can take you
             </h1>
             <p className="mt-2.5 max-w-lg text-[14px] leading-relaxed text-white/75 [text-wrap:pretty] sm:text-[15px]">
-              Requirements, past cut-off marks and aggregate formulas for Nigerian institutions, with the source of every number. No guesses, no admission &ldquo;chances&rdquo;.
+              {stepA
+                ? 'Course requirements and JAMB subject combinations for Nigerian universities, with the source of every rule. No guesses, no admission “chances”.'
+                : <>Requirements, past cut-off marks and aggregate formulas for Nigerian institutions, with the source of every number. No guesses, no admission &ldquo;chances&rdquo;.</>}
             </p>
             <HeroSearch />
             <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-              <Link href={user ? '/admissions/dashboard' : registerHref('/admissions/dashboard/profile')} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-accent2-400 px-4 text-sm font-semibold text-brand transition-[background-color,transform] duration-150 hover:bg-accent2-300 active:scale-[0.97]">
-                {user ? 'Open my admissions' : 'Get started free'} <ArrowRight className="h-4 w-4" aria-hidden />
+              <Link href={stepA ? '/admissions/requirements' : user ? '/admissions/dashboard' : registerHref('/admissions/dashboard/profile')} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-accent2-400 px-4 text-sm font-semibold text-brand transition-[background-color,transform] duration-150 hover:bg-accent2-300 active:scale-[0.97]">
+                {stepA ? 'Check course requirements' : user ? 'Open my admissions' : 'Get started free'} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
               <Link href="/admissions/how-it-works" className="inline-flex min-h-[44px] items-center justify-center text-sm font-medium text-white/80 underline-offset-4 hover:text-white hover:underline">
                 How it works
@@ -63,23 +71,41 @@ export default function AdmissionsHome() {
         </div>
       </Hero>
 
-      <section>
-        <SectionTitle title="What you can do" />
-        <ListGroup columns={2}>
-          {actions.map((action) => (
-            <ListRow key={action.href} href={action.href} icon={action.icon} title={action.title} description={action.body} />
-          ))}
-        </ListGroup>
-      </section>
+      {openActions.length > 0 && (
+        <section>
+          <SectionTitle title="What you can do" />
+          <ListGroup columns={2}>
+            {openActions.map((action) => (
+              <ListRow key={action.href} href={action.href} icon={action.icon} title={action.title} description={action.body} />
+            ))}
+          </ListGroup>
+        </section>
+      )}
+
+      {stepA && (
+        <section className={cn(cardClass, 'grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-10')}>
+          <div>
+            <h2 className="font-display text-lg font-semibold text-gray-950 dark:text-foreground">More is coming</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-gray-600 [text-wrap:pretty] dark:text-muted-foreground">
+              Past cut-off marks, an aggregate calculator, eligibility checks and approved admission advisers open next. Leave your WhatsApp number and we will tell you when they do.
+            </p>
+          </div>
+          <NotifyForm />
+        </section>
+      )}
 
       <section>
         <SectionTitle title="Explore" />
         <ListGroup columns={3}>
           {[
-            { href: '/admissions/universities', icon: Building2, title: 'Universities', body: 'Profiles, faculties, courses and fees.' },
-            { href: '/admissions/courses', icon: BookOpen, title: 'Courses', body: 'Compare one course across institutions.' },
-            { href: '/admissions/cut-off-marks', icon: LineChart, title: 'Cut-off marks', body: 'Past cut-offs as charts and tables.' },
-          ].map((item) => (
+            { href: '/admissions/universities', icon: Building2, title: 'Universities', body: 'Profiles, faculties, courses and fees.', feature: 'directory' as Feature },
+            { href: '/admissions/courses', icon: BookOpen, title: 'Courses', body: 'Compare one course across institutions.', feature: 'directory' as Feature },
+            { href: '/admissions/requirements', icon: ClipboardCheck, title: 'Requirements', body: 'JAMB subjects and O\'Level grades for a course.', feature: 'directory' as Feature },
+            { href: '/admissions/cut-off-marks', icon: LineChart, title: 'Cut-off marks', body: 'Past cut-offs as charts and tables.', feature: 'tools' as Feature },
+          ]
+            // Requirements stands in for cut-off marks until cut-offs open.
+            .filter((item) => launch.can(item.feature) && (stepA || !item.href.endsWith('/requirements')))
+            .map((item) => (
             <ListRow key={item.href} href={item.href} icon={item.icon} title={item.title} description={item.body} />
           ))}
         </ListGroup>
@@ -125,6 +151,7 @@ export default function AdmissionsHome() {
         </section>
       )}
 
+      {launch.can('advisers') && (
       <section className={cn(cardClass, 'flex flex-col gap-4 bg-brand-50/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:bg-card')}>
         <div className="flex gap-3">
           <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white text-brand shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:bg-muted dark:text-accent2-300">
@@ -139,6 +166,7 @@ export default function AdmissionsHome() {
           Find an adviser
         </ButtonLink>
       </section>
+      )}
     </div>
   );
 }

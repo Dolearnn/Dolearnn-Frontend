@@ -6,16 +6,17 @@ import { usePathname } from 'next/navigation';
 import { LayoutDashboard, Menu, Settings2, X } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { useAdmissionsUser, useCapabilities } from '@/components/admissions/auth';
+import { useLaunch, type Feature } from '@/components/admissions/launch';
 import { registerHref, signInHref } from '@/lib/admissions';
 import { cn } from '@/lib/utils';
 
-const links = [
-  { href: '/admissions/universities', label: 'Universities' },
-  { href: '/admissions/courses', label: 'Courses' },
-  { href: '/admissions/requirements', label: 'Requirements' },
-  { href: '/admissions/cut-off-marks', label: 'Cut-off marks' },
-  { href: '/admissions/consult', label: 'Advisers' },
-  { href: '/admissions/how-it-works', label: 'How it works', wide: true },
+const allLinks: Array<{ href: string; label: string; feature: Feature; wide?: boolean }> = [
+  { href: '/admissions/universities', label: 'Universities', feature: 'directory' },
+  { href: '/admissions/courses', label: 'Courses', feature: 'directory' },
+  { href: '/admissions/requirements', label: 'Requirements', feature: 'directory' },
+  { href: '/admissions/cut-off-marks', label: 'Cut-off marks', feature: 'tools' },
+  { href: '/admissions/consult', label: 'Advisers', feature: 'advisers' },
+  { href: '/admissions/how-it-works', label: 'How it works', feature: 'directory', wide: true },
 ];
 
 function normalise(pathname: string) {
@@ -27,6 +28,10 @@ export function AdmissionsHeader() {
   const { ready, user } = useAdmissionsUser();
   const { data: caps } = useCapabilities();
   const [open, setOpen] = useState(false);
+  const launch = useLaunch();
+  const links = allLinks.filter((link) => launch.can(link.feature));
+  // Before accounts open (step A), learners get "Tell me when it opens" instead of sign-in.
+  const accounts = launch.can('account');
   const isStaff = Boolean(caps?.staffRole);
   const isConsultant = caps?.consultant?.status === 'APPROVED' || caps?.consultant?.status === 'PENDING';
 
@@ -55,7 +60,7 @@ export function AdmissionsHeader() {
               href={link.href}
               className={cn(
                 'whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13.5px] font-medium transition-colors',
-                'wide' in link && link.wide && 'hidden xl:block',
+                link.wide && 'hidden xl:block',
                 active(link.href) ? 'bg-gray-100 text-brand dark:bg-muted dark:text-accent2-300' : 'text-gray-600 hover:text-brand dark:text-muted-foreground dark:hover:text-foreground',
               )}
             >
@@ -65,7 +70,11 @@ export function AdmissionsHeader() {
         </nav>
 
         <div className="hidden items-center gap-1.5 lg:flex">
-          {ready && user ? (
+          {!accounts ? (
+            <Link href="/admissions#notify" className="inline-flex h-9 items-center whitespace-nowrap rounded-[10px] bg-brand px-3.5 text-[13.5px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-brand-600 active:scale-[0.97]">
+              Tell me when it opens
+            </Link>
+          ) : ready && user ? (
             <>
               {isStaff && (
                 <Link href="/admissions/manage" className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[13.5px] font-medium text-gray-700 hover:bg-gray-100 hover:text-brand dark:text-foreground dark:hover:bg-muted">
@@ -111,7 +120,11 @@ export function AdmissionsHeader() {
             </Link>
           ))}
           <div className="mt-4 grid gap-2">
-            {ready && user ? (
+            {!accounts ? (
+              <Link href="/admissions#notify" className="flex h-11 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white">
+                Tell me when it opens
+              </Link>
+            ) : ready && user ? (
               <>
                 <Link href="/admissions/dashboard" className="flex h-11 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white">
                   My admissions
@@ -145,6 +158,7 @@ export function AdmissionsHeader() {
 }
 
 export function AdmissionsFooter() {
+  const launch = useLaunch();
   return (
     <footer className="mt-16 border-t print:hidden border-gray-200/80 bg-white dark:border-border dark:bg-background">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
@@ -165,16 +179,17 @@ export function AdmissionsFooter() {
           <ul className="mt-3 space-y-2 text-sm text-gray-600 dark:text-muted-foreground">
             <li><Link className="hover:text-brand" href="/admissions/universities">Universities</Link></li>
             <li><Link className="hover:text-brand" href="/admissions/courses">Courses</Link></li>
-            <li><Link className="hover:text-brand" href="/admissions/compare">Compare institutions</Link></li>
-            <li><Link className="hover:text-brand" href="/admissions/cut-off-marks">Cut-off marks</Link></li>
+            <li><Link className="hover:text-brand" href="/admissions/requirements">Requirements</Link></li>
+            {launch.can('tools') && <li><Link className="hover:text-brand" href="/admissions/compare">Compare institutions</Link></li>}
+            {launch.can('tools') && <li><Link className="hover:text-brand" href="/admissions/cut-off-marks">Cut-off marks</Link></li>}
           </ul>
         </div>
         <div>
           <p className="text-sm font-semibold text-gray-900 dark:text-foreground">DoLearnn</p>
           <ul className="mt-3 space-y-2 text-sm text-gray-600 dark:text-muted-foreground">
             <li><Link className="hover:text-brand" href="/admissions/how-it-works">How it works</Link></li>
-            <li><Link className="hover:text-brand" href="/admissions/consultant">Become a consultant</Link></li>
-            <li><Link className="hover:text-brand" href="/admissions/dashboard/support">Report wrong data</Link></li>
+            {launch.can('account') && <li><Link className="hover:text-brand" href="/admissions/consultant">Become a consultant</Link></li>}
+            {launch.can('account') && <li><Link className="hover:text-brand" href="/admissions/dashboard/support">Report wrong data</Link></li>}
             <li><Link className="hover:text-brand" href="/">JAMB practice on DoLearnn</Link></li>
           </ul>
         </div>

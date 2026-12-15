@@ -18,6 +18,7 @@ const manageNav = [
   { href: '/admissions/manage/consultants', label: 'Consultants', permission: 'consultants.manage' },
   { href: '/admissions/manage/bookings', label: 'Bookings', permission: 'bookings.manage' },
   { href: '/admissions/manage/students', label: 'Learners', permission: 'students.read' },
+  { href: '/admissions/manage/sign-ups', label: 'Sign-ups', permission: 'students.read' },
   { href: '/admissions/manage/tickets', label: 'Tickets', permission: 'tickets.manage' },
   { href: '/admissions/manage/settings', label: 'Settings', permission: 'analytics.read' },
   { href: '/admissions/manage/audit', label: 'Audit log', permission: 'audit.read' },

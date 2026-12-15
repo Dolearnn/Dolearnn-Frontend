@@ -206,6 +206,12 @@ export interface EligibilityReport {
 // ---------------------------------------------------------------------------
 
 export const getMeta = () => get<Meta>('/meta');
+
+/** What learners can open: CLOSED (coming soon), DIRECTORY (step A: requirements) or OPEN (step B). */
+export type LaunchStage = 'CLOSED' | 'DIRECTORY' | 'OPEN';
+export const getLaunch = () => get<{ stage: LaunchStage; advisers: boolean }>('/launch');
+export const joinWaitlist = (input: { firstName: string; whatsapp: string; course: string; school: string }) =>
+  send<{ ok: true; updated: boolean }>('POST', '/waitlist', input);
 export const quickSearch = (q: string) => get<{ institutions: Loose[]; courses: Loose[] }>(`/search${qs({ q })}`);
 export const listInstitutions = (params: Record<string, string | number | undefined>) =>
   get<Paged<InstitutionCard>>(`/institutions${qs(params)}`);
@@ -401,6 +407,9 @@ export const manage = {
 
   settings: () => get<Loose>('/manage/settings'),
   saveSettings: (input: Loose) => send<Loose>('PUT', '/manage/settings', input),
+  waitlist: (params: { q?: string; page?: number }) => get<Paged<Loose> & { all: number; topCourses: Array<{ name: string; count: number }>; topSchools: Array<{ name: string; count: number }> }>(`/manage/waitlist${qs({ ...params, pageSize: 50 })}`),
+  exportWaitlist: () => get<{ exportedAt: string; rows: Loose[] }>('/manage/waitlist/export'),
+  removeFromWaitlist: (id: string) => send<Loose>('DELETE', `/manage/waitlist/${id}`),
   staff: () => get<Loose>('/manage/staff'),
   grantStaff: (email: string, role: string) => send<Loose>('POST', '/manage/staff', { email, role }),
   revokeStaff: (userId: string) => send<Loose>('DELETE', `/manage/staff/${userId}`),

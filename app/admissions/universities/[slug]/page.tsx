@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { Card, DemoBanner, buttonStyles, cardClass, DemoTag, Detail, EmptyState, ErrorState, Input, LoadingCards, Notice, SectionTitle, SourceLine, Tabs, VerificationBadge } from '@/components/admissions/ui';
 import { announcementKindLabel, errorMessage, factKindLabel, formatDate, institutionTypeLabel, label, ownershipLabel } from '@/lib/admissions';
 import { naira } from '@/lib/money';
+import { useLaunch } from '@/components/admissions/launch';
 
 type Tab = 'overview' | 'courses' | 'admission' | 'more';
 
@@ -18,6 +19,8 @@ export default function InstitutionPage() {
   const { slug } = useParams<{ slug: string }>();
   const [tab, setTab] = useState<Tab>('overview');
   const query = useQuery({ queryKey: ['adm', 'institution', slug], queryFn: () => getInstitution(slug) });
+  const launch = useLaunch();
+  const tools = launch.can('tools');
 
   if (query.isLoading) return <LoadingCards count={3} />;
   if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />;
@@ -65,7 +68,7 @@ export default function InstitutionPage() {
           </div>
         </div>
         <div className="flex flex-none flex-wrap gap-2">
-          <SaveInstitutionButton compact institutionId={institution.id} saved={institution.saved} onChange={() => query.refetch()} />
+          {launch.can('account') && <SaveInstitutionButton compact institutionId={institution.id} saved={institution.saved} onChange={() => query.refetch()} />}
           {institution.admissionPortal && (
             <a href={institution.admissionPortal} target="_blank" rel="noopener noreferrer" className={buttonStyles.smallPrimary}>
               Admission portal <ExternalLink className="h-3.5 w-3.5" aria-hidden />
@@ -88,8 +91,8 @@ export default function InstitutionPage() {
       />
 
       {tab === 'overview' && <Overview institution={institution} />}
-      {tab === 'courses' && <Courses offerings={institution.offerings} currentSession={institution.currentSession?.name} />}
-      {tab === 'admission' && <Admission institution={institution} />}
+      {tab === 'courses' && <Courses offerings={institution.offerings} currentSession={institution.currentSession?.name} showCutoffs={tools} />}
+      {tab === 'admission' && <Admission institution={institution} showCutoffs={tools} />}
       {tab === 'more' && <More institution={institution} />}
     </div>
   );
@@ -150,7 +153,7 @@ function Overview({ institution }: { institution: Loose }) {
   );
 }
 
-function Courses({ offerings, currentSession }: { offerings: Loose[]; currentSession?: string }) {
+function Courses({ offerings, currentSession, showCutoffs }: { offerings: Loose[]; currentSession?: string; showCutoffs: boolean }) {
   const [q, setQ] = useState('');
   const shown = offerings.filter((offering) => offering.course.name.toLowerCase().includes(q.trim().toLowerCase()));
   if (!offerings.length) return <EmptyState title="No courses recorded yet">The data team has not added this institution&apos;s courses.</EmptyState>;
@@ -179,7 +182,7 @@ function Courses({ offerings, currentSession }: { offerings: Loose[]; currentSes
                   ) : (
                     <span className="text-gray-500">Requirements not recorded</span>
                   )}
-                  {offering.cutoffCount > 0 && <span className="text-gray-500">· {offering.cutoffCount} past cut-offs</span>}
+                  {showCutoffs && offering.cutoffCount > 0 && <span className="text-gray-500">· {offering.cutoffCount} past cut-offs</span>}
                 </span>
               </span>
               <ChevronRight className="mt-1 h-4 w-4 flex-none text-gray-300 transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -191,9 +194,11 @@ function Courses({ offerings, currentSession }: { offerings: Loose[]; currentSes
   );
 }
 
-function Admission({ institution }: { institution: Loose }) {
+function Admission({ institution, showCutoffs }: { institution: Loose; showCutoffs: boolean }) {
   return (
     <div className="space-y-4">
+      {showCutoffs && (
+      <>
       <Card>
         <SectionTitle title="General cut-off marks" description="The minimum UTME scores this institution has published. Course cut-offs are on each course's page." />
         <CutoffTable cutoffs={institution.institutionCutoffs} />
@@ -208,6 +213,8 @@ function Admission({ institution }: { institution: Loose }) {
         <SectionTitle title="Aggregate calculator" description="How this institution combines your scores for screening, if we have its formula." />
         <AggregateCalculator formulas={institution.formulas as FormulaView[]} />
       </Card>
+      </>
+      )}
       <Card>
         <SectionTitle title="Announcements" />
         {institution.announcements.length === 0 ? (
