@@ -7,9 +7,9 @@ type Props = { kind: Trouble; trying: boolean; seconds: number; onRetry: () => v
 
 const WORDS: Record<Trouble, { title: string; text: string; note: string }> = {
   busy: {
-    title: 'We’re very busy right now',
-    text: 'Lots of people are using DoLearnn at this moment. Keep this page open and it will load by itself.',
-    note: 'Very busy right now. Some of this page is still loading.',
+    title: 'We’re having trouble right now',
+    text: 'DoLearnn cannot reach your work at the moment. This usually passes by itself, so keep this page open and it will load when it can.',
+    note: 'Having trouble right now. Some of this page is still loading.',
   },
   unreachable: {
     title: 'We can’t reach DoLearnn',
