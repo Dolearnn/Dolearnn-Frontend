@@ -5,6 +5,7 @@ import AppProviders from '@/components/providers/AppProviders';
 import { ThemeProvider } from '@/components/theme-provider';
 import MessageTap from '@/components/providers/MessageTap';
 import RegisterServiceWorker from '@/components/providers/RegisterServiceWorker';
+import SiteNotice from '@/components/SiteNotice';
 import { API_URL } from '@/lib/api/config';
 
 
@@ -68,6 +69,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <SiteNotice />
           <AppProviders>{children}</AppProviders>
           <RegisterServiceWorker />
           <MessageTap />

@@ -2,6 +2,7 @@ import { clearAuthSession, getAuthToken } from '@/lib/api/auth-storage';
 import { API_URL } from '@/lib/api/config';
 import { loadPart } from '@/lib/api/page-data';
 import { reach } from '@/lib/api/reach';
+import { noteFine, noteTrouble } from '@/lib/api/trouble-signal';
 
 export class ApiError extends Error {
   status: number;
@@ -73,6 +74,8 @@ export async function apiFetch<T>(
 function readAnswer<T>(status: number, data: any, token: string | null): T {
   if (status < 200 || status >= 300) {
     const message: string = data?.message ?? data?.error ?? (status >= 502 ? BUSY : 'Something went wrong');
+    // The site itself is in trouble, not just this one request.
+    if (status >= 502) noteTrouble();
     // Signed in, but the server no longer accepts the token: sign out.
     if (status === 401 && token && EXPIRED_SESSION.test(message)) {
       endExpiredSession();
@@ -80,5 +83,6 @@ function readAnswer<T>(status: number, data: any, token: string | null): T {
     throw new ApiError(status, message, typeof data?.code === 'string' ? data.code : undefined);
   }
 
+  noteFine();
   return data as T;
 }
