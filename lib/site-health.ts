@@ -32,6 +32,22 @@ export async function checkServer(waitMs: number): Promise<ServerState> {
   }
 }
 
+/**
+ * Whether the server answers at all. The server replies to this without
+ * touching its database, so asking every minute costs the database nothing
+ * and lets Neon's compute fall asleep between real visitors.
+ */
+export async function checkServerAlive(waitMs: number): Promise<boolean> {
+  try {
+    const response = await fetch(`${API_URL}/health`, { cache: 'no-store', signal: AbortSignal.timeout(waitMs) });
+    const body = await response.json().catch(() => null);
+    // Anything but the server's own words comes from the hosting in front of it.
+    return body?.service === 'dolearn-backend';
+  } catch {
+    return false;
+  }
+}
+
 export async function loadHistory(waitMs: number): Promise<SiteHistory | null> {
   try {
     const response = await fetch(`${API_URL}/health/history`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(waitMs) });
